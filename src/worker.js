@@ -21,7 +21,7 @@ export default {
 };
 
 const MAX_PLAYERS = 40;      // phones connected to one table at once (players + watchers)
-const MAX_MESSAGE = 8192;    // characters; a host's table update is about 4,000
+const MAX_MESSAGE = 16384;   // characters; a host's table update is about 4,000, a shared photo adds about 2,500
 
 export class Room {
   constructor(state, env) {
