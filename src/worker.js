@@ -184,12 +184,48 @@ export class Accounts {
     }
 
     // everything else needs a signed-in device
-    const rec = await st.get(key);
     const th = typeof b.token === 'string' && b.token.length === 48 ? await sha(b.token) : '';
-    if (!rec || !th || !(rec.toks || []).some(t => same(t, th))) return json({ e: 'auth' }, 401);
+    const mine = r => r && th && (r.toks || []).some(t => same(t, th));
+    let k = key, rec = await st.get(key);
+    // a device still using an old account name finds the account under its new name
+    if (!mine(rec)) { const mv = await st.get('m:' + name.toLowerCase()); if (typeof mv === 'string') { const r2 = await st.get(mv); if (mine(r2)) { k = mv; rec = r2; } } }
+    if (!mine(rec)) return json({ e: 'auth' }, 401);
     if (op === 'load') return json({ ok: 1, name: rec.name, data: rec.data });
-    if (op === 'save') { rec.data = cleanData(b.data); rec.at = now; await st.put(key, rec); return json({ ok: 1 }); }
-    if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(key, rec); return json({ ok: 1 }); }
+    if (op === 'save') { rec.data = cleanData(b.data); rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name }); }
+    if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
+
+    // changing the account name or the PIN asks for the PIN again, with the same pause after wrong tries
+    if (op === 'rename' || op === 'pin') {
+      const ip = this.ip(request);
+      if (ip.f.length >= IP_FAILS) return json({ e: 'locked', wait: 60 }, 429);
+      if (rec.lock > now) return json({ e: 'locked', wait: Math.ceil((rec.lock - now) / 60000) }, 429);
+      if (!PIN_RE.test(b.pin || '') || !same(await pinHash(b.pin, rec.salt), rec.hash)) {
+        ip.f.push(now);
+        rec.fails = (rec.fails || 0) + 1;
+        if (rec.fails >= MAX_FAILS) { rec.fails = 0; rec.lock = now + LOCK_MS; }
+        await st.put(k, rec);
+        return rec.lock > now ? json({ e: 'locked', wait: 15 }, 429) : json({ e: 'wrongpin', left: MAX_FAILS - rec.fails }, 401);
+      }
+      rec.fails = 0;
+      if (op === 'pin') {
+        if (!PIN_RE.test(b.np || '')) return json({ e: 'pin' }, 400);
+        rec.salt = rand(16); rec.hash = await pinHash(b.np, rec.salt); rec.at = now;
+        await st.put(k, rec);
+        return json({ ok: 1, name: rec.name });
+      }
+      const nn = cleanName(b.nn), nk = 'u:' + nn.toLowerCase();
+      if (!NAME_RE.test(nn)) return json({ e: 'name' }, 400);
+      if (nk !== k && await st.get(nk)) return json({ e: 'taken' }, 409);
+      rec.name = nn; rec.at = now;
+      if (nk !== k) {
+        rec.olds = [k, ...(rec.olds || []).filter(o => o !== nk)].slice(0, 5);
+        await st.put(nk, rec);
+        await st.delete(k);
+        for (const o of rec.olds) await st.put('m:' + o.slice(2), nk);
+        await st.delete('m:' + nn.toLowerCase());
+      } else await st.put(k, rec);
+      return json({ ok: 1, name: rec.name });
+    }
     return json({ e: 'op' }, 404);
   }
 }
