@@ -1294,7 +1294,7 @@ function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=fals
   <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('lbme')}</svg><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em><span>🪙 ${fmtN(b)}</span><small class="lbpv">👤 ${L('View profile','Ver perfil')}</small></div></button><div class="lbhint">${L('Swipe to see all the tables','Desliza para ver todas las mesas')}</div></div>`;
   const row=$('lbrow');row.onscroll=()=>{const w=row.querySelector('.lbc').offsetWidth+18,k=Math.round(row.scrollLeft/w);o.querySelectorAll('.lbdots i').forEach((d,j)=>d.classList.toggle('on',j===k))};
   row.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}};
-  const best=!spAll()&&!(ST.l1&&ST.l2&&ST.l3)?1:ST.sn&&ST.h<20?2:2+TABLES.reduce((a,t,i)=>b>=t.m&&TBGO(i)?i:a,0);requestAnimationFrame(()=>{lbEq();const w=row.querySelector('.lbc').offsetWidth+18;row.scrollLeft=OB_LBX!=null?OB_LBX:best*w})};
+  const best=ST.sn&&!(ST.l1&&ST.l2&&ST.l3)?1:ST.sn&&ST.h<20?2:2+TABLES.reduce((a,t,i)=>b>=t.m&&TBGO(i)?i:a,0);requestAnimationFrame(()=>{lbEq();const w=row.querySelector('.lbc').offsetWidth+18;row.scrollLeft=OB_LBX!=null?OB_LBX:best*w})};
  o.classList.add('on');draw();refill=false;lmPlay();
  o.onclick=e=>{const t=e.target.closest('button');if(!t)return;const row=$('lbrow'),w=row.querySelector('.lbc').offsetWidth+18;
   if(t.dataset.m){OB_LBX=row.scrollLeft;setMode(t.dataset.m);draw();OB_LBX=null;return}
@@ -1387,7 +1387,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 9:24 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 9:24 AM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 9:42 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 9:42 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1910,9 +1910,9 @@ if(LADDER){SPGOAL.Thief=s=>!!s.c1;SPGOAL.Counter=s=>!!s.c2;SPGOAL.Nuke=s=>!!s.c3
 /* tables open one by one: win a table (knock out every opponent) to open the next */
 const TBGO=i=>i<=0||!!ST['c'+i];
 const TBPREV=i=>ES()?['la Mesa de Principiantes','la Mesa de Expertos','Grandes Apuestas'][i-1]:TABLES[i-1].n[0];
-function spAll(){return !ST.sn}
-function spUnl(k){if(spAll()||!(k in SPGOAL))return true;const i=SPORD.indexOf(k);return spUnl(SPORD[i-1])&&SPGOAL[k](ST)}
-const spUnlocked=()=>SPORD.filter(spUnl);
+
+function spUnl(k){if(!(k in SPGOAL))return true;const i=SPORD.indexOf(k);return spUnl(SPORD[i-1])&&SPGOAL[k](ST)}
+const spUnlocked=()=>SPORD.filter(spUnl);const spAll=()=>SPORD.every(spUnl);
 function spNext(){const k=SPORD.find(x=>!spUnl(x));if(!k)return null;const s=ST;
  const t={Reset:L(`Win 15 hands (${Math.min(s.w,15)}/15) or knock out an opponent.`,`Gana 15 manos (${Math.min(s.w,15)}/15) o saca a un oponente de la mesa.`),
   Thief:L(`Play 25 hands (${Math.min(s.h,25)}/25).`,`Juega 25 manos (${Math.min(s.h,25)}/25).`),Counter:L(`Play 35 hands (${Math.min(s.h,35)}/35).`,`Juega 35 manos (${Math.min(s.h,35)}/35).`),
@@ -2280,14 +2280,14 @@ const LESINFO=()=>[
  [6,spn('Counter'),L('Block a Special Card · Fun Mode','Bloquea una Carta Especial · Modo Casual'),'Counter'],
  [7,spn('Nuke'),L('Everyone starts over · Fun Mode','Todos empiezan de nuevo · Modo Casual'),'Nuke']];
 const lesDone=k=>!!ST['l'+k];
-function lesLock(k,card){if(card)return spUnl(card)?'':spLockTxt(card);if(k===8&&ST.sn&&!ST.l3)return L('Finish lesson 3 first.','Primero completa la lección 3.');return ''}
+function lesLock(k,card){return ''}
 const lesProg=()=>{const d=LESN.filter(lesDone),got=d.reduce((a,k)=>a+LESREW(k),0),tot=LESN.reduce((a,k)=>a+LESREW(k),0);return{n:d.length,got,tot}};
 function myTitle(){return ST.cm?['📚',L('Card Master','Maestro de Cartas')]:ST.grd?['🎓',L('Graduate','Graduado')]:['🃏',L('Rookie','Novato')]}
 function openLessons(){document.querySelectorAll('#lesov').forEach(e=>e.remove());const o=document.createElement('div');o.id='lesov';const pr=lesProg(),fm=v=>v.toLocaleString(ES()?'es-CO':'en-US');
  o.innerHTML=`<div class="lsbox"><button class="lsx" data-ls="x" aria-label="${L('Close','Cerrar')}">✕</button><div class="lsic">🎓</div><h3>${L('Practice Table','Mesa de Práctica')}</h3><p class="lssub">${L('Pick a lesson and the coach will show you. Practice chips only.','Elige una lección y el coach te la muestra. Solo fichas de práctica.')}</p>
   <div class="lsbar"><i style="width:${Math.round(pr.got/pr.tot*100)}%"></i></div><p class="lssub sm">${L(`${pr.n} of 8 lessons · 🎁 ${fm(pr.got)} of ${fm(pr.tot)} chips earned`,`${pr.n} de 8 lecciones · 🎁 ${fm(pr.got)} de ${fm(pr.tot)} fichas ganadas`)}</p>
-  <div class="lslist">${LESINFO().map(([k,t,sub,card])=>{const lk=lesLock(k,card),dn=lesDone(k),nw=!dn&&!lk&&card&&k>=4&&!spAll();
-   return `<button class="lsi${dn?' dn':''}${lk?' lk':''}${nw?' nw':''}" data-les="${k}"><span class="n">${dn?'✓':lk?'🔒':LESNUM[k]}</span><span class="t"><b>${esc(t)}</b><small>${lk?esc(lk):nw?L('NEW! Just unlocked','¡NUEVA! Recién desbloqueada'):esc(sub)}</small></span><em>${dn?'+'+fm(LESREW(k))+' ✓':'+'+fm(LESREW(k))}</em></button>`}).join('')}</div>
+  <div class="lslist">${LESINFO().map(([k,t,sub,card])=>{const lk=lesLock(k,card),dn=lesDone(k),nw=!dn&&card&&k>=4&&spUnl(card),soon=!dn&&card&&!spUnl(card);
+   return `<button class="lsi${dn?' dn':''}${lk?' lk':''}${nw?' nw':''}" data-les="${k}"><span class="n">${dn?'✓':lk?'🔒':LESNUM[k]}</span><span class="t"><b>${esc(t)}</b><small>${lk?esc(lk):nw?L('NEW! Just unlocked','¡NUEVA! Recién desbloqueada'):soon?L('Practice it now · unlocks in games later','Practícala ya · se desbloquea jugando'):esc(sub)}</small></span><em>${dn?'+'+fm(LESREW(k))+' ✓':'+'+fm(LESREW(k))}</em></button>`}).join('')}</div>
   <button class="lsvid" data-ls="vid">🎬 ${L('Videos & Special Card clips','Videos y clips de Cartas Especiales')}</button></div>`;
  document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));
  const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),200)};
@@ -2325,7 +2325,7 @@ function openEditMe(){return new Promise(res=>{const o=document.createElement('d
 /* the Card Master badge, and which table was cleared (the Cloudflare version unlocks tables with it) */
 ACH.splice(1,0,{id:'cmaster',ic:'📚',n:['Card Master','Maestro de Cartas'],d:['Finish all 8 lessons','Completa las 8 lecciones'],p:s=>[s.cm,1]});
 {const c=stClear;stClear=function(){if(TUT||MP.on)return;try{const i=(RUN&&RUN.tb||0),k='c'+(i+1);if(!ST[k]){const before=spUnlocked(),tb0=TBGO(i+1);ST[k]=1;stSave();
-  let d=1200;if(LADDER&&ST.sn)spUnlocked().filter(x=>!before.includes(x)).forEach(x=>{setTimeout(()=>spUnlockToast(x),d);d+=3600});if(!tb0&&TABLES[i+1])setTimeout(()=>tbOpenToast(i+1),d)}}catch(e){}c()}}
+  let d=1200;if(LADDER)spUnlocked().filter(x=>!before.includes(x)).forEach(x=>{setTimeout(()=>spUnlockToast(x),d);d+=3600});if(!tb0&&TABLES[i+1])setTimeout(()=>tbOpenToast(i+1),d)}}catch(e){}c()}}
 function tbOpenToast(i){const t=document.createElement('div');t.className='achtoast';t.innerHTML=`<i>🔓</i><span><small>${L('New table open','Nueva mesa abierta')}</small><b>${TABLES[i].ic} ${esc(TABLES[i].n[ES()?1:0])}</b><em>${L(`Needs ${fmtN(TABLES[i].m)} chips to sit down`,`Necesitas ${fmtN(TABLES[i].m)} fichas para sentarte`)}</em></span>`;toastQ(t,5500,1)}
 /* a new card: the clip window offers its lesson */
 {const _c=spClip;spClip=function(k){_c(k);const o=$('clipov'),les={Reset:4,Thief:5,Counter:6,Nuke:7}[k];if(!o||!les||!spUnl(k)||MP.on||(G&&!G.next&&$('wel').style.display==='none'))return;
