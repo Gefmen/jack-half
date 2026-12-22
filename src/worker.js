@@ -158,7 +158,7 @@ export class Accounts {
       if (ip.s.length >= IP_SIGNUPS) return json({ e: 'slow' }, 429);
       if (await st.get(key)) return json({ e: 'taken' }, 409);
       const salt = rand(16), token = rand(24);
-      const rec = { name, salt, hash: await pinHash(b.pin, salt), toks: [await sha(token)], data: cleanData(b.data), fails: 0, lock: 0, made: now, at: now };
+      const rec = { name, salt, hash: await pinHash(b.pin, salt), toks: [await sha(token)], data: { ...cleanData(b.data), nm: name }, fails: 0, lock: 0, made: now, at: now };
       await st.put(key, rec);
       ip.s.push(now);
       return json({ ok: 1, name, token, data: rec.data });
@@ -180,7 +180,7 @@ export class Accounts {
       const token = rand(24);
       rec.fails = 0; rec.lock = 0; rec.toks = [await sha(token), ...(rec.toks || [])].slice(0, DEVICES);
       await st.put(key, rec);
-      return json({ ok: 1, name: rec.name, token, data: rec.data });
+      return json({ ok: 1, name: rec.name, token, data: { ...rec.data, nm: rec.name } });
     }
 
     // everything else needs a signed-in device
@@ -190,8 +190,8 @@ export class Accounts {
     // a device still using an old account name finds the account under its new name
     if (!mine(rec)) { const mv = await st.get('m:' + name.toLowerCase()); if (typeof mv === 'string') { const r2 = await st.get(mv); if (mine(r2)) { k = mv; rec = r2; } } }
     if (!mine(rec)) return json({ e: 'auth' }, 401);
-    if (op === 'load') return json({ ok: 1, name: rec.name, data: rec.data });
-    if (op === 'save') { rec.data = cleanData(b.data); rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name }); }
+    if (op === 'load') return json({ ok: 1, name: rec.name, data: { ...rec.data, nm: rec.name } });
+    if (op === 'save') { rec.data = { ...cleanData(b.data), nm: rec.name }; rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name }); }
     if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
 
     // changing the account name or the PIN asks for the PIN again, with the same pause after wrong tries
@@ -216,7 +216,7 @@ export class Accounts {
       const nn = cleanName(b.nn), nk = 'u:' + nn.toLowerCase();
       if (!NAME_RE.test(nn)) return json({ e: 'name' }, 400);
       if (nk !== k && await st.get(nk)) return json({ e: 'taken' }, 409);
-      rec.name = nn; rec.at = now;
+      rec.name = nn; rec.at = now; if (rec.data) rec.data.nm = nn;
       if (nk !== k) {
         rec.olds = [k, ...(rec.olds || []).filter(o => o !== nk)].slice(0, 5);
         await st.put(nk, rec);
