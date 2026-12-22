@@ -920,6 +920,7 @@ body.neo #h0 .c.hole em,#h0 .c.hole em{background:none!important;box-shadow:none
 .lsi.nx .n{background:linear-gradient(#ffd770,#f0a726);color:#2a1a00}
 .lsi .nxt{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#ffd977;color:#2a1a00;font:900 9.5px/1.5 var(--sans);font-style:normal;letter-spacing:.04em;vertical-align:2px}.lsi.lk{opacity:.6}.lsi.lk .n{background:#3a4458}.lsi.nw{border-color:#ffd977;box-shadow:0 0 12px rgba(255,217,119,.25)}
 .lsi .t{flex:1;min-width:0}.lsi b{display:block;font:800 14px var(--sans)}.lsi small{display:block;font:600 11.5px/1.3 var(--sans);color:#aebfd8}.lsi.nw small{color:#ffe08a}
+.lsi small.lsgo{margin-top:3px;color:#9fc3ea;font-size:11px}
 .lsi em{font-style:normal;font:800 12px var(--sans);color:#ffe08a;white-space:nowrap}.lsi.dn em{color:#6fe0a5}
 .lsi.shk{animation:lsshk .35s}@keyframes lsshk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .lsvid{display:block;width:100%;margin-top:12px;padding:10px;border-radius:12px;border:1.5px solid #c9a24a;background:transparent;color:#f3cf6a;font:800 14px var(--sans);cursor:pointer}
@@ -1109,6 +1110,15 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 #prof .pstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #prof .pst{padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(130,180,240,.22)}
 #prof .pst b{display:block;font:900 19px var(--sans);color:#fff}#prof .pst small{display:block;font-size:11.5px;opacity:.75;margin-top:1px}
+.pspc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.psc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:9px 6px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(130,180,240,.3)}
+.psc .ic{font-style:normal;font-size:22px;line-height:1.2;filter:grayscale(1);opacity:.6}
+.psc b{font:800 13px var(--sans);color:#c9d6ea}
+.psc small{font:600 10.5px/1.25 var(--sans);color:#aebfd8}
+.psc.ok{background:linear-gradient(160deg,rgba(255,215,112,.16),rgba(31,138,76,.14));border:1px solid rgba(255,217,119,.55)}
+.psc.ok .ic{filter:none;opacity:1}.psc.ok b{color:#fff}.psc.ok small{color:#7ee2a8;font-weight:800}
+.psc .pbar{display:block;width:80%;height:5px;margin-top:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.psc .pbar i{display:block;height:100%;background:linear-gradient(90deg,#4fd18b,#f3c45a)}
+@media (orientation:landscape) and (min-width:700px){.pspc{grid-template-columns:repeat(6,1fr)}}
 #prof .pachs{display:grid;grid-template-columns:1fr;gap:7px}
 #prof .pach{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);opacity:.7}
 #prof .pach>i{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:21px;font-weight:900;background:#1a2438;filter:grayscale(1);opacity:.6}
@@ -1400,7 +1410,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 12:46 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 12:46 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 1:22 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 1:22 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1859,6 +1869,9 @@ function openProfile(){return new Promise(res=>{const o=document.createElement('
      <small class="psince">${L('Playing since','Jugando desde')} ${since}</small></div></div>
    <h4>📊 ${L('Stats','Estadísticas')}</h4>
    <div class="pstats">${tile(fmtN(s.h),L('Hands played','Manos jugadas'))}${tile(fmtN(s.w),L('Hands won','Manos ganadas'))}${tile(rate,L('Win rate','% de victorias'))}${tile(fmtN(s.big),L('Biggest win','Mayor ganancia'))}${tile(fmtN(s.peak),L('Most chips ever','Récord de fichas'))}${tile(fmtN(s.clr),L('Tables won','Mesas ganadas'))}${tile(fmtN(s.bs),L('Best win streak','Mejor racha'))}${tile(s.aiw+' / '+s.ai,L('All-ins won','All-ins ganados'))}${tile(fmtN(s.s21),L('Hands of 21','Manos de 21'))}${tile(fmtN(s.sp),L('Special Cards played','Cartas Especiales jugadas'))}</div>
+   <h4>🃏 ${L('Special Cards','Cartas Especiales')} <span>${spUnlocked().length}/${SPORD.length}</span></h4>
+   <div class="pspc">${SPORD.map(k=>{if(spUnl(k))return `<div class="psc ok"><i class="ic">${icH(k)}</i><b>${esc(spn(k).replace(' 💣',''))}</b><small>✓ ${L('Unlocked','Desbloqueada')}</small></div>`;
+    const g=spGoal(k);return `<div class="psc"><i class="ic">🔒</i><b>${esc(spn(k).replace(' 💣',''))}</b><small>${esc(g.t)}</small>${g.m>1?`<span class="pbar"><i style="width:${Math.round(g.c/g.m*100)}%"></i></span>`:''}</div>`}).join('')}</div>
    <h4>🏅 ${L('Achievements','Logros')} <span>${ul}/${ACH.length}</span></h4>
    <div class="pachs">${ACH.map(a=>{const[v,t]=a.p(s),ok=!!s.ach[a.id],pc=Math.min(100,Math.round(v/t*100));return `<div class="pach${ok?' ok':''}"><i>${a.ic}</i><div><b>${a.n[ES()?1:0]}</b><small>${a.d[ES()?1:0]}</small>${ok?'':t>1?`<div class="pbar"><span style="width:${pc}%"></span></div><em>${fmtN(Math.min(v,t))} / ${fmtN(t)}</em>`:''}</div>${ok?'<u>✓</u>':''}</div>`}).join('')}</div></div>`};
  o.onclick=e=>{if(e.target===o)return done();const b=e.target.closest('button');if(!b)return;sfx('click');
@@ -2266,6 +2279,9 @@ function evTip(id,txt,delay,sel){if(!TIPON||TUT||MP.on||tipSeen()[id])return;let
 /* ===== Special Card clips: one short clip per card (English and Spanish), locked until the card is unlocked ===== */
 const SPCLIP={Redraw:'redraw','-1':'discard',Reset:'reset',Thief:'thief',Counter:'counter',Nuke:'nuke'};
 const spClipSrc=k=>`sp-${SPCLIP[k]}-${ES()?'es':'en'}.mp4`;
+function spGoal(k){const s=ST;if(LADDER&&['Thief','Counter','Nuke'].includes(k)){const j=['Thief','Counter','Nuke'].indexOf(k);return{t:L(`Win the ${TABLES[j].n[0]}`,`Gana ${TBPREV(j+1)}`),c:s['c'+(j+1)]?1:0,m:1}}
+ if(k==='Reset')return{t:L(`Win 15 hands (${Math.min(s.w||0,15)}/15) or knock out an opponent`,`Gana 15 manos (${Math.min(s.w||0,15)}/15) o saca a un oponente`),c:Math.min(s.w||0,15),m:15};
+ const m={Thief:25,Counter:35,Nuke:45}[k]||0;return{t:L(`Play ${m} hands (${Math.min(s.h||0,m)}/${m})`,`Juega ${m} manos (${Math.min(s.h||0,m)}/${m})`),c:Math.min(s.h||0,m),m}}
 function spLockTxt(k){const nx=spNext();if(nx&&nx.k===k)return nx.t;
  return L(`Unlocks after ${spn(SPORD[SPORD.indexOf(k)-1])}.`,`Se desbloquea después de ${spn(SPORD[SPORD.indexOf(k)-1])}.`)}
 function spClipsHtml(mode){const ks=SPORD.filter(k=>mode!=='hs'||['Redraw','-1','Reset'].includes(k));
@@ -2287,7 +2303,7 @@ const LESINFO=()=>[
  [1,L('The basics','Lo básico'),L('Hit & Bet','Pedir y Apostar')],
  [2,spn('Redraw'),L('Call & Fold','Pagar y No ir')],
  [3,L(`${spn('-1')} & 20½`,`${spn('-1')} y 20½`),L('Raise & All-in','Aumentar y All-in')],
- [8,L('Casual Mode trick','Truco del Modo Casual'),L('Use cards on opponents','Usa cartas con tus oponentes')],
+ [8,L('Casual Mode trick','Truco del Modo Casual'),L('Use Special Cards to sabotage opponents','Usa Cartas Especiales para sabotear a tus oponentes')],
  [4,spn('Reset'),L('Start a hand over','Empieza una mano de nuevo'),'Reset'],
  [5,spn('Thief'),L('Steal a card · Casual Mode','Roba una carta · Modo Casual'),'Thief'],
  [6,spn('Counter'),L('Block a Special Card · Casual Mode','Bloquea una Carta Especial · Modo Casual'),'Counter'],
@@ -2300,7 +2316,7 @@ function openLessons(){document.querySelectorAll('#lesov').forEach(e=>e.remove()
  o.innerHTML=`<div class="lsbox"><button class="lsx" data-ls="x" aria-label="${L('Close','Cerrar')}">✕</button><div class="lsic">🎓</div><h3>${L('Practice Table','Mesa de Práctica')}</h3><p class="lssub">${L('Pick a lesson and the coach will show you. Practice chips only.','Elige una lección y el coach te la muestra. Solo fichas de práctica.')}</p>
   <div class="lsbar"><i style="width:${Math.round(pr.got/pr.tot*100)}%"></i></div><p class="lssub sm">${L(`${pr.n} of 8 lessons · 🎁 ${fm(pr.got)} of ${fm(pr.tot)} chips earned`,`${pr.n} de 8 lecciones · 🎁 ${fm(pr.got)} de ${fm(pr.tot)} fichas ganadas`)}</p>
   <div class="lslist">${(nxK=>LESINFO().map(([k,t,sub,card])=>{const lk=lesLock(k,card),dn=lesDone(k),nx=k===nxK,nw=!dn&&!nx&&card&&k>=4&&spUnl(card),soon=!dn&&card&&!spUnl(card);
-   return `<button class="lsi${dn?' dn':''}${lk?' lk':''}${nw?' nw':''}${nx?' nx':''}" data-les="${k}"><span class="n">${dn?'✓':lk?'🔒':LESNUM[k]}</span><span class="t"><b>${esc(t)}${nx?`<i class="nxt">${L('NEXT','SIGUIENTE')}</i>`:''}</b><small>${lk?esc(lk):nw?L('NEW! Just unlocked','¡NUEVA! Recién desbloqueada'):soon?L('Practice it now · unlocks in games later','Practícala ya · se desbloquea jugando'):esc(sub)}</small></span><em>${dn?'✓ '+L('Done','Hecha'):'+'+fm(LESREW(k))}</em></button>`}).join(''))((LESINFO().find(([k])=>!lesDone(k))||[])[0])}</div>
+   return `<button class="lsi${dn?' dn':''}${lk?' lk':''}${nw?' nw':''}${nx?' nx':''}" data-les="${k}"><span class="n">${dn?'✓':lk?'🔒':LESNUM[k]}</span><span class="t"><b>${esc(t)}${nx?`<i class="nxt">${L('NEXT','SIGUIENTE')}</i>`:''}</b><small>${lk?esc(lk):nw?L('NEW! Just unlocked','¡NUEVA! Recién desbloqueada'):esc(sub)}</small>${soon?(g=>`<small class="lsgo">🃏 ${L(`To use it in games: ${g[0].toLowerCase()+g.slice(1)}`,`Para usarla en partidas: ${g[0].toLowerCase()+g.slice(1)}`)}</small>`)(spGoal(card).t):''}</span><em>${dn?'✓ '+L('Done','Hecha'):'+'+fm(LESREW(k))}</em></button>`}).join(''))((LESINFO().find(([k])=>!lesDone(k))||[])[0])}</div>
   <button class="lsvid" data-ls="vid">🎬 ${L('Videos & Special Card clips','Videos y clips de Cartas Especiales')}</button></div>`;
  document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));
  const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),200)};
