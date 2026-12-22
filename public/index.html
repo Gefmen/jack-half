@@ -554,6 +554,7 @@ body.neo .seat.pl-t>.big{left:50%!important;right:auto!important;transform:trans
 #lob{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:11;padding:16px;background:rgba(2,8,16,.74)}
 #lob.on{display:flex}
 #lob .box{position:relative;max-width:420px;text-align:center}
+.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 35% 30%,#fff3b0,#f6c64a 45%,#c98a12 100%);box-shadow:inset 0 0 0 .1em #a86f08,inset 0 0 0 .2em #ffd96a;font-style:normal;flex:none}
 #lob .mpset{display:grid;gap:6px;margin:10px 0 4px}
 #lob .mtab{position:relative;width:min(100%,330px);height:220px;margin:6px auto 2px}
 #lob .mtab .felt{position:absolute;left:21%;right:21%;top:27%;bottom:27%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,#1f6f66,#0f3f3c 75%);box-shadow:0 0 0 3px #1d4f8a,0 0 14px rgba(70,150,255,.55),inset 0 0 18px rgba(0,0,0,.45)}
@@ -1167,8 +1168,10 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 .acb .acnote{margin:10px 0 0;font-size:12px;opacity:.8;text-align:center;line-height:1.35}
 .acb .opts button:disabled{opacity:.6}
 .obacc{display:block;margin:12px auto 0;background:none;border:0;color:#9fd0ff;font:700 14px var(--sans);text-decoration:underline;cursor:pointer}
-#lobby .lbsave{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:0;font:800 14px var(--sans);color:#2a1a00;background:linear-gradient(#ffd770,#f0a726);box-shadow:0 0 0 2px rgba(255,215,112,.35),0 3px 10px rgba(240,167,38,.45);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;animation:acsvp 2.2s ease-in-out infinite}
-#lobby .lbsave:active{transform:scale(.96)}
+#lobby .lbsave{flex:none;display:flex;gap:6px;align-items:center}
+#lobby .lbsave button{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.28);font:800 13.5px var(--sans);color:#fff;background:rgba(10,20,40,.55);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#lobby .lbsave button[data-acl="in"]{border:0;color:#2a1a00;background:linear-gradient(#ffd770,#f0a726);box-shadow:0 0 0 2px rgba(255,215,112,.35),0 3px 10px rgba(240,167,38,.45);animation:acsvp 2.2s ease-in-out infinite}
+#lobby .lbsave button:active{transform:scale(.96)}
 @keyframes acsvp{50%{box-shadow:0 0 0 5px rgba(255,215,112,.18),0 3px 14px rgba(240,167,38,.6)}}
 #lobby .lbsaved{flex:none;font:800 13px var(--sans);color:#7ee2a8;white-space:nowrap}
 @media (orientation:portrait),(max-width:760px){#lobby .lbbot.acx .lbhint{display:none}#lobby .lbbot.acx .lbsave,#lobby .lbbot.acx .lbsaved{margin-left:auto}}
@@ -1183,7 +1186,8 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
  .acb .opts{display:flex;gap:8px}.acb .opts button{flex:1;margin:0!important;padding:8px!important}
  .acb .acnote{margin-top:6px;font-size:11px}
 }
-@media (orientation:landscape) and (max-height:430px){#lobby .lbsave{padding:5px 11px;font-size:12.5px}#lobby .lbsaved{font-size:12px}}
+@media (orientation:landscape) and (max-height:430px){#lobby .lbsave button{padding:5px 10px;font-size:12px}#lobby .lbsaved{font-size:12px}}
+@media (orientation:portrait){#lobby .lbsave{flex-direction:column;align-items:stretch;gap:5px}#lobby .lbsave button{justify-content:center;padding:6px 10px;font-size:12.5px}}
 #modal .box .opts button.acsec{background:none!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important;color:#cfd8e6!important}
 #modal .box .acsub{font-size:15px;line-height:1.45}#modal .box .acsub small{display:block;opacity:.7;margin-top:6px;font-size:13px}
 @media (prefers-reduced-motion:reduce){#lobby .lbsave{animation:none}}
@@ -1246,7 +1250,7 @@ function bankGet(){try{const v=parseInt(localStorage.getItem('jh_bank'),10);retu
 function bankSet(v){try{localStorage.setItem('jh_bank',String(Math.max(0,Math.floor(v))))}catch(e){}try{stPeak(v)}catch(e){}}
 const tblName=()=>{const t=TABLES.find(x=>x.a===cfg.ante)||TABLES[0];return t.n[ES()?1:0]};
 function pickTable(){return new Promise(res=>{const m=$('modal');let refill=false,b=bankGet();if(b<=0){b=5000;bankSet(b);refill=true}
- m.innerHTML=`<div class="box tpick"><h3>${L('Choose your table','Elige tu mesa')}</h3><p class="tbank">🪙 ${L('Your chips','Tus fichas')}: <b>${fmtN(b)}</b></p>${refill?`<p class="tref">${L('You ran out of chips, so here’s a free refill of 5,000. Good luck!','Te quedaste sin fichas, así que te regalamos 5.000. ¡Suerte!')}</p>`:''}
+ m.innerHTML=`<div class="box tpick"><h3>${L('Choose your table','Elige tu mesa')}</h3><p class="tbank"><i class="coin" aria-hidden="true"></i> ${L('Your chips','Tus fichas')}: <b>${fmtN(b)}</b></p>${refill?`<p class="tref">${L('You ran out of chips, so here’s a free refill of 5,000. Good luck!','Te quedaste sin fichas, así que te regalamos 5.000. ¡Suerte!')}</p>`:''}
  <div class="tlist">${TABLES.map((t,i)=>{const ok=b>=t.m;return `<button class="tcard${ok?'':' lock'}" data-tb="${i}"${ok?'':' disabled'} style="--tc:${t.c}"><span class="tic">${t.ic}</span><span class="tnm">${t.n[ES()?1:0]}<small>${t.m?(ok?L(`For players with ${fmtN(t.m)}+ chips`,`Para jugadores con ${fmtN(t.m)}+ fichas`):`🔒 ${L(`Need ${fmtN(t.m)} chips`,`Necesitas ${fmtN(t.m)} fichas`)}`):L('Open to everyone','Abierta a todos')}</small></span><span class="tan">${L('Ante','Case')}<b>${fmtN(t.a)}</b></span></button>`}).join('')}</div>
  <div class="opts"><button data-tb="x">${L('◀ Back','◀ Atrás')}</button></div></div>`;
  m.classList.add('on');let dn=false;m.onpointerdown=e=>{dn=e.target===m};
@@ -1291,7 +1295,7 @@ function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=fals
    <div class="mt"><div class="rl"></div><div class="fl"><small>${L('ANTE','CASE')}</small><b>${fmtN(t.a)}</b><i>${fm?'🎉 '+L('Fun Mode','Casual'):'💰 '+L('High Stakes','Alto Riesgo')}</i></div>${BOTS[i].map((nm,k)=>`<div class="bav" style="left:${BAVPOS[k][0]}%;top:${BAVPOS[k][1]}%"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${uniqSvg(BAV[i*3+k],'lb'+i+k)}</svg><em>${nm}</em></div>`).join('')}</div>
    <div class="lbreq${ok?'':' lk'}">${!go?'🔒 '+L(`Win the ${TBPREV(i)} to open`,`Saca a todos los oponentes de ${TBPREV(i)} para abrirla`):t.m?(ok?L(`For players with ${fmtN(t.m)}+ chips`,`Para jugadores con ${fmtN(t.m)}+ fichas`):'🔒 '+L(`Need ${fmtN(t.m)} chips`,`Necesitas ${fmtN(t.m)} fichas`)):L('Open to everyone','Abierta a todos')}</div>
    <button class="lbplay" data-tb="${i}"${ok?'':' disabled'}>${ok?L('Play','Jugar'):'🔒 '+L('Locked','Bloqueada')}</button></div>`}).join('')}</div><button class="lbarr r" data-lb="r">›</button><div class="lbdots">${[0,0,...TABLES].map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
-  <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('lbme')}</svg><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em><span>🪙 ${fmtN(b)}</span><small class="lbpv">👤 ${L('View profile','Ver perfil')}</small></div></button><div class="lbhint">${L('Swipe to see all the tables','Desliza para ver todas las mesas')}</div></div>`;
+  <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('lbme')}</svg><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em><span><i class="coin" aria-hidden="true"></i> ${fmtN(b)}</span><small class="lbpv">👤 ${L('View profile','Ver perfil')}</small></div></button><div class="lbhint">${L('Swipe to see all the tables','Desliza para ver todas las mesas')}</div></div>`;
   const row=$('lbrow');row.onscroll=()=>{const w=row.querySelector('.lbc').offsetWidth+18,k=Math.round(row.scrollLeft/w);o.querySelectorAll('.lbdots i').forEach((d,j)=>d.classList.toggle('on',j===k))};
   row.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}};
   const best=ST.sn&&!(ST.l1&&ST.l2&&ST.l3)?1:ST.sn&&ST.h<20?2:2+TABLES.reduce((a,t,i)=>b>=t.m&&TBGO(i)?i:a,0);requestAnimationFrame(()=>{lbEq();const w=row.querySelector('.lbc').offsetWidth+18;row.scrollLeft=OB_LBX!=null?OB_LBX:best*w})};
@@ -1387,7 +1391,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 9:42 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 9:42 AM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 22, 2026 · 10:31 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 22, 2026 · 10:31 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1841,7 +1845,7 @@ function openProfile(){return new Promise(res=>{const o=document.createElement('
    const fi=o.querySelector('.pfind');fi.oninput=()=>{q=fi.value;const p=fi.selectionStart;draw();const n=o.querySelector('.pfind');n.focus();n.setSelectionRange(p,p)};return}
   o.innerHTML=`<div class="pbox"><button class="px" data-p="x" aria-label="${L('Close','Cerrar')}">✕</button>
    <div class="ptop"><div class="pav"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('prf')}</svg>${MYFLAG?`<i class="pfl">${flagE(MYFLAG)}</i>`:''}</div>
-    <div class="pid"><h3>${esc(ME.name.trim()||L('Player','Jugador'))}<button class="pedb" data-p="edit">✏️ ${L('Edit','Editar')}</button></h3><span class="pttl">${myTitle()[0]} ${esc(myTitle()[1])}</span><div class="pchips">🪙 ${fmtN(b)}</div>
+    <div class="pid"><h3>${esc(ME.name.trim()||L('Player','Jugador'))}<button class="pedb" data-p="edit">✏️ ${L('Edit','Editar')}</button></h3><span class="pttl">${myTitle()[0]} ${esc(myTitle()[1])}</span><div class="pchips"><i class="coin" aria-hidden="true"></i> ${fmtN(b)}</div>
      <button class="pflag" data-p="flag">${MYFLAG?flagE(MYFLAG)+' '+esc(flagN(MYFLAG)):'🏳️ '+L('Add your flag','Agrega tu bandera')}</button>
      <small class="psince">${L('Playing since','Jugando desde')} ${since}</small></div></div>
    <h4>📊 ${L('Stats','Estadísticas')}</h4>
@@ -2100,7 +2104,7 @@ async function tutShowdown(){const t=TUT;if(!t)return;const def=TLES[t.les];awai
 const LESNUM={1:1,2:2,3:3,8:4,4:5,5:6,6:7,7:8};
 const LESN=[1,2,3,4,5,6,7,8],LESREW=k=>k<=3?500:250;
 function tutOv(html){document.querySelectorAll('#tutov').forEach(e=>e.remove());const o=document.createElement('div');o.id='tutov';o.innerHTML=html;document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));return o}
-function tutDone(got,def,grad,cm){const t=TUT,single=t.from==='prac'||t.les>=3,rw=[got?`<div>🪙 +${got.toLocaleString(ES()?'es-CO':'en-US')}<small>${L('added to your real chips','sumadas a tus fichas reales')}</small></div>`:'',
+function tutDone(got,def,grad,cm){const t=TUT,single=t.from==='prac'||t.les>=3,rw=[got?`<div><i class="coin" aria-hidden="true"></i> +${got.toLocaleString(ES()?'es-CO':'en-US')}<small>${L('added to your real chips','sumadas a tus fichas reales')}</small></div>`:'',
   grad?`<div>🎓 ${L('Graduate','Graduado')}<small>${L('new badge & title','nuevo logro y título')}</small></div>`:'',cm?`<div>📚 ${L('Card Master','Maestro de Cartas')}<small>${L('new badge & title','nuevo logro y título')}</small></div>`:''].join('');
  const o=tutOv(`<div class="tvbox"><div class="tvic jkic">${jkSvg('wink','jkd')}</div><h3>${L(`Lesson ${LESNUM[t.les]||t.les} complete!`,`¡Lección ${LESNUM[t.les]||t.les} completada!`)}</h3>
   <p class="tvsub">${L('You learned:','Aprendiste:')} <b>${esc(def.learned())}</b></p>${rw?`<div class="tvrw">${rw}</div>`:''}
@@ -2111,7 +2115,7 @@ function tutDone(got,def,grad,cm){const t=TUT,single=t.from==='prac'||t.les>=3,r
 function tutReady(got,grad){const t=TUT,un=spUnlocked(),nx=spNext(),fmt=v=>v.toLocaleString(ES()?'es-CO':'en-US');let sty=t.m0==='hs'?'hs':'fun';
  const card=k=>un.includes(k)?`<div class="tvc"><i class="ic">${icH(k)}</i>${esc(spn(k).replace(' 💣',''))}</div>`:`<div class="tvc lk"><b>🔒</b>${esc(spn(k).replace(' 💣',''))}</div>`;
  const o=tutOv(`<div class="tvbox tvready"><div class="tvl"><div class="tvic jkic">${jkSvg('wink','jkr')}</div><h3>${L('You’re ready to play!','¡Ya estás listo para jugar!')}</h3><p class="tvsub">${L('You finished all 3 lessons','Completaste las 3 lecciones')}</p>
-  ${got||grad?`<div class="tvrw">${got?`<div>🪙 +${fmt(got)}<small>${L('chips earned','fichas ganadas')}</small></div>`:''}${grad?`<div>🎓 ${L('Graduate','Graduado')}<small>${L('new badge','nuevo logro')}</small></div>`:''}</div>`:''}
+  ${got||grad?`<div class="tvrw">${got?`<div><i class="coin" aria-hidden="true"></i> +${fmt(got)}<small>${L('chips earned','fichas ganadas')}</small></div>`:''}${grad?`<div>🎓 ${L('Graduate','Graduado')}<small>${L('new badge','nuevo logro')}</small></div>`:''}</div>`:''}
   <div class="tvh">${L('Your Special Cards','Tus Cartas Especiales')}</div><div class="tvcards">${SPORD.map(card).join('')}</div>
   ${nx?`<div class="tvnext">🔓 <b>${L('Next card:','Siguiente carta:')} ${esc(spn(nx.k))}.</b> ${esc(nx.t)}</div>`:`<div class="tvnext">✨ ${L('All Special Cards are unlocked.','Todas las Cartas Especiales están desbloqueadas.')}</div>`}</div>
   <div class="tvr"><div class="tvh">${L('How do you want to play?','¿Cómo quieres jugar?')}</div><div class="tvsty"><button data-sty="fun" class="${sty==='fun'?'on':''}">🎉 ${L('Casual','Casual')}<small>${L('With Special Cards','Con Cartas Especiales')}</small></button><button data-sty="hs" class="${sty==='hs'?'on':''}">💰 ${L('Serious','Serio')}<small>${L('Pure skill','Pura habilidad')}</small></button></div>
@@ -2336,7 +2340,7 @@ SFX.bigwin=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,k*.11,.3,'triangle',.11
 function over(){if(MP.on)return mpGameOver();if(G)G.over=1;if(!P[0].out)try{stClear()}catch(e){}const m=$('modal'),won=!P[0].out,tb=TABLES[RUN.tb]||TABLES[0],now=P[0].chips,gain=Math.max(0,now-RUN.start);
  const unl=won?TABLES.filter(t=>t.m>RUN.start&&t.m<=now):[];
  m.innerHTML=won?`<div class="box vic"><div class="vtro">🏆</div><h3>${L('You win the table!','¡Ganaste la mesa!')}</h3><p class="vsub">${tb.ic} ${tb.n[ES()?1:0]} · ${L('every opponent is out of chips','todos los oponentes se quedaron sin fichas')}</p>
-  <div class="vwin"><small>${L('Winnings','Ganancias')}</small><b id="vgain">+0</b><span>🪙 ${L('Your chips','Tus fichas')}: <b>${fmtN(now)}</b></span></div>
+  <div class="vwin"><small>${L('Winnings','Ganancias')}</small><b id="vgain">+0</b><span><i class="coin" aria-hidden="true"></i> ${L('Your chips','Tus fichas')}: <b>${fmtN(now)}</b></span></div>
   ${unl.map(t=>`<p class="vunl">🔓 ${L('New table unlocked:','Nueva mesa desbloqueada:')} <b>${t.ic} ${t.n[ES()?1:0]}</b></p>`).join('')}
   <div class="vbtn"><button data-v="again" class="vgo">🔁 ${L('Play again','Jugar otra vez')}</button><button data-v="lobby">${L('Back to Lobby','Volver al Lobby')}</button></div></div>`
  :`<div class="box vic vlost"><div class="vtro">💸</div><h3>${L('You’re out of chips','Te quedaste sin fichas')}</h3><p class="vsub">${L('The bots took your stack this time. In the lobby you’ll get a free refill of 5,000.','Esta vez los bots se llevaron tus fichas. En el lobby recibirás 5.000 fichas gratis.')}</p>
@@ -3254,8 +3258,10 @@ var HELD=false;(()=>{let ht=0;const skipT='button:not(:disabled),input,select,te
  /* the lobby: a gold "Save progress" button for guests, "Logged in" once signed in */
  function lbDeco(){const bar=document.querySelector('#lobby .lbbot');if(!bar)return;const want=A?'lbsaved':'lbsave';let el=bar.querySelector('.lbsave,.lbsaved');
   bar.classList.toggle('acg',!A);bar.classList.add('acx');if(el&&el.classList.contains(want))return;if(el)el.remove();
-  el=document.createElement(A?'span':'button');el.className=want;el.textContent=A?L('✓ Logged in','✓ Sesión iniciada'):L('💾 Save progress','💾 Guardar progreso');
-  if(!A){el.type='button';el.onclick=e=>{e.stopPropagation();sfx('click');lbAcct('new')}}
+  el=document.createElement(A?'span':'div');el.className=want;
+  if(A)el.textContent=L('✓ Logged in','✓ Sesión iniciada');
+  else{el.innerHTML=`<button type="button" data-acl="in">🔑 ${L('Log in','Iniciar sesión')}</button><button type="button" data-acl="new">✨ ${L('Create free account','Crear cuenta gratis')}</button>`;
+   el.onclick=e=>{const t=e.target.closest('[data-acl]');if(!t)return;e.stopPropagation();sfx('click');lbAcct(t.dataset.acl)}}
   const me=bar.querySelector('.lbme');if(me)me.after(el);else bar.prepend(el)}
  const lbRe=()=>{const r=$('lobby');if(r&&r.classList.contains('on')){r.classList.remove('on');$('go').onclick()}};
  function lbAcct(md){acctOpen(md,lbRe)}
