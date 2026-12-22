@@ -1143,6 +1143,26 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 .acb .acnote{margin:10px 0 0;font-size:12px;opacity:.8;text-align:center;line-height:1.35}
 .acb .opts button:disabled{opacity:.6}
 .obacc{display:block;margin:12px auto 0;background:none;border:0;color:#9fd0ff;font:700 14px var(--sans);text-decoration:underline;cursor:pointer}
+#lobby .lbsave{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:0;font:800 14px var(--sans);color:#2a1a00;background:linear-gradient(#ffd770,#f0a726);box-shadow:0 0 0 2px rgba(255,215,112,.35),0 3px 10px rgba(240,167,38,.45);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;animation:acsvp 2.2s ease-in-out infinite}
+#lobby .lbsave:active{transform:scale(.96)}
+@keyframes acsvp{50%{box-shadow:0 0 0 5px rgba(255,215,112,.18),0 3px 14px rgba(240,167,38,.6)}}
+#lobby .lbsaved{flex:none;font:800 13px var(--sans);color:#7ee2a8;white-space:nowrap}
+@media (orientation:portrait),(max-width:760px){#lobby .lbbot.acx .lbhint{display:none}#lobby .lbbot.acx .lbsave,#lobby .lbbot.acx .lbsaved{margin-left:auto}}
+@media (orientation:landscape) and (max-height:500px){
+ .acb{max-width:480px!important;padding-top:12px!important;padding-bottom:12px!important}
+ .acb .actab{margin-bottom:6px}.acb .actab button{padding:5px 4px;font-size:13px}
+ .acb .ach{font-size:12px;margin-bottom:6px}
+ .acb label{margin-bottom:5px;font-size:12px}
+ .acb input{padding:6px 10px;font-size:15px;margin-top:2px}.acb input.pin{padding:3px 10px;font-size:18px}
+ .acb label:has(.pin):has(~ label .pin),.acb label:has(.pin) + label:has(.pin){display:inline-block;width:calc(50% - 5px);vertical-align:top}
+ .acb label:has(.pin) + label:has(.pin){margin-left:6px}
+ .acb .opts{display:flex;gap:8px}.acb .opts button{flex:1;margin:0!important;padding:8px!important}
+ .acb .acnote{margin-top:6px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:430px){#lobby .lbsave{padding:5px 11px;font-size:12.5px}#lobby .lbsaved{font-size:12px}}
+#modal .box .opts button.acsec{background:none!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important;color:#cfd8e6!important}
+#modal .box .acsub{font-size:15px;line-height:1.45}#modal .box .acsub small{display:block;opacity:.7;margin-top:6px;font-size:13px}
+@media (prefers-reduced-motion:reduce){#lobby .lbsave{animation:none}}
 </style><style id="hidefx">#wel .hid,#mpb{display:none!important}</style></head><body><div id="rot"><div class="rotbox"><div class="rotic">⟳</div><h3 data-t="rot_h">Turn your device sideways</h3><p data-t="rot_p">Jack ½ is played in landscape. Rotate your phone to continue.</p></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter><radialGradient id="shade" cx=".5" cy=".4" r=".62"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs></svg>
 <div id="onb" role="dialog" aria-modal="true"></div><div id="lobby" role="dialog" aria-modal="true"></div><div id="wel"><div class="wbox"><div id="mpban"></div><div style="font-size:26px;letter-spacing:10px;color:#e2b84f">♠ <span style="color:#d34">♥</span> <span style="color:#d34">♦</span> ♣</div><h1 data-t="w_title">Welcome to JACK ½</h1><p class="sub" data-t="w_sub">Blackjack + Poker... with a twist!</p>
 <h4 data-t="w_lang">🌐 Language</h4><div class="grp" data-k="lang"><button data-v="en" class="on">English</button><button data-v="es">Español</button></div>
@@ -1335,7 +1355,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 21, 2026 · 8:30 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 21, 2026 · 8:30 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 21, 2026 · 9:05 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 21, 2026 · 9:05 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -3114,7 +3134,7 @@ var HELD=false;(()=>{let ht=0;const skipT='button:not(:disabled),input,select,te
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true)});
 
  /* the box on the main menu */
- function ui(){const w=document.querySelector('#wel .wbox');if(!w)return;let b=$('acct');
+ function ui(){lbDeco();const w=document.querySelector('#wel .wbox');if(!w)return;let b=$('acct');
   if(!b){b=document.createElement('div');b.id='acct';const me=w.querySelector('.me');(me?me.parentNode:w).insertBefore(b,me?me.nextSibling:null)}
   b.innerHTML=A?`<div class="acin"><span class="acic">☁️</span><span class="act">${L('Signed in as','Sesión de')} <b>${esc(A.name)}</b><small>${ready?L('Your progress is saved','Tu progreso se guarda'):L('Connecting…','Conectando…')}</small></span><button data-acc="out">${L('Sign out','Salir')}</button></div>`
    :`<button class="acbtn" data-acc="in"><span class="acic">👤</span><span class="act"><b>${L('Sign in / Create account','Iniciar sesión / Crear cuenta')}</b><small>${L('Save your chips and play on any device','Guarda tus fichas y juega en cualquier dispositivo')}</small></span></button>`}
@@ -3160,6 +3180,37 @@ var HELD=false;(()=>{let ht=0;const skipT='button:not(:disabled),input,select,te
  /* the account option in Settings, only from the main menu */
  window.acctSettingsLabel=()=>A?L(`👤 Account: ${esc(A.name)}`,`👤 Cuenta: ${esc(A.name)}`):L('👤 Sign in / Create account','👤 Iniciar sesión / Crear cuenta');
  window.acctSettings=async()=>{if(A)await signOut();else await new Promise(r=>{acctOpen('in',r);const m=$('modal'),ob=new MutationObserver(()=>{if(!m.classList.contains('on')){ob.disconnect();r()}});ob.observe(m,{attributes:true,attributeFilter:['class']})})};
+
+ /* the lobby: a gold "Save progress" button for guests, "Logged in" once signed in */
+ function lbDeco(){const bar=document.querySelector('#lobby .lbbot');if(!bar)return;const want=A?'lbsaved':'lbsave';let el=bar.querySelector('.lbsave,.lbsaved');
+  bar.classList.toggle('acg',!A);bar.classList.add('acx');if(el&&el.classList.contains(want))return;if(el)el.remove();
+  el=document.createElement(A?'span':'button');el.className=want;el.textContent=A?L('✓ Logged in','✓ Sesión iniciada'):L('💾 Save progress','💾 Guardar progreso');
+  if(!A){el.type='button';el.onclick=e=>{e.stopPropagation();sfx('click');lbAcct('new')}}
+  const me=bar.querySelector('.lbme');if(me)me.after(el);else bar.prepend(el)}
+ const lbRe=()=>{const r=$('lobby');if(r&&r.classList.contains('on')){r.classList.remove('on');$('go').onclick()}};
+ function lbAcct(md){acctOpen(md,lbRe)}
+ /* asking guests to make an account: once after the guided lessons, then at big moments
+    (a table won, or twice the chips), at most once a day, never again after three "Not now" */
+ const NK='jh_acnudge',nGet=()=>{try{return JSON.parse(localStorage.getItem(NK)||'null')}catch(e){return null}},nSet=o=>{try{localStorage.setItem(NK,JSON.stringify(o))}catch(e){}},
+  tbWon=()=>{const s=typeof ST==='object'&&ST?ST:{};return(s.c1?1:0)+(s.c2?1:0)+(s.c3?1:0)};
+ let nT=0,nBusy=false,nTries=0;
+ function lbNudge(){if(A||nBusy)return;clearTimeout(nT);nTries=0;nT=setTimeout(nTry,900)}
+ async function nTry(){const lo=$('lobby'),m=$('modal');if(A||nBusy||!lo||!lo.classList.contains('on'))return;
+  if(m.classList.contains('on')){if(++nTries<20)nT=setTimeout(nTry,3000);return}
+  if(typeof MP==='object'&&MP&&MP.on)return;
+  const s=typeof ST==='object'&&ST?ST:{};if(!s.l3)return;
+  const b=bankGet(),now=Date.now();let n=nGet(),txt;
+  if(!n){n={n:0};txt=L('Create a free account to keep your chips and progress, and <b>continue from any device</b>.','Crea una cuenta gratis para conservar tus fichas y tu progreso, y <b>sigue jugando desde cualquier dispositivo</b>.')}
+  else{if((n.n||0)>=3||now-(n.t||0)<20*3600e3)return;const won=tbWon()>(n.tb||0),rich=b>=Math.max(10000,(n.pk||0)*2);if(!won&&!rich)return;
+   txt=won?L('You won a table! 🏆 Save your chips and progress with a free account, and <b>continue from any device</b>.','¡Ganaste una mesa! 🏆 Guarda tus fichas y tu progreso con una cuenta gratis, y <b>sigue jugando desde cualquier dispositivo</b>.')
+    :L(`You have <b>${fmtN(b)}</b> chips! Save them with a free account, and <b>continue from any device</b>.`,`¡Tienes <b>${fmtN(b)}</b> fichas! Guárdalas con una cuenta gratis y <b>sigue jugando desde cualquier dispositivo</b>.`)}
+  nBusy=true;n.t=now;n.pk=b;n.tb=tbWon();nSet(n);m.style.zIndex='14';
+  const pr=ask(L('Save your chips! 💰','¡Guarda tus fichas! 💰'),[L('Create free account','Crear cuenta gratis'),L('Not now','Ahora no')],
+   `<p class="acsub">${txt}<small>${L('No email needed: just a name and a 4-digit PIN.','No necesitas correo: solo un nombre y un PIN de 4 números.')}</small></p>`,0,1);
+  const bs=m.querySelectorAll('.opts button');if(bs[1])bs[1].classList.add('acsec');
+  const i=await pr;m.style.zIndex='';nBusy=false;
+  if(i===0)lbAcct('new');else{n.n=(n.n||0)+1;nSet(n)}}
+ {const lo=$('lobby');if(lo)new MutationObserver(()=>{lbDeco();if(lo.classList.contains('on'))lbNudge()}).observe(lo,{childList:true})}
  window.acctInGame=inGame;
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);ui();return r};
  ui();load()})();
