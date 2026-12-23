@@ -109,7 +109,19 @@ function cleanData(d) {
     ph, avph: !!d.avph && !!ph,
     fl: typeof d.fl === 'string' && /^[A-Z]{2}$/.test(d.fl) ? d.fl : '',
     st: cleanStats(d.st),
+    cont: cleanCont(d.cont),
   };
+}
+
+// a career table to continue: the three bots' chips, hands played, the dealer seat and the chips you sat down with
+function cleanCont(c) {
+  c = c && typeof c === 'object' && !Array.isArray(c) ? c : {};
+  const o = {}, num = (v, hi) => Math.max(0, Math.min(hi, Math.floor(Number(v)) || 0));
+  for (const [k, v] of Object.entries(c).slice(0, 20)) {
+    if (!/^(fun|hs):[0-9]$/.test(k) || !v || typeof v !== 'object' || !Array.isArray(v.b) || v.b.length !== 3) continue;
+    o[k] = { b: v.b.map(x => num(x, 1e9)), h: num(v.h, 1e6), d: num(v.d, 3), s: num(v.s, 1e9) };
+  }
+  return o;
 }
 
 // player stats and achievements: only these numeric fields and achievement ids are kept
