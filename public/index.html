@@ -1435,7 +1435,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 23, 2026 · 1:02 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 23, 2026 · 1:02 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 23, 2026 · 1:05 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 23, 2026 · 1:05 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -2032,7 +2032,7 @@ function tutDeck(){const L3=TUT&&TUT.les===3,top={
   2:[C('10','♦'),C('10','♥'),C('8','♦'),C('K','♠'),C('9','♠'),C('6','♣'),C('10','♣'),C('7','♦'),C('10','♠')],
   3:[C('4','♠'),C('10','♥'),C('10','♦'),C('7','♠'),C('9','♦'),C('8','♣'),C('K','♥'),C('6','♦'),C('K','♣')],
   4:[C('6','♠'),C('10','♥'),C('9','♦'),C('8','♣'),C('10','♦'),C('9','♣'),C('7','♣'),C('10','♠'),C('9','♥'),C('K','♦'),C('Q','♣')],
-  5:[C('9','♣'),C('K','♦'),C('8','♠'),C('10','♣'),C('3','♥'),C('9','♦'),C('7','♣'),C('8','♦')],
+  5:[C('9','♣'),C('K','♦'),C('8','♠'),C('10','♣'),C('3','♥'),C('9','♦'),C('7','♣'),C('8','♦'),C('6','♠')],
   6:[C('9','♠'),C('7','♦'),C('9','♣'),C('6','♣'),C('8','♥'),C('10','♣'),C('10','♥'),C('10','♠')],
   7:[C('5','♠'),C('10','♥'),C('8','♠'),C('7','♦'),C('10','♣'),C('K','♣'),C('9','♣'),C('9','♥'),C('K','♠'),C('Q','♦'),C('9','♠'),C('8','♥'),C('10','♦'),C('6','♣'),C('7','♥'),C('8','♦')],
   8:[C('10','♠'),C('7','♣'),C('6','♦'),C('10','♦'),C('9','♦'),C('8','♥'),C('9','♠'),C('K','♥'),C('K','♣'),C('6','♣')]}[TUT?TUT.les:1];
@@ -2041,7 +2041,7 @@ function tutDeck(){const L3=TUT&&TUT.les===3,top={
 const TBOT={4:{},5:{},7:{},8:{},6:{2:[()=>({t:'sp',n:'-1',pl:0,c:P[0].cards.find(c=>c.up)})]},1:{1:['call'],2:['call'],3:['call']},2:{1:[{t:'raise',a:200}],2:['fold'],3:['call']},3:{1:[{t:'raise',a:200},'fold'],2:['call',{t:'raise',a:999999}],3:['fold']}};
 const TDEAL={1:3,2:0,3:3,4:3,5:3,6:1,7:3,8:3};
 /* after your last tap, these opponents still take one more action before the showdown */
-const TFIN={8:{1:'hit',3:'hit'}};
+const TFIN={5:{1:'hit'},8:{1:'hit',3:'hit'}};
 const bar=t=>coach({banner:true,txt:t}),BOTS3=['#h1','#h2','#h3'];
 const TLES={
  1:{tag:()=>L('LESSON 1 OF 3 · THE BASICS','LECCIÓN 1 DE 3 · LO BÁSICO'),end:2,
@@ -2092,8 +2092,9 @@ const TLES={
  5:{tag:()=>L('LESSON 6 · THIEF','LECCIÓN 6 · LADRÓN'),end:1,sp:['Thief'],
   turns:[async()=>{coach({sel:'#h0 .spf',also:['#h0'],txt:L(`You have **12**. **${spn('Thief')}** steals an opponent’s face-up card and adds it to your hand. Tap it.`,`Tienes **12**. **${spn('Thief')}** le roba a un rival una carta boca arriba y la agrega a tu mano. Tócala.`)});
     await tutPick(L(`Steal ${tn(1)}’s **9**.`,`Róbale el **9** a ${tn(1)}.`),()=>tn(1))},
-   async()=>{await coachStep({sel:'#h0',also:['#h1'],txt:L(`**21!** And ${tn(1)} is left with just one card.`,`**¡21!** Y ${tn(1)} se queda con una sola carta.`)});if(!TUT)return;coach({sel:'#bc',txt:L('Tap **End Turn** to go to the showdown.','Toca **Fin de turno** para ir al destape.')})}],
-  sd:async()=>{await coachStep({sel:'#h0',txt:L('**Showdown!** Your 21 wins! 🎉','**¡Destape!** ¡Tu 21 gana! 🎉')})},
+   async()=>{await coachStep({sel:'#h0',also:['#h1'],txt:L(`**21!** And ${tn(1)} is left with just one card.`,`**¡21!** Y ${tn(1)} se queda con una sola carta.`)});if(!TUT)return;coach({sel:'#bc',txt:L('Tap **End Turn**. Your opponents still get their turn.','Toca **Fin de turno**. Tus oponentes todavía tienen su turno.')})}],
+  finBar:()=>bar(L(`Watch ${tn(1)}: even with one card left, they still get their turn.`,`Mira a ${tn(1)}: aunque le quedó una sola carta, todavía tiene su turno.`)),
+  sd:async()=>{const v1=val(P[1].cards).v;await coachStep({sel:'#h0',also:['#h1'],txt:L(`**Showdown!** ${tn(1)} hit to get another card, but ${v1} can’t beat your 21. You win! 🎉`,`**¡Destape!** ${tn(1)} pidió otra carta, pero ${v1} no le gana a tu 21. ¡Ganaste! 🎉`)})},
   learned:()=>spn('Thief')},
  6:{tag:()=>L('LESSON 7 · COUNTER','LECCIÓN 7 · ESCUDO'),end:0,
   pre:{'2:0':async()=>{P[2].sp=['-1'];if(!P[0].sp.includes('Counter'))P[0].sp=['Counter'];render();
