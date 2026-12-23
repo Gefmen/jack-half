@@ -1211,7 +1211,8 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 #lobby .lbsave button:active{transform:scale(.96)}
 @keyframes acsvp{50%{box-shadow:0 0 0 5px rgba(255,215,112,.18),0 3px 14px rgba(240,167,38,.6)}}
 #lobby .lbsaved{flex:none;font:800 13px var(--sans);color:#7ee2a8;white-space:nowrap}
-@media (orientation:portrait),(max-width:760px){#lobby .lbbot.acx .lbhint{display:none}#lobby .lbbot.acx .lbsave,#lobby .lbbot.acx .lbsaved{margin-left:auto}}
+#lobby .lbbot .lbme .lbpv .lbin{display:block;margin-top:2px;font:800 11.5px var(--sans);color:#7ee2a8!important;opacity:1;white-space:nowrap}
+@media (orientation:portrait),(max-width:900px){#lobby .lbbot.acx .lbhint{display:none}#lobby .lbbot.acx .lbsave,#lobby .lbbot.acx .lbsaved{margin-left:auto}}
 @media (orientation:landscape) and (max-height:500px){
  .acb{max-width:480px!important;padding-top:12px!important;padding-bottom:12px!important}
  .acb .actab{margin-bottom:6px}.acb .actab button{padding:5px 4px;font-size:13px}
@@ -1238,6 +1239,8 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 @media (orientation:landscape) and (max-height:500px){.obacc{margin-top:8px;padding-top:8px}.obacc p{margin-bottom:5px;font-size:13px}.obacc button{padding:7px 8px;font-size:14px}}
 .pehint{margin:5px 2px 0;font:700 12px/1.3 var(--sans);color:#9fc3ea;text-align:left}
 #pename[readonly]{cursor:pointer}
+/* guests on an upright phone: Log in / Create account get their own row under the profile, so the Daily and Albums buttons fit */
+@media (orientation:portrait){#lobby .lbbot.acg{flex-wrap:wrap;row-gap:8px}#lobby .lbbot.acg .lbsave{order:9;flex:1 1 100%;flex-direction:row;justify-content:center;margin-left:0!important}#lobby .lbbot.acg .lbsave button{flex:1;max-width:240px}}
 </style><style id="hidefx">#wel .hid,#mpb{display:none!important}</style></head><body><div id="rot"><div class="rotbox"><div class="rotic">⟳</div><h3 data-t="rot_h">Turn your device sideways</h3><p data-t="rot_p">Jack ½ is played in landscape. Rotate your phone to continue.</p></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter><radialGradient id="shade" cx=".5" cy=".4" r=".62"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs></svg>
 <div id="onb" role="dialog" aria-modal="true"></div><div id="lobby" role="dialog" aria-modal="true"></div><div id="wel"><div class="wbox"><div id="mpban"></div><div style="font-size:26px;letter-spacing:10px;color:#e2b84f">♠ <span style="color:#d34">♥</span> <span style="color:#d34">♦</span> ♣</div><h1 data-t="w_title">Welcome to JACK ½</h1><p class="sub" data-t="w_sub">Blackjack + Poker... with a twist!</p>
 <h4 data-t="w_lang">🌐 Language</h4><div class="grp" data-k="lang"><button data-v="en" class="on">English</button><button data-v="es">Español</button></div>
@@ -1469,7 +1472,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 23, 2026 · 3:13 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 23, 2026 · 3:13 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 23, 2026 · 5:54 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 23, 2026 · 5:54 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -3663,11 +3666,13 @@ window.albSummary=function(){try{load();return {have:total(),stars:mstars(curM()
   else await new Promise(r=>{acctOpen('in',r);const m=$('modal'),ob=new MutationObserver(()=>{if(!m.classList.contains('on')){ob.disconnect();r()}});ob.observe(m,{attributes:true,attributeFilter:['class']})})};
 
  /* the lobby: a gold "Save progress" button for guests, "Logged in" once signed in */
- function lbDeco(){const bar=document.querySelector('#lobby .lbbot');if(!bar)return;const want=A?'lbsaved':'lbsave';let el=bar.querySelector('.lbsave,.lbsaved');
-  bar.classList.toggle('acg',!A);bar.classList.add('acx');if(el&&el.classList.contains(want))return;if(el)el.remove();
-  el=document.createElement(A?'span':'div');el.className=want;
-  if(A)el.textContent=L('✓ Logged in','✓ Sesión iniciada');
-  else{el.innerHTML=`<button type="button" data-acl="in">🔑 ${L('Log in','Iniciar sesión')}</button><button type="button" data-acl="new">✨ ${L('Create free account','Crear cuenta gratis')}</button>`;
+ function lbDeco(){const bar=document.querySelector('#lobby .lbbot');if(!bar)return;
+  bar.classList.toggle('acg',!A);bar.classList.add('acx');
+  /* signed in: a small green "Logged in" under your name, inside the profile box, so it never crowds the buttons */
+  if(A){bar.querySelectorAll('.lbsave,.lbsaved').forEach(x=>x.remove());const pv=bar.querySelector('.lbme .lbpv');if(pv&&!pv.querySelector('.lbin')){const t=document.createElement('span');t.className='lbin';t.textContent=L('✓ Logged in','✓ Sesión iniciada');pv.append(t)}return}
+  let el=bar.querySelector('.lbsave');if(el)return;bar.querySelectorAll('.lbin').forEach(x=>x.remove());
+  el=document.createElement('div');el.className='lbsave';
+  {el.innerHTML=`<button type="button" data-acl="in">🔑 ${L('Log in','Iniciar sesión')}</button><button type="button" data-acl="new">✨ ${L('Create free account','Crear cuenta gratis')}</button>`;
    el.onclick=e=>{const t=e.target.closest('[data-acl]');if(!t)return;e.stopPropagation();sfx('click');lbAcct(t.dataset.acl)}}
   const me=bar.querySelector('.lbme');if(me)me.after(el);else bar.prepend(el)}
  const lbRe=()=>{const r=$('lobby');if(r&&r.classList.contains('on')){r.classList.remove('on');$('go').onclick()}};
