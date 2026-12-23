@@ -131,7 +131,7 @@ function cleanAlb(a) {
     mpaid: list(a.mpaid, M, 200),
     // free packs waiting to be opened, and the daily reward state (last claim day, streak day 1-30, last wheel spin day)
     inv: (() => { const v = a.inv && typeof a.inv === 'object' ? a.inv : {}, n = x => Math.max(0, Math.min(999, Math.floor(Number(x)) || 0)); return { c: n(v.c), r: n(v.r), l: n(v.l) }; })(),
-    day: (() => { const v = a.day && typeof a.day === 'object' ? a.day : {}, D = /^\d{4}-\d\d-\d\d$/; return { l: typeof v.l === 'string' && D.test(v.l) ? v.l : '', s: Math.max(0, Math.min(30, Math.floor(Number(v.s)) || 0)), w: typeof v.w === 'string' && D.test(v.w) ? v.w : '' }; })(),
+    day: (() => { const v = a.day && typeof a.day === 'object' ? a.day : {}, D = /^\d{4}-\d\d-\d\d$/; return { l: typeof v.l === 'string' && D.test(v.l) ? v.l : '', s: Math.max(0, Math.min(30, Math.floor(Number(v.s)) || 0)), w: typeof v.w === 'string' && D.test(v.w) ? v.w : '', b: Math.max(0, Math.min(9, Math.floor(Number(v.b)) || 0)) }; })(),
   };
 }
 
