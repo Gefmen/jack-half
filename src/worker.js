@@ -110,6 +110,25 @@ function cleanData(d) {
     fl: typeof d.fl === 'string' && /^[A-Z]{2}$/.test(d.fl) ? d.fl : '',
     st: cleanStats(d.st),
     cont: cleanCont(d.cont),
+    alb: cleanAlb(d.alb),
+  };
+}
+
+// sticker albums: owned stickers per album (24-bit masks), Stardust, which albums and months were already paid
+function cleanAlb(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+  const K = /^\d{4}-\d\d:[a-z0-9]{1,12}$/, M = /^\d{4}-\d\d$/, own = {};
+  for (const [k, v] of Object.entries(a.own && typeof a.own === 'object' ? a.own : {}).slice(0, 600)) {
+    const n = Math.floor(Number(v)) || 0;
+    if (K.test(k) && n > 0 && n < 16777216) own[k] = n;
+  }
+  const list = (x, re, max) => (Array.isArray(x) ? x : []).filter(v => typeof v === 'string' && re.test(v)).slice(0, max);
+  return {
+    start: typeof a.start === 'string' && M.test(a.start) ? a.start : null,
+    own,
+    dust: Math.max(0, Math.min(1e9, Math.floor(Number(a.dust)) || 0)),
+    paid: list(a.paid, K, 600),
+    mpaid: list(a.mpaid, M, 200),
   };
 }
 
