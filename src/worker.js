@@ -105,7 +105,7 @@ function cleanData(d) {
   return {
     bank: Math.max(0, Math.min(1e9, Math.floor(Number(d.bank)) || 0)),
     nm: typeof d.nm === 'string' ? d.nm.replace(/[\u0000-\u001f<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12) : '',
-    av: Number.isInteger(d.av) && d.av >= 0 && d.av < 10 ? d.av : 0,
+    av: Number.isInteger(d.av) && d.av >= 0 && d.av < 12 ? d.av : 0,
     ph, avph: !!d.avph && !!ph,
     fl: typeof d.fl === 'string' && /^[A-Z]{2}$/.test(d.fl) ? d.fl : '',
     st: cleanStats(d.st),
