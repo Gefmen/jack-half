@@ -1322,6 +1322,7 @@ html body .c.sb{background:url(gfx/sp/back.webp) center/contain no-repeat!import
 .clipt .ic:has(.spa3){width:38px;height:46px}
 .clipt .ic .spa3,.clipbox h3 .ic .spa3{display:block;width:100%;height:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(122,84,20,.8),0 2px 5px rgba(0,0,0,.35)}
 .clipbox h3 .ic:has(.spa3){width:26px;height:32px}
+#onb>.wbox.obfit{display:flex;flex-direction:column;justify-content:center;margin:auto;box-sizing:border-box}
 #onb .avpick{max-width:370px;gap:10px 12px}
 #onb .avpick .avpk{width:62px;height:62px}
 img.spa3i{display:inline-block;height:1.55em;width:auto;vertical-align:-.45em;border-radius:3px;box-shadow:0 0 0 1px rgba(255,217,119,.75),0 1px 3px rgba(0,0,0,.45)}
@@ -1537,7 +1538,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 24, 2026 · 9:12 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 24, 2026 · 9:12 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 24, 2026 · 9:21 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 24, 2026 · 9:21 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){try{await helpMenu()}catch(e){}continue}else if(r===6&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -2860,7 +2861,16 @@ function obRender(){const o=$('onb'),s=OB.s;o.querySelectorAll('video').forEach(
    :`<h4 class="obfh">${L('What kind of player are you?','¿Qué tipo de jugador eres?')}</h4><div class="obst"><button data-sty="fun" class="${OB.st==='fun'?'on':''}">🎉 ${L('Casual card player','Jugador casual')}<small>${L('Fun and chaotic, with Special Cards','Divertido y caótico, con Cartas Especiales')}</small></button><button data-sty="hs" class="${OB.st==='hs'?'on':''}">💰 ${L('Serious poker player','Jugador serio de póker')}<small>${L('Pure skill, no surprises','Pura habilidad, sin sorpresas')}</small></button></div>
   <button class="obgo obgx" data-ob="start"${OB.st?'':' disabled'}>${OB.st?L('Go to the lobby ▶','Ir al lobby ▶'):L('Pick your style to continue','Elige tu estilo para continuar')}</button>`}</div></div>`}
  o.innerHTML=`<div class="wbox">${h}</div>`;o.scrollTop=0;
- const nm=$('obname');if(nm){nm.oninput=()=>{ME.name=nm.value.replace(/\s+/g,' ').trimStart().slice(0,12);try{localStorage.setItem('jh_name',ME.name.trim())}catch(e){}};nm.onkeydown=e=>{if(e.key==='Enter')nm.blur()}}}
+ const nm=$('obname');if(nm){nm.oninput=()=>{ME.name=nm.value.replace(/\s+/g,' ').trimStart().slice(0,12);try{localStorage.setItem('jh_name',ME.name.trim())}catch(e){}};nm.onkeydown=e=>{if(e.key==='Enter')nm.blur()}}obFit();requestAnimationFrame(obFit)}
+/* the welcome screens grow to fill the screen: the box is zoomed until it meets the edges (12px margin) */
+function obFit(){const o=$('onb'),b=o&&o.querySelector(':scope>.wbox');if(!b||!o.clientWidth)return;const st=b.style;
+ st.zoom='';st.width=st.minWidth=st.maxWidth=st.minHeight='';b.classList.remove('obfit');
+ const W=o.clientWidth-24,H=o.clientHeight-24;if(W<200||H<150)return;
+ /* find the zoom where the box, as wide as the screen, is as tall as the screen (text rewraps as the width changes) */
+ const fits=z=>{st.width=st.minWidth=st.maxWidth=(W/z)+'px';return b.offsetHeight*z<=H};
+ let lo=1,hi=1.45;if(fits(hi))lo=hi;else for(let k=0;k<7;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}const z=lo;
+ st.width=st.minWidth=st.maxWidth=(W/z)+'px';st.zoom=z;st.minHeight=(H/z)+'px';b.classList.add('obfit')}
+addEventListener('resize',()=>requestAnimationFrame(obFit));
 /* the photo cropper refreshes the main menu through initMe: refresh this screen too */
 {const _im=initMe;initMe=function(){_im();try{if(OB.s==='me'&&$('onb').classList.contains('on'))obRender()}catch(e){}}}
 function obFlagPick(){let q='';const o=document.createElement('div');o.id='prof';document.body.append(o);
