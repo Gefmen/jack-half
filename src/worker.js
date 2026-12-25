@@ -13,7 +13,7 @@ export default {
       const name = (url.searchParams.get('t') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main';
       return env.ROOM.get(env.ROOM.idFromName(name)).fetch(request);
     }
-    if (url.pathname.startsWith('/api/')) {
+    if (url.pathname.startsWith('/api/') || url.pathname === '/stats') {
       return env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')).fetch(request);
     }
     return env.ASSETS.fetch(request);
@@ -85,6 +85,11 @@ const LOCK_MS = 15 * 60 * 1000;  // how long it pauses
 const IP_FAILS = 30;             // wrong PINs per hour from one connection, across all names
 const IP_SIGNUPS = 10;           // new accounts per day from one connection
 const DEVICES = 8;               // devices that can stay signed in to one account
+// player numbers page (/stats?k=…): only the key's fingerprint is kept here, never the key itself
+const STATS_KEY = '1ebf07b2ba5519fa44cf53a25ec0075c1dff0239814ac9fb6cbef2137af620c9';
+const GAP_MAX = 90e3;            // a "still here" signal counts at most this much play time since the last one
+const TZ = 'America/Toronto';    // days are counted in this time zone
+const dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -161,6 +166,7 @@ export class Accounts {
   constructor(state) {
     this.state = state;
     this.ips = new Map(); // connection -> { f: [times of wrong PINs], s: [times of new accounts] }
+    this.sess = new Map(); // open game on one device -> time of its last "still here" signal
   }
 
   ip(request) {
@@ -173,8 +179,10 @@ export class Accounts {
   }
 
   async fetch(request) {
+    const u = new URL(request.url);
+    if (u.pathname === '/stats') return this.statsPage(u);
     if (request.method !== 'POST') return json({ e: 'method' }, 405);
-    const op = new URL(request.url).pathname.slice(5);
+    const op = u.pathname.slice(5);
     let b;
     try {
       const t = await request.text();
@@ -184,6 +192,8 @@ export class Accounts {
     if (!b || typeof b !== 'object') return json({ e: 'bad' }, 400);
     const name = cleanName(b.name), key = 'u:' + name.toLowerCase();
     const st = this.state.storage, now = Date.now();
+
+    if (op === 'hb') return this.beat(b, now);
 
     if (op === 'signup') {
       if (!NAME_RE.test(name)) return json({ e: 'name' }, 400);
@@ -261,5 +271,64 @@ export class Accounts {
       return json({ ok: 1, name: rec.name });
     }
     return json({ e: 'op' }, 404);
+  }
+
+  // ---------- who plays, how often and for how long ----------
+  // A device sends "start" when the game opens (a visit), "ping" about once a minute while the game is on screen,
+  // and "hide" when it goes off screen. Signed-in players count under their account; everyone else as an anonymous guest.
+  async beat(b, now) {
+    const ID = /^[a-z0-9]{16}$/;
+    if (!ID.test(b.gid || '') || !ID.test(b.sid || '') || !['start', 'ping', 'hide'].includes(b.ev)) return json({ e: 'bad' }, 400);
+    const st = this.state.storage;
+    let who = null;
+    const name = cleanName(b.name);
+    if (name && typeof b.token === 'string' && b.token.length === 48) {
+      const rec = await st.get('u:' + name.toLowerCase()), th = await sha(b.token);
+      if (rec && (rec.toks || []).some(t => same(t, th))) who = rec.name;
+    }
+    const last = this.sess.get(b.sid);
+    if (b.ev === 'ping' && last && now - last < 30e3) return json({ ok: 1 }); // too soon, ignore
+    const add = last ? Math.max(0, Math.min(now - last, GAP_MAX)) : 0;
+    if (b.ev === 'hide') this.sess.delete(b.sid); else this.sess.set(b.sid, now);
+    if (this.sess.size > 20000) this.sess.delete(this.sess.keys().next().value);
+    const day = dayOf(now), sk = who ? 'st:' + who.toLowerCase() : 'g:' + b.gid;
+    const r = (await st.get(sk)) || { first: now, visits: 0, days: 0, ms: 0 };
+    if (who) r.n = who;
+    if (b.ev === 'start') { r.visits++; if (r.lastDay !== day) { r.days++; r.lastDay = day; } }
+    r.ms += add; r.last = now;
+    await st.put(sk, r);
+    const dk = 'day:' + day, d = (await st.get(dk)) || { a: {}, g: {}, v: 0, ms: 0 };
+    if (b.ev === 'start') d.v++;
+    d.ms += add;
+    if (who) d.a[who] = (d.a[who] || 0) + add;
+    else if (d.g[b.gid] != null || Object.keys(d.g).length < 5000) d.g[b.gid] = (d.g[b.gid] || 0) + add;
+    await st.put(dk, d);
+    return json({ ok: 1 });
+  }
+
+  async statsPage(u) {
+    if (!(await sha(u.searchParams.get('k') || '') === STATS_KEY)) return new Response('Not found', { status: 404 });
+    const st = this.state.storage, now = Date.now();
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const dur = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+    const when = t => t ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(t) : '';
+    const days = [];
+    for (let i = 0; i < 30; i++) { const k = dayOf(now - i * 864e5); const d = await st.get('day:' + k); days.push([k, d || { a: {}, g: {}, v: 0, ms: 0 }]); }
+    const sum = n => { const a = new Set(), g = new Set(); let v = 0, ms = 0; for (const [, d] of days.slice(0, n)) { Object.keys(d.a).forEach(x => a.add(x)); Object.keys(d.g).forEach(x => g.add(x)); v += d.v; ms += d.ms; } return { a: a.size, g: g.size, v, ms }; };
+    const accts = [...(await st.list({ prefix: 'st:' })).values()].sort((x, y) => (y.last || 0) - (x.last || 0));
+    const signed = [...(await st.list({ prefix: 'u:' })).values()];
+    const made = Object.fromEntries(signed.map(r => [r.name.toLowerCase(), r.made]));
+    const guests = [...(await st.list({ prefix: 'g:' })).values()];
+    const box = (t, o) => `<div class="b"><h3>${t}</h3><p><b>${o.a + o.g}</b> players</p><small>${o.a} with an account · ${o.g} guests<br>${o.v} visits · ${dur(o.ms)} played</small></div>`;
+    const rows = accts.map(r => `<tr><td><b>${esc(r.n || '')}</b></td><td>${made[(r.n || '').toLowerCase()] ? when(made[(r.n || '').toLowerCase()]) : ''}</td><td>${r.visits}</td><td>${r.days}</td><td>${dur(r.ms)}</td><td>${r.visits ? dur(r.ms / r.visits) : ''}</td><td>${when(r.last)}</td></tr>`).join('');
+    const drows = days.slice(0, 14).map(([k, d]) => `<tr><td>${k}</td><td>${Object.keys(d.a).length}</td><td>${Object.keys(d.g).length}</td><td>${d.v}</td><td>${dur(d.ms)}</td><td>${Object.keys(d.a).map(esc).join(', ')}</td></tr>`).join('');
+    const gms = guests.reduce((t, g) => t + (g.ms || 0), 0);
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>JACK ½ players</title>
+<style>body{font:15px/1.4 system-ui,sans-serif;margin:0;padding:18px;background:#0e1430;color:#eef}h1{margin:0 0 4px;color:#ffd977}h2{margin:26px 0 8px;color:#ffd977}.r{display:flex;gap:12px;flex-wrap:wrap}.b{background:#18214a;border:1px solid #33407a;border-radius:12px;padding:12px 16px;min-width:180px}.b h3{margin:0;font-size:13px;color:#aab}.b p{margin:4px 0;font-size:22px}.b small{color:#aab}table{border-collapse:collapse;width:100%;background:#18214a;border-radius:12px;overflow:hidden}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #2a3566;font-size:14px}th{background:#222c5c;color:#ffd977}.m{color:#99a;font-size:13px}</style></head><body>
+<h1>JACK ½ · players</h1><div class="m">Updated ${when(now)} (Toronto time). Play time only counts while the game is on screen.</div>
+<h2>Totals</h2><div class="r">${box('Today', sum(1))}${box('Last 7 days', sum(7))}${box('Last 30 days', sum(30))}<div class="b"><h3>All time</h3><p><b>${signed.length}</b> accounts</p><small>${guests.length} guest devices · ${dur(gms)} played by guests</small></div></div>
+<h2>Accounts</h2><table><tr><th>Name</th><th>Signed up</th><th>Visits</th><th>Days played</th><th>Total time</th><th>Avg per visit</th><th>Last seen</th></tr>${rows || '<tr><td colspan="7">No account activity yet</td></tr>'}</table>
+<h2>Day by day</h2><table><tr><th>Day</th><th>Accounts</th><th>Guests</th><th>Visits</th><th>Time played</th><th>Who (accounts)</th></tr>${drows}</table></body></html>`;
+    return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   }
 }
