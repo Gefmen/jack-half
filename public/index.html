@@ -1303,7 +1303,45 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .lbalb{position:relative}.lbalb u{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e8364a;box-shadow:0 0 0 2px #0b1022}
 /* the table picture and the background get their own layer, so cards and chips moving on top don't make the phone redraw them */
 #tsvg,#gfxbg{transform:translateZ(0);will-change:transform}
-</style><style id="sp3">
+</style><style id="casino">/* ===== welcome screens: ChatGPT's casino picture (cleaned) behind the game's own buttons ===== */
+#onb.casino{background:#07100c!important;overflow:hidden!important}
+#onb.casino:before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,216.18vh);height:max(100vh,46.258vw);transform:translate(-50%,-50%);background:url(gfx/casino/plain.webp) center/100% 100% no-repeat;z-index:0;pointer-events:none}
+#onb.casino.cas0:before{background-image:url(gfx/casino/welcome.webp)}
+#onb.casino>.wbox{position:fixed!important;margin:0!important;transform-origin:0 0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important;max-height:none!important;border-radius:0!important;z-index:1}
+#onb.casino.cas0>.wbox{display:block!important}
+#onb.casino .suits{display:none}
+#onb.casino.cas0 .wttl{position:absolute;left:0;right:0;top:88px;height:40px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0;margin:0}
+#onb.casino h1{font:italic 900 32px/1.15 Georgia,"Times New Roman",serif!important;letter-spacing:.005em!important;margin:0!important;background:linear-gradient(#fff6d0,#f3c95e 45%,#b67d1c 78%,#f2c65c);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 0 #3c2203) drop-shadow(0 0 8px rgba(255,200,90,.3))}
+#onb.casino .sui{font-size:22px;gap:8px;color:#f0c45a;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}
+#onb.casino .sui i{color:#e0202e}
+#onb.casino.cas0 .sub{position:absolute;left:50%;top:132px;width:276px;height:24px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;margin:0!important;font:800 12.5px/1 var(--sans)!important;color:#fff4d6;opacity:1!important;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.7)}
+#onb.casino.cas0 .obw{position:absolute;left:134px;width:672px;top:164px;height:192px;display:grid;grid-template-columns:1fr 1.1fr;column-gap:26px;align-items:center;margin:0}
+#onb.casino.cas0 .obw>.L,#onb.casino.cas0 .obw>.R{display:flex;flex-direction:column;justify-content:center;align-self:center}
+#onb.casino h2{color:#f6d77e!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#onb.casino h4{color:#f3ead2}
+#onb.casino.cas0 .obq{gap:9px;margin-top:2px}
+#onb.casino .obq button,#onb.casino .obst button,#onb.casino .grp button,#onb.casino #obname,#onb.casino .phrow button{background:linear-gradient(#25302b,#0c1411)!important;border:1.5px solid rgba(255,255,255,.32)!important;box-shadow:0 3px 8px rgba(0,0,0,.45)!important;color:#fff!important}
+#onb.casino .obq button.y,#onb.casino .grp button.on,#onb.casino .obst button.on{background:linear-gradient(#3a8cf0,#1a5fcc 50%,#0d3f93)!important;border:2px solid #f1cf7a!important;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 14px rgba(80,170,255,.35)!important}
+#onb.casino .obacc{border-top:0!important;margin-top:12px!important;padding-top:14px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M6 0L12 6L6 12L0 6Z' fill='%23f0c45a'/%3E%3C/svg%3E") top center/10px no-repeat,linear-gradient(90deg,transparent,rgba(226,185,85,.8) 12%,rgba(226,185,85,.8) 88%,transparent) top 5px center/100% 1px no-repeat}
+#onb.casino .obacc button{border:1.5px solid rgba(255,240,200,.55)!important}
+#onb.casino .obacc button+button{background:linear-gradient(#25302b,#0c1411)!important;border-color:rgba(255,255,255,.32)!important}
+#onb.casino .obtop button{color:#f1d58a}
+#onb.casino .avpick{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;max-width:none;gap:9px 10px}
+/* buttons in ChatGPT's style: glossy, gold rim on the chosen ones, silver rim on the others */
+#onb.casino .obq button,#onb.casino .grp button,#onb.casino .phrow button,#onb.casino .obflags button,#onb.casino #obname{border-radius:14px!important;border:0!important;color:#fff!important;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.6);
+ background:linear-gradient(#4a535c 0%,#262d34 48%,#12171c 52%,#0b0e11 100%)!important;box-shadow:0 0 0 2px #cfd5dd,0 0 0 3.5px #1c2025,inset 0 2px 1px rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.5),0 5px 10px rgba(0,0,0,.55)!important}
+#onb.casino #obname{background:linear-gradient(#0b1210,#16201c)!important;box-shadow:0 0 0 2px #cfd5dd,0 0 0 3.5px #1c2025,inset 0 2px 6px rgba(0,0,0,.6)!important}
+#onb.casino .obq button.y,#onb.casino .grp button.on,#onb.casino .obflags button.on{background:linear-gradient(#7cc0ff 0%,#3a8ff5 40%,#1a63dc 55%,#0d43a8 100%)!important;box-shadow:0 0 0 2.5px #f5cf63,0 0 0 4px #6b4508,inset 0 2px 1px rgba(255,255,255,.55),inset 0 -4px 8px rgba(0,20,80,.45),0 0 16px rgba(80,170,255,.45),0 5px 10px rgba(0,0,0,.5)!important}
+#onb.casino .obacc button{border:0!important;border-radius:14px!important;color:#3a2300!important;text-shadow:0 1px 0 rgba(255,240,200,.6);background:linear-gradient(#fff0a8 0%,#ffd25e 42%,#f2b02c 58%,#d98a12 100%)!important;box-shadow:0 0 0 2px #8a5a12,inset 0 2px 1px rgba(255,255,255,.7),inset 0 -4px 7px rgba(140,70,0,.35),0 0 14px rgba(255,190,60,.35),0 5px 10px rgba(0,0,0,.5)!important}
+#onb.casino .obacc button+button{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(#4a535c 0%,#262d34 48%,#12171c 52%,#0b0e11 100%)!important;box-shadow:0 0 0 2px #cfd5dd,0 0 0 3.5px #1c2025,inset 0 2px 1px rgba(255,255,255,.22),0 5px 10px rgba(0,0,0,.55)!important}
+/* the green Play button from ChatGPT's picture; the word is the game's own (English or Spanish) */
+#onb .obplay{position:relative;display:flex;align-items:center;justify-content:center;gap:.35em;width:100%;max-width:430px;aspect-ratio:1256/296;margin:14px auto 0;padding:0 0 .08em;border:0;background:url(gfx/casino/play.webp) center/contain no-repeat;cursor:pointer;font:italic 900 34px/1 Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent}
+#onb .obplay span{background:linear-gradient(#fffbe8,#f7e0a0 55%,#d9a640);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0c3a10) drop-shadow(0 0 2px rgba(0,0,0,.5))}
+#onb .obplay span.pl2{font-size:.72em}
+#onb .obplay i{width:.62em;height:.7em;background:linear-gradient(#fffbe8,#efd28c);clip-path:polygon(8% 0,100% 50%,8% 100%);filter:drop-shadow(0 2px 0 #0c3a10)}
+#onb .obplay:active{transform:scale(.97)}
+</style>
+<style id="sp3">
 /* ===== Special Cards: painted cards (gfx/sp). The name sits in the card's bottom band ===== */
 @font-face{font-family:JHAnton;src:url(alb/anton.woff) format('woff');font-display:swap}
 .sp3c{position:relative;container-type:size;overflow:visible}
@@ -1538,7 +1576,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 24, 2026 · 9:21 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 24, 2026 · 9:21 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 24, 2026 · 10:21 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 24, 2026 · 10:21 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){try{await helpMenu()}catch(e){}continue}else if(r===6&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1598,8 +1636,8 @@ async function prim(i,x){const p=P[i],need=owe(p),V=(a,b,ea,eb)=>ES()?(p.n==='Yo
  if(!G.hit&&canHit(p)&&(x.t==='hit'||((x.t==='raise'||x.t==='call')&&need<=0))){(p.obs=p.obs||[]).push({L:p.cards.filter(c=>c.up).map(pvs),hit:x.t==='hit'})}
  if(x.t==='fold'){p.fold=true;if(G.marker===i)G.marker=null;p.cards.forEach(c=>G.disc.push(c));say(p,'Fold');G.msg=V('fold','folds','Te retiras','se retira');return}
  {const b0=p.bet;pay(p,need);if(i===G.cur)G.tc=(G.tc||0)+(p.bet-b0)}
- if(x.t==='raise'&&(!canRz(i)||G.closed))x={t:'call'};
- if(x.t==='raise'){const top0=G.top,b1=p.bet,pt0=Math.max(1,pot());pay(p,Math.min(potLim()?Math.min(x.a,Math.max(2*G.ante,pot())):x.a,p.chips));
+ if(x.t==='raise'&&(!canRz(i)||G.closed||rzCap(i,1)<=0))x={t:'call'};
+ if(x.t==='raise'){const top0=G.top,b1=p.bet,pt0=Math.max(1,pot());pay(p,Math.min(potLim()?Math.min(x.a,Math.max(2*G.ante,pot())):x.a,p.chips,rzCap(i,1)));
   if(p.bet>G.top){p.rzh=Math.max(p.rzh||0,p.bet-top0>.5*pt0?2:1);const ra=p.bet-top0,tc=i===G.cur?G.tc||0:0,put=tc+p.bet-b1;G.top=p.bet;G.marker=i;G.raiser=i;G.chg=false;G.moved=true;p.rz=true;
    if(!p.chips){say(p,'All-in '+put);G.msg=V('go ALL-IN','goes ALL-IN','Vas ALL-IN','va ALL-IN')+' (+'+put+')'}
    else if(tc>0){say(p,'Call '+tc+', Raise '+ra);G.msg=V('call','calls','Pagas','paga')+' '+tc+(ES()?(p.n==='You'?' y aumentas ':' y aumenta '):(p.n==='You'?' and raise ':' and raises '))+ra}
@@ -2751,12 +2789,12 @@ function layout(force){if(!G||!n)return;
  const okStatic=r=>inT(r)&&!fixed.some(q=>hit(r,q,2))&&!seatR.some(q=>hit(r,q,3*u)),dynOK=(rs,Cn,o)=>rs.every(r=>!hit(r,Cn,4*u)&&!o.some(q=>hit(r,q,5*u))&&!EXTRA.some(q=>hit(r,q,4*u)));
  const oc={};
  const oppCands=(i,ko)=>{const key=i+':'+ko.toFixed(2);if(oc[key])return oc[key];const cw=34*ko*u,ch=48*ko*u,s=seats[i],dx=Fc.x-s.ax,dy=Fc.y-s.ay,L=Math.hypot(dx,dy)||1,
-  ix0=s.ax+dx/L*(s.D/2+.8*ch+6*u),iy0=s.ay+dy/L*(s.D/2+.8*ch+6*u),out=[];let ix=ix0,iy=iy0;
+  ix0=s.ax+dx/L*(s.D/2+.8*ch+6*u),iy0=s.ay+dy/L*(s.D/2+.8*ch+6*u),out=[],top=!PORT&&Math.abs(s.ax-W/2)<6*u;let ix=ix0,iy=iy0;
   // portrait: side players keep their cards right under their name plate, leaving the middle of the table free
   if(PORT){ix=s.ax;iy=s.y+s.h+6*u+.7*ch+3*u+ch/2}
-  for(let gx=-9;gx<=9;gx++)for(let gy=-7;gy<=7;gy++){const hx=ix+gx*.36*cw,hy=iy+gy*.34*ch,d=Math.hypot(hx-ix,(hy-iy)*1.15);
-   for(const spm of[0,1]){const g=oppGroup(i,ko,hx,hy,spm);if(g.rects.every(okStatic)){g.d=d+(spm?8*u:0);out.push(g)}}}
-  out.sort((a,b)=>a.d-b.d);return oc[key]=out};
+  const gs=top?.085:.34,gn=top?28:7;for(let gx=-9;gx<=9;gx++)for(let gy=-gn;gy<=gn;gy++){const hx=ix+gx*.36*cw,hy=iy+gy*gs*ch,d=Math.hypot(hx-ix,(hy-iy)*1.15);
+   for(const spm of[0,1]){const g=oppGroup(i,ko,hx,hy,spm);if(g.rects.every(okStatic)){g.d=(top?Math.hypot(g.x+g.w/2-s.ax,(hy-iy)*1.15):d)+(spm?8*u:0);out.push(g)}}}
+  out.sort((a,b)=>a.d-b.d);if(top){const c=out.filter(g=>Math.abs(g.x+g.w/2-s.ax)<=4*u);if(c.length)return oc[key]=c}return oc[key]=out};
  const fits=(i,ko,Cn,F,k)=>{const o=F.flatMap(f=>f.rects),out=[];for(const g of oppCands(i,ko))if(dynOK(g.rects,Cn,o)){out.push(g);if(out.length>=k)break}return out};
  // your hand: on the felt above your seat, Special Card slots to its left
  const hc={};
@@ -2814,11 +2852,13 @@ function render(){if(!G)return;if(!TUT&&!MP.on&&YO===0&&P&&P[0]&&P[0].hum==='L'&
  setT($('msg'),me?(need>0?L(`Your turn: call ${need} first`,`Tu turno: primero paga ${need}`):G.closed?(G.hit?L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo'):L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno')):!canRz(0)&&p.chips>0?(!G.hit&&canHit(p)?L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno'):L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo')):G.hit?L('Raise, or End Turn','Apuesta o Fin de turno'):L('Your turn: Hit, Raise, or End Turn','Tu turno: Pide carta, Apuesta o Fin de turno')):G.msg);/* the bet now shows under each player's nameplate, so the centre no longer repeats it */setT($('bet'),'');{const m=$('msg'),c=G.ban?'ban':'';if(m.className!==c)m.className=c}{const x=$('nx'),v=G.next?'inline-block':'none';if(x.style.display!==v)x.style.display=v}
  
  const d=(id,x)=>{const e=$(id);if(e.disabled!==!x)e.disabled=!x};d('bf',me);d('bc',me);setH($('bc'),need>0?'<small>'+L('Call','Pagar')+'</small>'+need:L('End Turn','Fin de turno'));
- d('bh',me&&need<=0&&!G.hit&&canHit(p));const ok=me&&canRz(0)&&p.chips>need&&!G.closed;RZL=me&&!canRz(0)&&p.chips>need&&!G.closed;if(!RZL)rzTip(0);d('r1',ok);d('r2',ok);rzSync(ok);bigToHand();layout();if(MP.on)mpAfterRender()}
+ d('bh',me&&need<=0&&!G.hit&&canHit(p));const ok=me&&canRz(0)&&p.chips>need&&!G.closed&&rzCap(0)>0;RZL=me&&!canRz(0)&&p.chips>need&&!G.closed;if(!RZL)rzTip(0);d('r1',ok);d('r2',ok);rzSync(ok);bigToHand();layout();if(MP.on)mpAfterRender()}
 /* inline raise: presets, slider, -/+ ; the Raise button raises by the chosen amount */
 const RZ={on:false,v:0,c:null};
-function rzCalc(){const p=P[0],need=owe(p),A=G.ante,pt=pot(),all=p.chips-need,mx=potLim()?Math.min(all,Math.max(2*A,pt+need)):all,mn=Math.min(mx,2*A),r=v=>Math.max(mn,Math.min(mx,Math.round(v/A)*A));
- return{A,mn,mx,all,pre:[[L('Min','Mín'),mn],[L('½ Pot','½'),r((pt+need)*.5)],[L('¾ Pot','¾'),r((pt+need)*.75)],[L('Pot','Todas'),potLim()?mx:r(pt+need)],...(mx>=all?[['All-in',all]]:[])].filter((x,i,a)=>x[1]>0&&a.findIndex(y=>y[1]===x[1])===i)}}
+/* the most a player can raise: what the richest opponent still in the hand can still match */
+function rzCap(i,paid){const p=P[i];let c=0;P.forEach((q,j)=>{if(j!==i&&!q.fold&&!q.out)c=Math.max(c,q.bet+q.chips)});return Math.max(0,c-p.bet-(paid?0:owe(p)))}
+function rzCalc(){const p=P[0],need=owe(p),A=G.ante,pt=pot(),all=p.chips-need,cap=Math.min(all,rzCap(0)),mx=potLim()?Math.min(cap,Math.max(2*A,pt+need)):cap,mn=Math.min(mx,2*A),r=v=>Math.max(mn,Math.min(mx,Math.round(v/A)*A));
+ return{A,mn,mx,all,pre:[[L('Min','Mín'),mn],[L('½ Pot','½'),r((pt+need)*.5)],[L('¾ Pot','¾'),r((pt+need)*.75)],[L('Pot','Todas'),potLim()?mx:r(pt+need)],...(mx>=all?[['All-in',all]]:[[L('Max','Máx'),mx]])].filter((x,i,a)=>x[1]>0&&a.findIndex(y=>y[1]===x[1])===i)}}
 function rzSync(ok){const bar=$('bar');if(!ok){RZ.on=false;bar.classList.remove('rzon');setH($('r1'),L('Raise','Apostar'));return}
  const c=rzCalc();if(!RZ.on){RZ.on=true;RZ.v=c.mn}RZ.c=c;RZ.v=Math.max(c.mn,Math.min(c.mx,RZ.v));bar.classList.add('rzon');
  setH($('pre'),c.pre.map(x=>`<button data-pv="${x[1]}" class="${x[1]===RZ.v?'on':''}">${x[0]}</button>`).join(''));
@@ -2848,7 +2888,7 @@ function obNext(){obGo('me')}
 
 const obFlName=c=>{const f=FLAGS.find(x=>x[0]===c);return f?f[ES()?2:1]:c};
 function obFlagsQuick(){const q=ES()?['CO','MX','VE','US']:['CA','US','CO','MX'];if(MYFLAG&&!q.includes(MYFLAG)){q.unshift(MYFLAG);q.pop()}return q}
-function obRender(){const o=$('onb'),s=OB.s;o.querySelectorAll('video').forEach(v=>v.pause());let h='';
+function obRender(){const o=$('onb'),s=OB.s;o.classList.add('casino');o.classList.toggle('cas0',s===0);if(s===0&&!obRender.pre){obRender.pre=1;setTimeout(()=>{['plain','play'].forEach(k=>{const i=new Image();i.src='gfx/casino/'+k+'.webp'})},2500)}o.querySelectorAll('video').forEach(v=>v.pause());let h='';
  if(s===0)h=`<div class="suits">♠ <span style="color:#d34">♥</span> <span style="color:#d34">♦</span> ♣</div><div class="wttl"><span class="sui">♠<i>♥</i></span><h1>${STR.w_title[ES()?1:0]}</h1><span class="sui"><i>♦</i>♣</span></div><p class="sub">${STR.w_sub[ES()?1:0]}</p>
   <div class="obw"><div class="L"><h4>${STR.w_lang[ES()?1:0]}</h4><div class="grp obl"><button data-lang="en" class="${ES()?'':'on'}">English</button><button data-lang="es" class="${ES()?'on':''}">Español</button></div></div>
   <div class="R"><h2>${L('Are you new to the game?','¿Primera vez en este juego?')}</h2><div class="obq"><button class="y" data-ob="yes">🎓 ${L('Yes, teach me how to play','Sí, enséñame a jugar')}</button><button data-ob="no">🃏 ${L('No, I’m an experienced player','No, soy experto 😎')}</button></div><button class="obacc" data-ob="acct">${L('Already have an account? Sign in','¿Ya tienes una cuenta? Inicia sesión')}</button></div></div>`;
@@ -2857,18 +2897,25 @@ function obRender(){const o=$('onb'),s=OB.s;o.querySelectorAll('video').forEach(
   <div class="obw obme"><div class="L"><h4>${L('👤 Set up your player','👤 Crea tu jugador')}</h4><div class="me"><input id="obname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${L('Type your name','Escribe tu nombre')}" value="${esc(ME.name)}"><div class="avpick" id="obav">${HAVSHOW.map(k=>[HAV[k],k]).map(([a,k])=>`<button class="avpk${k===ME.av&&!ME.ph?' on':''}" data-av="${k}" aria-label="${HAVN[k][0]}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${uniqSvg(a,'ob')}</svg></button>`).join('')}</div>
    <div class="phrow">${PHOTO?`<button data-ph="use" class="${ME.ph?'on':''}"><img class="pht" src="${PHOTO}" alt="">${ME.ph?L('Using my photo','Usando mi foto'):L('Use my photo','Usar mi foto')}</button><button class="phx" data-ph="new">📷 ${L('Change','Cambiar')}</button>`:`<button data-ph="new">📷 ${L('Use my photo','Usar mi foto')}</button>`}</div></div></div>
   <div class="R"><h4 class="obfh">🏳️ ${L('Your country','Tu país')} <small>${L('(optional)','(opcional)')}</small></h4><div class="obflags">${obFlagsQuick().map(c=>`<button data-fl="${c}" class="${MYFLAG===c?'on':''}"><i>${flagE(c)}</i>${esc(obFlName(c))}</button>`).join('')}<button data-fl="more"><i>🌎</i>${L('More…','Más…')}</button></div>
-  ${nw?`<button class="obgo" data-ob="tut">🎓 ${L('Start lesson 1 ▶','Empezar lección 1 ▶')}</button><button class="obskip" data-ob="skipl">${L('Skip the lessons','Saltar las lecciones')}</button>`
-   :`<h4 class="obfh">${L('What kind of player are you?','¿Qué tipo de jugador eres?')}</h4><div class="obst"><button data-sty="fun" class="${OB.st==='fun'?'on':''}">🎉 ${L('Casual card player','Jugador casual')}<small>${L('Fun and chaotic, with Special Cards','Divertido y caótico, con Cartas Especiales')}</small></button><button data-sty="hs" class="${OB.st==='hs'?'on':''}">💰 ${L('Serious poker player','Jugador serio de póker')}<small>${L('Pure skill, no surprises','Pura habilidad, sin sorpresas')}</small></button></div>
-  <button class="obgo obgx" data-ob="start"${OB.st?'':' disabled'}>${OB.st?L('Go to the lobby ▶','Ir al lobby ▶'):L('Pick your style to continue','Elige tu estilo para continuar')}</button>`}</div></div>`}
+  ${nw?`<button class="obplay" data-ob="tut"><i></i><span class="pl2">${L('Start lesson 1','Empezar lección 1')}</span></button><button class="obskip" data-ob="skipl">${L('Skip the lessons','Saltar las lecciones')}</button>`
+   :`<button class="obplay" data-ob="start"><i></i><span>${L('Play','Jugar')}</span></button>`}</div></div>`}
  o.innerHTML=`<div class="wbox">${h}</div>`;o.scrollTop=0;
  const nm=$('obname');if(nm){nm.oninput=()=>{ME.name=nm.value.replace(/\s+/g,' ').trimStart().slice(0,12);try{localStorage.setItem('jh_name',ME.name.trim())}catch(e){}};nm.onkeydown=e=>{if(e.key==='Enter')nm.blur()}}obFit();requestAnimationFrame(obFit)}
 /* the welcome screens grow to fill the screen: the box is zoomed until it meets the edges (12px margin) */
 function obFit(){const o=$('onb'),b=o&&o.querySelector(':scope>.wbox');if(!b||!o.clientWidth)return;const st=b.style;
- st.zoom='';st.width=st.minWidth=st.maxWidth=st.minHeight='';b.classList.remove('obfit');
+ st.zoom='';st.transform='';st.left=st.top=st.height='';st.width=st.minWidth=st.maxWidth=st.minHeight='';b.classList.remove('obfit');
+ if(o.classList.contains('casino')){
+  /* the picture covers the screen; everything is placed on it in the picture's own proportions */
+  const R=1844/853,vw=innerWidth,vh=innerHeight,cw=Math.max(vw,vh*R),ch=cw/R,ox=(vw-cw)/2,oy=(vh-ch)/2,s0=OB.s===0;o.classList.toggle('cas0',s0);
+  if(s0){const L=b.querySelector('.obw>.L'),a=b.querySelector('.obacc');if(L&&a&&a.parentNode!==L)L.append(a);
+   st.left=ox+'px';st.top=oy+'px';st.width='940px';st.height=(940/R)+'px';st.transform='scale('+(cw/940)+')';b.classList.add('obfit');return}
+  const L0=ox+.138*cw,T0=oy+.215*ch,W=.724*cw,H=.61*ch;if(W<150||H<100)return;
+  const fits=z=>{st.width=(W/z)+'px';return b.offsetHeight*z<=H};let lo=.3,hi=2.5;for(let k=0;k<10;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
+  st.width=(W/lo)+'px';st.minHeight=(H/lo)+'px';st.left=L0+'px';st.top=T0+'px';st.transform='scale('+lo+')';b.classList.add('obfit');return}
  const W=o.clientWidth-24,H=o.clientHeight-24;if(W<200||H<150)return;
  /* find the zoom where the box, as wide as the screen, is as tall as the screen (text rewraps as the width changes) */
  const fits=z=>{st.width=st.minWidth=st.maxWidth=(W/z)+'px';return b.offsetHeight*z<=H};
- let lo=1,hi=1.45;if(fits(hi))lo=hi;else for(let k=0;k<7;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}const z=lo;
+ let lo=1,hi=1.45;if(!fits(1)){lo=.7;hi=1}if(fits(hi))lo=hi;else for(let k=0;k<7;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}const z=lo;
  st.width=st.minWidth=st.maxWidth=(W/z)+'px';st.zoom=z;st.minHeight=(H/z)+'px';b.classList.add('obfit')}
 addEventListener('resize',()=>requestAnimationFrame(obFit));
 /* the photo cropper refreshes the main menu through initMe: refresh this screen too */
