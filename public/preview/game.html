@@ -1602,7 +1602,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 26, 2026 · 9:53 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 26, 2026 · 9:53 AM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 26, 2026 · 9:59 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 26, 2026 · 9:59 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){try{await helpMenu()}catch(e){}continue}else if(r===6&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1984,7 +1984,7 @@ const flagE=c=>c&&/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>0x1
 const flagN=c=>{const f=FLAGS.find(x=>x[0]===c);return f?f[ES()?2:1]:''};
 let MYFLAG=(()=>{try{const v=localStorage.getItem('jh_flag')||'';return FLAGS.some(f=>f[0]===v)?v:''}catch(e){return ''}})();
 const ST_KEYS=['h','w','big','peak','clr','ai','aiw','s21','w14','sp','nk','fw','cs','bs','since','sn','ko','gr','l1','l2','l3','grd','l4','l5','l6','l7','l8','cm','c1','c2','c3','c4','days'];
-function stGet(){let s={};try{s=JSON.parse(localStorage.getItem('jh_stats')||'{}')||{}}catch(e){s={}}const o={};ST_KEYS.forEach(k=>o[k]=Math.max(0,Math.floor(+s[k]||0)));o.ach=s.ach&&typeof s.ach==='object'?s.ach:{};o.al=s.al&&typeof s.al==='object'?s.al:null;o.ld=typeof s.ld==='string'?s.ld:'';if(!o.since)o.since=Date.now();return o}
+function stGet(){let s={};try{s=JSON.parse(localStorage.getItem('jh_stats')||'{}')||{}}catch(e){s={}}const o={};ST_KEYS.forEach(k=>o[k]=Math.max(0,Math.floor(+s[k]||0)));o.ach=s.ach&&typeof s.ach==='object'?s.ach:{};o.al=s.al&&typeof s.al==='object'?s.al:null;o.tp=s.tp&&typeof s.tp==='object'?s.tp:{};o.ld=typeof s.ld==='string'?s.ld:'';if(!o.since)o.since=Date.now();return o}
 let ST=stGet();if(ST.peak<bankGet())ST.peak=bankGet();
 function stSave(){try{localStorage.setItem('jh_stats',JSON.stringify(ST))}catch(e){}}
 /* achievements: most have 4 levels (Bronze, Silver, Gold, Diamond); the first level stays easy, the last ones take real time.
@@ -2016,7 +2016,8 @@ function achCheck(){if(!ST.al)return;const fresh=[];ACH.forEach(a=>{const k=achL
  fresh.forEach(([a,j],x)=>{achPay(ACHR[achCol(a,j)]);setTimeout(()=>achToast(a,j),x*2600)})}
 /* count the days you play; the first time, set the levels you already have quietly (no flood of toasts) */
 {const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(ST.ld!==k){ST.ld=k;ST.days++}
- if(!ST.al){ST.al={};ACH.forEach(a=>ST.al[a.id]=achLv(a))}stSave()}
+ if(!ST.al){ST.al={};ACH.forEach(a=>ST.al[a.id]=achLv(a))}
+ try{const t=JSON.parse(localStorage.getItem('jh_tips')||'{}')||{};ST.tp=Object.assign({},ST.tp,t)}catch(e){}stSave()}
 /* toasts at the top of the screen take turns, so two never sit on top of each other */
 const TQ=[];let tqOn=0;function toastQ(el,ms,snd){TQ.push([el,ms,snd]);if(!tqOn)tqNext()}
 function tqNext(){const it=TQ.shift();if(!it){tqOn=0;return}tqOn=1;const[el,ms,snd]=it;document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'));if(snd)try{sfx('sp')}catch(e){}
@@ -2318,8 +2319,9 @@ const TIPS=[...SPORD.map(k=>({id:'c_'+k,sel:()=>`#h0 .spf[data-k="${P[0].sp.inde
  {id:'half',sel:()=>'#h0',when:()=>{const v=val(P[0].cards);return P[0].cards.length>=2&&!v.bust&&v.v===20.5},t:()=>L('14 counts as 20½ (Jack and a Half): it beats 20 and only loses to 21!','14 cuenta como 20½ (Jack y Medio): ¡le gana a 20 y solo pierde contra 21!')},
  {id:'bust',sel:()=>'#h0',when:()=>P[0].cards.length>=2&&val(P[0].cards).bust,t:()=>L('Over 21: you’ll lose this hand unless a Special Card saves you. Take cards carefully!','Más de 21: perderás esta mano, a menos que una Carta Especial te salve. ¡Pide cartas con cuidado!')},
  {id:'allin',sel:()=>'#h0',when:()=>P[0].chips<=0&&P[0].inv>0&&!P[0].fold,t:()=>L('You’re all in. You can’t bet more, but you can still win the chips you matched.','Estás all-in. Ya no puedes apostar más, pero aún puedes ganar lo que pagaste.')}];
-const tipSeen=()=>{try{return JSON.parse(localStorage.getItem('jh_tips')||'{}')||{}}catch(e){return{}}};
-const tipSet=id=>{const s=tipSeen();s[id]=1;try{localStorage.setItem('jh_tips',JSON.stringify(s))}catch(e){}};
+/* tips already shown: kept on this device and in your stats, so a signed-in account carries them to every device */
+const tipSeen=()=>{let s={};try{s=JSON.parse(localStorage.getItem('jh_tips')||'{}')||{}}catch(e){}return Object.assign({},(typeof ST==='object'&&ST.tp)||{},s)};
+const tipSet=id=>{const s=tipSeen();s[id]=1;try{localStorage.setItem('jh_tips',JSON.stringify(s))}catch(e){}try{ST.tp=s;stSave()}catch(e){}};
 function showTip(el,txt){document.querySelectorAll('.ctip').forEach(e=>e.remove());const b=document.createElement('div');b.className='ctip';
  b.classList.add('jk');b.innerHTML=`<div class="jkav">${jkSvg('wink','jkt',1)}</div><div class="jknm">${L('Jackie’s tip','Consejo de Jackie')}</div><p>${mdB(txt)}</p><button>${L('Got it','Entendido')}</button>`;document.body.append(b);
  const r=el.getBoundingClientRect(),bw=b.offsetWidth,bh=b.offsetHeight;let y=r.top-bh-12,dn=false;if(y<8){y=r.bottom+12;dn=true}
