@@ -11,6 +11,15 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#050814;touch-action:none;-webkit-text-size-adjust:100%}
 #bg{position:fixed;inset:0;background:linear-gradient(rgba(3,6,20,.45),rgba(3,6,20,.7)),url(/gfx/bg-p.webp) 50% 40%/cover no-repeat #050814}
 #safe{position:fixed;inset:0}
+/* the welcome picture, extended by ChatGPT above and below, lined up behind the game so the scene simply continues past its edges */
+#ext{position:fixed;left:0;top:0;width:0;height:0;background:url(/gfx/casino/welcome_ext.webp) 0 0/100% 100% no-repeat;opacity:0;transition:opacity .35s;pointer-events:none}
+#ext.on{opacity:1}
+#ext{-webkit-mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent)}
+body.wel #bg{background:#070405}
+/* two thin strips of the same picture laid over the stage's top and bottom edges, where the extension blends into the original, so no seam shows */
+.xb{position:fixed;z-index:2;pointer-events:none;background-image:url(/gfx/casino/welcome_ext.webp);background-repeat:no-repeat;opacity:0;transition:opacity .35s}
+body.wel .xb{opacity:1}
+body.wel #stage{box-shadow:none}
 #sa{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #box{position:relative;width:100%;height:100%}
 #stage{position:absolute;left:0;top:0;width:940px;height:436px;border:0;display:block;transform-origin:0 0;background:#050814;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 40px rgba(0,0,0,.7)}
@@ -19,8 +28,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050814;touch-action:n
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style></head>
 <body>
-<div id="bg"></div><div id="sa"></div>
+<div id="bg"></div><div id="ext"></div><div id="sa"></div>
 <div id="safe"><div id="box"><iframe id="stage" src="/preview/game.html" allow="autoplay; fullscreen; clipboard-write" title="JACK ½"></iframe></div></div>
+<div id="extT" class="xb"></div><div id="extB" class="xb"></div>
 <div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10"/><path d="M12 3a8 8 0 0 1 7 4"/><path d="M19 3v4h-4"/></svg><div>Turn your device sideways</div><div style="font-weight:500;font-size:14px;color:#a9b8d3">JACK ½ is played in landscape.</div></div>
 <script>
 (()=>{const W=940,H=436,st=document.getElementById('stage'),box=document.getElementById('box'),sa=document.getElementById('sa');
@@ -30,7 +40,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050814;touch-action:n
   st.style.transform=`translate(${x}px,${y}px) scale(${s})`;
   /* how far each edge of the stage still sits inside the notch / home bar, in stage pixels */
   const c=getComputedStyle(sa),px=v=>parseFloat(v)||0,gapR=bw-x-W*s,gapB=bh-y-H*s;
+  /* the extended welcome picture: its original part (2766 × 1279 inside a 2766 × 1738 picture, 211 px down) covers the stage exactly */
+  /* the game draws that picture 940 wide and 434.8 tall (centred), so the extension is stretched the same way */
+  const kx=W/2766*s,ky=434.8/1279*s,ex=document.getElementById('ext');ex.style.left=x+'px';ex.style.top=(y+.6*s-211*ky)+'px';ex.style.width=W*s+'px';ex.style.height=1738*ky+'px';
+  const band=(e,y0,h)=>{e.style.left=x+'px';e.style.width=W*s+'px';e.style.top=(y+.6*s+(y0-211)*ky)+'px';e.style.height=h*ky+'px';e.style.backgroundSize=`${W*s}px ${1738*ky}px`;e.style.backgroundPosition=`0 ${-y0*ky}px`};
+  band(document.getElementById('extT'),205,66);band(document.getElementById('extB'),211+1180,106);
   ins={t:Math.max(0,px(c.paddingTop)-y)/s,r:Math.max(0,px(c.paddingRight)-gapR)/s,b:Math.max(0,px(c.paddingBottom)-gapB)/s,l:Math.max(0,px(c.paddingLeft)-x)/s};tell()}
+ /* show it only while the game is on its welcome screens */
+ setInterval(()=>{let on=false;try{const d=st.contentDocument;on=!!(d&&d.querySelector('#onb.on'))}catch(e){}document.getElementById('ext').classList.toggle('on',on);document.body.classList.toggle('wel',on)},400);
  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
  /* no pinch zoom on the page around the game */
  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
