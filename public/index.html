@@ -1599,11 +1599,22 @@ function cardPlay(k,delay,vol,rate){const C=ac();if(!C)return false;if(!KB){card
 /* one chip sound per action: a raise pays the call and the raise separately, so add them up first */
 function betSnd(p,x){p._pd=(p._pd||0)+x;if(p._pt)return;p._pt=setTimeout(()=>{const d=p._pd;p._pd=0;p._pt=0;if(d>0){sfx(p.chips<=0?'allin':d>=5*(G?G.ante:100)?'betL':'betS');if(p.chips<=0){try{botTalkAllin(P.indexOf(p))}catch(e){}if(p===P[0])try{stAllin()}catch(e){}}}},0)}
 const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k]);try{if(SND&&!CB)chipLoad();if(SND&&!KB)cardLoad();if(SND&&SFX[k])SFX[k]()}catch(e){}},vib=p=>{try{if(SND&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+/* Jackie's recorded voice (English only): one clip per coach line, found by how the line's text starts */
+let VOON=true;try{VOON=localStorage.getItem('jh_vo')!=='0'}catch(e){}
+const VOL=[['@hello','vo/l1/00'],['Everyone starts with 2 cards','vo/l1/01'],['How to win','vo/l1/02'],['This number is your hand total','vo/l1/03'],['This is the Pot','vo/l1/04'],['You can see your opponents','vo/l1/05'],['You have 16.','vo/l1/06'],['21! That','vo/l1/07'],['Now each opponent decides','vo/l1/08'],['Lucky Lou, Star and Buck all called','vo/l1/09'],['Showdown! Everyone shows','vo/l1/10'],['@end1','vo/l1/11']];
+let VOS=null,VOK='';const VOB={};
+function voCtx(){try{if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(K)AC=new K()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function voLoad(f){const C=voCtx();if(!C)return Promise.reject();return VOB[f]=VOB[f]||fetch(f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>C.decodeAudioData(b,ok,no))).catch(e=>{delete VOB[f];throw e})}
+function voStop(){VOK='';if(VOS){try{VOS.stop()}catch(e){}VOS=null}}
+function voPlay(txt){if(!VOON||ES())return;const t=String(txt||'').replace(/<[^>]+>/g,'').replace(/\*\*/g,'').trim(),m=VOL.find(v=>t.startsWith(v[0]));
+ if(!m){voStop();return}if(m[0]===VOK)return;voStop();VOK=m[0];const k=m[0];
+ const d=m[1].slice(0,m[1].lastIndexOf('/')+1);VOL.forEach(v=>{if(v[1].startsWith(d))voLoad(v[1]).catch(()=>{})});
+ voLoad(m[1]).then(b=>{if(VOK!==k||!VOON)return;const C=voCtx();if(!C)return;if(VOS){try{VOS.stop()}catch(e){}}const s=C.createBufferSource();s.buffer=b;s.connect(C.destination);s.start();VOS=s;s.onended=()=>{if(VOS===s)VOS=null}}).catch(()=>{})}
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 26, 2026 · 9:59 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 26, 2026 · 9:59 AM</p>'),0,-1);
- if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){try{await helpMenu()}catch(e){}continue}else if(r===6&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L(`🗣️ Jackie’s voice: ${on(VOON)}`,`🗣️ Voz de Jackie: ${on(VOON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 26, 2026 · 11:00 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 26, 2026 · 11:00 AM</p>'),0,-1);
+ if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){VOON=!VOON;try{localStorage.setItem('jh_vo',VOON?'1':'0')}catch(e){}if(!VOON)voStop()}else if(r===6){try{await helpMenu()}catch(e){}continue}else if(r===7&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
 function begin(){n=cfg.n;document.querySelectorAll('.btalk').forEach(e=>e.remove());$('wel').style.display='none';document.querySelectorAll('.seat,.hand,.bchip').forEach(e=>e.remove());
@@ -2070,7 +2081,7 @@ function jkHello(){return new Promise(res=>{const o=document.createElement('div'
  o.innerHTML=`<div class="jkbox"><div class="jkbig">${jkSvg('smile','jkh')}</div><h3>${ME.name?L(`Hi ${esc(ME.name)}, I’m Jackie! 👋`,`¡Hola ${esc(ME.name)}, soy Jackie! 👋`):L('Hi there, I’m Jackie! 👋','¡Hola, soy Jackie! 👋')}</h3>
   <p>${L(`Welcome to <b>JACK ½</b>! I’ll be your coach for your first hands. I’ll show you what to tap, step by step.`,`¡Te doy la bienvenida a <b>JACK ½</b>! Seré tu entrenadora en tus primeras manos. Te mostraré qué tocar, paso a paso.`)}</p>
   <button class="jkgo">${L('Let’s play!','¡A jugar!')}</button><button class="jkskip">${L('Skip tutorial','Saltar tutorial')}</button></div>`;
- document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));
+ document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));try{voPlay('@hello')}catch(e){}
  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('click');o.remove();if(b.classList.contains('jkskip')){tutSkip();return}res()}})}
 /* the coach's words appear letter by letter; a tap shows the rest at once */
 function jkType(p){const spans=[];const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){const s=document.createElement('span');s.className='tw';s.textContent=ch;spans.push(s);f.append(s)}c.replaceWith(f)}else walk(c)})};walk(p);
@@ -2114,6 +2125,7 @@ const GLOVE='<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M33 99H79Q84
 /* the area to light up for an element: a hand includes its cards and its total, a seat includes its avatar, name and status */
 function cRect(e){let ps=[e];if(e.classList.contains('hand'))ps=ps.concat([...e.querySelectorAll('.cr,.fu,.big')].filter(x=>!x.closest('.spr')));else if(e.classList.contains('seat'))ps=[...e.children];let r=null;
  ps.forEach(x=>{const q=x.getBoundingClientRect();if(!q.width||!q.height)return;const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none')return;r=r?{l:Math.min(r.l,q.left),t:Math.min(r.t,q.top),r:Math.max(r.r,q.right),b:Math.max(r.b,q.bottom)}:{l:q.left,t:q.top,r:q.right,b:q.bottom}});return r}
+{const _c=coach;coach=function(o){const r=_c(o);try{voPlay(o&&o.txt)}catch(e){}return r}}
 function coachOff(){if(CO){clearInterval(CO.iv);if(CO.tw)CO.tw.all();CO.el.remove();CO=null}}
 function coach(o){coachOff();const el=document.createElement('div');el.id='coach';document.body.append(el);CO={el,o,iv:0};
  const tag=o.tag||(TUT&&TUT.tag)||'';
@@ -2267,7 +2279,7 @@ async function tutCounter(){const m=$('modal'),on=()=>m.classList.contains('on')
 function tutStart(les,from){if(MP.on)return;document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});try{mpQuit()}catch(e){}
  const m0=TUT?TUT.m0:cfg.mode;TUT={les:les||1,from:from||(TUT&&TUT.from)||'menu',d:0,ba:{},fin:0,sd:0,m0,got:TUT?TUT.got:0,tag:''};TUT.tag=TLES[TUT.les].tag();
  cfg.mode='fun';cfg.ante=100;$('modal').classList.remove('on');document.querySelectorAll('.ctip,#tutov').forEach(e=>e.remove());$('wel').style.display='none';begin()}
-function tutEnd(dest){const t=TUT;TUT=null;coachOff();document.querySelectorAll('#tutov').forEach(e=>e.remove());const m=$('modal');m.classList.remove('on');
+function tutEnd(dest){const t=TUT;TUT=null;coachOff();try{voStop()}catch(e){}document.querySelectorAll('#tutov').forEach(e=>e.remove());const m=$('modal');m.classList.remove('on');
  if(t)cfg.mode=t.m0;G=null;document.querySelectorAll('.btalk').forEach(e=>e.remove());$('wel').style.display='flex';if(dest!=='quiet'&&!$('lobby').classList.contains('on'))$('go').onclick();if(dest==='lessons')setTimeout(openLessons,350)}
 function tutToast(t){const b=document.createElement('div');b.className='achtoast tutmsg';b.innerHTML=`<i>🎓</i><span>${mdB(t)}</span>`;toastQ(b,4800,0)}
 function tutSkip(){const from=TUT&&TUT.from;tutEnd(from==='prac'?'lessons':'lobby');
@@ -2294,7 +2306,7 @@ function tutDone(got,def,grad,cm){const t=TUT,single=t.from==='prac'||t.les>=3,r
   <p class="tvsub">${L('You learned:','Aprendiste:')} <b>${esc(def.learned())}</b></p>${rw?`<div class="tvrw">${rw}</div>`:''}
   ${single?`<button class="tvgo" data-tv="list">🎓 ${L('Back to the lessons','Volver a las lecciones')}</button><button class="tvlink" data-tv="lobby">${L('Go to the lobby','Ir al lobby')}</button>`
    :`<button class="tvgo" data-tv="next">${L(`Next: Lesson ${t.les+1} ▶`,`Siguiente: Lección ${t.les+1} ▶`)}</button><button class="tvlink" data-tv="skip">${L('Skip the rest','Saltar el resto')}</button>`}</div>`);
- try{sfx('bigwin')}catch(e){}if(cm)try{confetti()}catch(e){}
+ try{sfx('bigwin')}catch(e){}if(cm)try{confetti()}catch(e){}{const k='@end'+t.les;setTimeout(()=>{try{voPlay(k)}catch(e){}},600)}
  o.onclick=e=>{const b=e.target.closest('[data-tv]');if(!b)return;sfx('click');const v=b.dataset.tv;if(v==='next')tutStart(t.les+1);else if(v==='skip')tutSkip();else if(v==='list')tutEnd('lessons');else tutEnd('lobby')}}
 function tutReady(got,grad){const t=TUT,un=spUnlocked(),nx=spNext(),fmt=v=>v.toLocaleString(ES()?'es-CO':'en-US');let sty=t.m0==='hs'?'hs':'fun';
  const card=k=>un.includes(k)?`<div class="tvc sp3c">${spFace(k)}</div>`:`<div class="tvc lk"><b>🔒</b>${esc(spn(k).replace(' 💣',''))}</div>`;
