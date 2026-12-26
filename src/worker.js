@@ -13,7 +13,7 @@ export default {
       const name = (url.searchParams.get('t') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main';
       return env.ROOM.get(env.ROOM.idFromName(name)).fetch(request);
     }
-    if (url.pathname.startsWith('/api/') || url.pathname === '/stats' || url.pathname === '/admin') {
+    if (url.pathname.startsWith('/api/') || url.pathname === '/stats') {
       return env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')).fetch(request);
     }
     return env.ASSETS.fetch(request);
@@ -181,7 +181,6 @@ export class Accounts {
   async fetch(request) {
     const u = new URL(request.url);
     if (u.pathname === '/stats') return this.statsPage(u);
-    if (u.pathname === '/admin') return this.admin(u);
     if (request.method !== 'POST') return json({ e: 'method' }, 405);
     const op = u.pathname.slice(5);
     let b;
@@ -305,19 +304,6 @@ export class Accounts {
     else if (d.g[b.gid] != null || Object.keys(d.g).length < 5000) d.g[b.gid] = (d.g[b.gid] || 0) + add;
     await st.put(dk, d);
     return json({ ok: 1 });
-  }
-
-  // owner-only test tool, same private key as the stats page: /admin?k=KEY&name=NAME&bank=CHIPS sets that account's chips
-  async admin(u) {
-    if (!(await sha(u.searchParams.get('k') || '') === STATS_KEY)) return new Response('Not found', { status: 404 });
-    const name = cleanName(u.searchParams.get('name') || ''), bank = parseInt(u.searchParams.get('bank'), 10);
-    if (!name || !isFinite(bank) || bank < 0 || bank > 1e9) return new Response('Use ?name=NAME&bank=CHIPS', { status: 400 });
-    const st = this.state.storage, key = 'u:' + name.toLowerCase(), rec = await st.get(key);
-    if (!rec) return new Response('No account called ' + name, { status: 404 });
-    const was = rec.data && rec.data.bank;
-    rec.data = { ...(rec.data || {}), bank }; rec.at = Date.now();
-    await st.put(key, rec);
-    return new Response(`${rec.name}: chips ${was} -> ${bank}`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 
   async statsPage(u) {
