@@ -110,6 +110,29 @@ h1{font-size:clamp(34px,10vw,50px);margin:0;font-style:italic}
 #flash span{display:inline-block;animation:pop 1s forwards}
 @keyframes pop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.2);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* tiered achievements */
+.pach2{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+.pach2>i{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:21px;font-weight:900;background:#1a2438;filter:grayscale(1);opacity:.55;border:2px solid #3a4560}
+.pach2>div{min-width:0;flex:1}.pach2 b{display:block;font-size:14px}.pach2 small{display:block;font-size:11.5px;opacity:.85}
+.pach2>div>em{display:block;font-style:normal;font-size:10.5px;opacity:.85;margin-top:2px}
+.pach2.lv1>i{filter:none;opacity:1;background:radial-gradient(#ffd9b0,#b06a2c);border-color:#e09a5a;box-shadow:0 0 9px rgba(205,127,50,.55)}
+.pach2.lv2>i{filter:none;opacity:1;background:radial-gradient(#fff,#9aa6b8);border-color:#dfe6f0;box-shadow:0 0 9px rgba(220,230,245,.55)}
+.pach2.lv3>i{filter:none;opacity:1;background:radial-gradient(#fff3c4,#e2b84f);border-color:#ffd977;box-shadow:0 0 11px rgba(255,217,119,.65)}
+.pach2.lv4>i{filter:none;opacity:1;background:radial-gradient(#eaffff,#4fc3e2);border-color:#a8f0ff;box-shadow:0 0 13px rgba(120,230,255,.8)}
+.pach2 .tb{font-style:normal;font-size:10px;font-weight:900;padding:1px 7px;border-radius:9px;vertical-align:2px;margin-left:4px;display:inline;opacity:1}
+.tb.t0{background:#b06a2c;color:#fff}.tb.t1{background:#c9d2de;color:#1a2233}.tb.t2{background:#e2b84f;color:#3a2400}.tb.t3{background:#4fc3e2;color:#06222b}
+.pach2 .rw{color:#ffd977;font-weight:800}.pach2 .tp{display:flex;flex-direction:column;gap:3px}.pach2 .tp i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
+.tp i.t0.on{background:#cd7f32}.tp i.t1.on{background:#dfe6f0}.tp i.t2.on{background:#ffd977}.tp i.t3.on{background:#7fe6ff}
+.achtoast em{display:block;font-style:normal;font-size:11px;color:#ffd977;font-weight:800}
+/* profile: tap your name or face to change them */
+#prof .pnm{all:unset;cursor:pointer;font:inherit;color:inherit}
+#prof button.pav{all:unset;position:relative;cursor:pointer;display:block}
+/* edit window: avatars as clean circles, bigger, 5 across */
+.peav{grid-template-columns:repeat(5,1fr)!important;gap:14px 8px!important;justify-items:center}
+.peav>.avpk{width:76px!important;height:76px!important;overflow:hidden;border:3px solid rgba(232,195,106,.55);background:#0b1730}
+.peav>.avpk img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
+.peav>.avpk.on{border-color:#ffd877}
 </style><style id="lux">
 body{background:radial-gradient(ellipse 80% 40% at 50% 28%,rgba(255,200,100,.22),transparent 70%),radial-gradient(circle at 50% 42%,#4d111b,#16050a 80%)}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0 2px,transparent 2px 16px)}
@@ -1129,14 +1152,14 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 .psc .pbar{display:block;width:80%;height:5px;margin-top:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.psc .pbar i{display:block;height:100%;background:linear-gradient(90deg,#4fd18b,#f3c45a)}
 @media (orientation:landscape) and (min-width:700px){.pspc{grid-template-columns:repeat(6,1fr)}}
 #prof .pachs{display:grid;grid-template-columns:1fr;gap:7px}
-#prof .pach{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);opacity:.7}
-#prof .pach>i{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:21px;font-weight:900;background:#1a2438;filter:grayscale(1);opacity:.6}
-#prof .pach.ok{opacity:1;background:linear-gradient(90deg,rgba(255,217,119,.14),rgba(255,217,119,.03));border-color:rgba(255,217,119,.45)}
-#prof .pach.ok>i{filter:none;opacity:1;background:radial-gradient(#fff3c4,#e2b84f);color:#3a2400;box-shadow:0 0 10px rgba(255,217,119,.5)}
-#prof .pach div{min-width:0;flex:1}#prof .pach b{display:block;font-size:14px}#prof .pach small{display:block;font-size:11.5px;opacity:.8}
-#prof .pach u{text-decoration:none;font:900 18px var(--sans);color:#7dff9e}
+#prof 
+#prof 
+#prof 
+#prof 
+#prof #prof #prof 
+#prof 
 #prof .pbar{height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#prof .pbar span{display:block;height:100%;background:linear-gradient(90deg,#3487ec,#7fd8ff)}
-#prof .pach em{display:block;font-style:normal;font-size:10.5px;opacity:.7;margin-top:2px}
+#prof 
 #prof .phead{display:flex;align-items:center;gap:10px;margin-bottom:10px}#prof .phead h3{margin:0;font:900 19px var(--sans)}
 #prof .pback{padding:7px 10px;border-radius:9px;border:1px solid rgba(130,180,240,.5);background:#0b1730;color:#dce8f7;font:800 13px var(--sans);cursor:pointer}
 #prof .pfind{width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:10px;border-radius:10px;border:1px solid rgba(130,180,240,.5);background:#06101f;color:#fff;font:600 16px var(--sans);outline:none}
@@ -1579,7 +1602,7 @@ const sfx=k=>{if(SKIP&&k!=='click')return;if(k!=='click'&&k!=='turn')mpEv(['s',k
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 25, 2026 · 6:10 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 25, 2026 · 6:10 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`🔊 Sound: ${on(SND)}`,`🔊 Sonido: ${on(SND)}`),L(`🎵 Music: ${on(LMON)}`,`🎵 Música: ${on(LMON)}`),L('🌐 Language: English','🌐 Idioma: Español'),L(`🤖 Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`🤖 Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`💡 Tips: ${on(TIPON)}`,`💡 Consejos: ${on(TIPON)}`),L('❓ Help & rules','❓ Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 26, 2026 · 9:53 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 26, 2026 · 9:53 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){try{await helpMenu()}catch(e){}continue}else if(r===6&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -1960,31 +1983,45 @@ const FLAGS=[['CO','Colombia','Colombia'],['US','United States','Estados Unidos'
 const flagE=c=>c&&/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65)):'';
 const flagN=c=>{const f=FLAGS.find(x=>x[0]===c);return f?f[ES()?2:1]:''};
 let MYFLAG=(()=>{try{const v=localStorage.getItem('jh_flag')||'';return FLAGS.some(f=>f[0]===v)?v:''}catch(e){return ''}})();
-const ST_KEYS=['h','w','big','peak','clr','ai','aiw','s21','w14','sp','nk','fw','cs','bs','since','sn','ko','gr','l1','l2','l3','grd','l4','l5','l6','l7','l8','cm','c1','c2','c3'];
-function stGet(){let s={};try{s=JSON.parse(localStorage.getItem('jh_stats')||'{}')||{}}catch(e){s={}}const o={};ST_KEYS.forEach(k=>o[k]=Math.max(0,Math.floor(+s[k]||0)));o.ach=s.ach&&typeof s.ach==='object'?s.ach:{};if(!o.since)o.since=Date.now();return o}
+const ST_KEYS=['h','w','big','peak','clr','ai','aiw','s21','w14','sp','nk','fw','cs','bs','since','sn','ko','gr','l1','l2','l3','grd','l4','l5','l6','l7','l8','cm','c1','c2','c3','c4','days'];
+function stGet(){let s={};try{s=JSON.parse(localStorage.getItem('jh_stats')||'{}')||{}}catch(e){s={}}const o={};ST_KEYS.forEach(k=>o[k]=Math.max(0,Math.floor(+s[k]||0)));o.ach=s.ach&&typeof s.ach==='object'?s.ach:{};o.al=s.al&&typeof s.al==='object'?s.al:null;o.ld=typeof s.ld==='string'?s.ld:'';if(!o.since)o.since=Date.now();return o}
 let ST=stGet();if(ST.peak<bankGet())ST.peak=bankGet();
 function stSave(){try{localStorage.setItem('jh_stats',JSON.stringify(ST))}catch(e){}}
+/* achievements: most have 4 levels (Bronze, Silver, Gold, Diamond); the first level stays easy, the last ones take real time.
+   Each new level pays chips (looks only, never an edge at the table). {n} in the text is the next level's goal. */
+const ACHT=[['Bronze','Bronce'],['Silver','Plata'],['Gold','Oro'],['Diamond','Diamante']],ACHR=[250,1000,5000,25000];
 const ACH=[
- {id:'grad',ic:'🎓',n:['Graduate','Graduado'],d:['Finish the 3 lessons','Completa las 3 lecciones'],p:s=>[s.grd,1]},
- {id:'first',ic:'🥇',n:['First Win','Primera victoria'],d:['Win your first hand','Gana tu primera mano'],p:s=>[s.w,1]},
- {id:'bj',ic:'🃏',n:['Twenty-One','Veintiuno'],d:['Finish a hand with exactly 21','Termina una mano con 21 exacto'],p:s=>[s.s21,1]},
- {id:'half',ic:'½',n:['Jack and a Half','Jack y Medio'],d:['Win a hand with 14 (20½)','Gana una mano con 14 (20½)'],p:s=>[s.w14,1]},
- {id:'allin',ic:'🔥',n:['All In & Alive','All-in y vivo'],d:['Win a hand after going all-in','Gana una mano después de ir all-in'],p:s=>[s.aiw,1]},
- {id:'bluff',ic:'🎭',n:['Poker Face','Cara de póker'],d:['Win 10 hands where everyone else folded','Gana 10 manos en las que todos se retiraron'],p:s=>[s.fw,10]},
- {id:'streak',ic:'📈',n:['Hot Streak','Racha caliente'],d:['Win 5 hands in a row','Gana 5 manos seguidas'],p:s=>[s.bs,5]},
- {id:'shark',ic:'🦈',n:['Card Shark','Tiburón'],d:['Play 25 Special Cards','Juega 25 Cartas Especiales'],p:s=>[s.sp,25]},
- {id:'boom',ic:'☢️',n:['Boom!','¡Bum!'],d:['Play a Nuke','Juega una Bomba 💣'],p:s=>[s.nk,1]},
- {id:'clean',ic:'🧹',n:['Table Cleaner','Barremesas'],d:['Win a table: knock out every opponent','Gana una mesa: deja sin fichas a todos los oponentes'],p:s=>[s.clr,1]},
- {id:'pot',ic:'🏆',n:['Big Win','Gran golpe'],d:['Win 10,000+ chips in a single hand','Gana 10.000+ fichas en una sola mano'],p:s=>[s.big,10000]},
- {id:'roller',ic:'💰',n:['High Roller','Gran apostador'],d:['Reach 50,000 chips','Llega a 50.000 fichas'],p:s=>[s.peak,50000]},
- {id:'million',ic:'💎',n:['Millionaire Club','Club del Millón'],d:['Reach 1,000,000 chips','Llega a 1.000.000 de fichas'],p:s=>[s.peak,1e6]},
- {id:'marathon',ic:'🏃',n:['Marathon','Maratón'],d:['Play 500 hands','Juega 500 manos'],p:s=>[s.h,500]}];
-function achCheck(){const fresh=[];ACH.forEach(a=>{if(ST.ach[a.id])return;const[v,t]=a.p(ST);if(v>=t){ST.ach[a.id]=Date.now();fresh.push(a)}});stSave();fresh.forEach((a,k)=>setTimeout(()=>achToast(a),k*2600))}
+ {id:'grad',ic:'🎓',n:['Card School','Escuela de Cartas'],d:['Finish {n} lessons','Completa {n} lecciones'],v:s=>s.cm?8:s.grd?3:0,t:[3,8],lv:[['Graduate','Graduado'],['Card Master','Maestro de Cartas']],c:[1,2]},
+ {id:'first',ic:'🥇',n:['Winner','Ganador'],d:['Win {n} hands','Gana {n} manos'],v:s=>s.w,t:[1,50,250,1000]},
+ {id:'bj',ic:'🃏',n:['Twenty-One','Veintiuno'],d:['Finish {n} hands on exactly 21','Termina {n} manos con 21 exacto'],v:s=>s.s21,t:[1,25,100,500]},
+ {id:'half',ic:'½',n:['Jack and a Half','Jack y Medio'],d:['Win {n} hands with 14 (20½)','Gana {n} manos con 14 (20½)'],v:s=>s.w14,t:[1,10,50,200]},
+ {id:'allin',ic:'🔥',n:['All In & Alive','All-in y vivo'],d:['Win {n} hands after going all-in','Gana {n} manos tras ir all-in'],v:s=>s.aiw,t:[1,10,50,150]},
+ {id:'bluff',ic:'🎭',n:['Poker Face','Cara de póker'],d:['Win {n} hands where everyone folded','Gana {n} manos en que todos se retiraron'],v:s=>s.fw,t:[10,50,200,500]},
+ {id:'streak',ic:'📈',n:['Hot Streak','Racha caliente'],d:['Win {n} hands in a row','Gana {n} manos seguidas'],v:s=>s.bs,t:[5,7,10,15]},
+ {id:'shark',ic:'🦈',n:['Card Shark','Tiburón'],d:['Play {n} Special Cards','Juega {n} Cartas Especiales'],v:s=>s.sp,t:[25,100,500,2000]},
+ {id:'boom',ic:'☢️',n:['Boom!','¡Bum!'],d:['Play {n} Nukes','Juega {n} Bombas'],d1:['Play a Nuke','Juega una Bomba'],v:s=>s.nk,t:[1,10,50,100]},
+ {id:'clean',ic:'🧹',n:['Table Cleaner','Barremesas'],d:['Win {n} tables (knock everyone out)','Gana {n} mesas (deja a todos sin fichas)'],d1:['Win a table (knock everyone out)','Gana una mesa (deja a todos sin fichas)'],v:s=>s.clr,t:[1,5,20,50]},
+ {id:'tour',ic:'🌍',n:['World Tour','Gira mundial'],d:['Beat {n} different tables','Gana en {n} mesas distintas'],d1:['Beat a table','Gana una mesa'],v:s=>s.c1+s.c2+s.c3+s.c4,t:[1,2,3,4]},
+ {id:'pot',ic:'🏆',n:['Big Win','Gran golpe'],d:['Win {n} chips in a single hand','Gana {n} fichas en una sola mano'],v:s=>s.big,t:[1e4,5e4,25e4,1e6]},
+ {id:'roller',ic:'💰',n:['High Roller','Gran apostador'],d:['Reach {n} chips','Llega a {n} fichas'],v:s=>s.peak,t:[5e4,25e4,1e6,1e7]},
+ {id:'marathon',ic:'🏃',n:['Marathon','Maratón'],d:['Play {n} hands','Juega {n} manos'],v:s=>s.h,t:[500,2000,5000,10000]},
+ {id:'collect',ic:'📒',n:['Collector','Coleccionista'],d:['Finish {n} sticker albums','Completa {n} álbumes'],d1:['Finish a sticker album','Completa un álbum'],v:()=>{try{return albSummary().done||0}catch(e){return 0}},t:[1,5,15,40]},
+ {id:'loyal',ic:'📅',n:['Loyal Player','Jugador fiel'],d:['Play on {n} different days','Juega en {n} días distintos'],v:s=>s.days,t:[7,30,100,365]}];
+const achLv=a=>{const v=a.v(ST);let k=0;while(k<a.t.length&&v>=a.t[k])k++;return k};
+const achCol=(a,k)=>a.c?a.c[k-1]:k-1;                 // which medal colour level k shows (0 bronze … 3 diamond)
+const achTier=(a,k)=>(a.lv?a.lv[k-1]:ACHT[achCol(a,k)])[ES()?1:0];
+/* chips go to the table stack while you're playing (the bank follows it), otherwise straight to the bank */
+function achPay(n){if(G&&!TUT&&!MP.on&&P&&P[0]&&P[0].hum==='L'&&$('wel').style.display==='none'){P[0].chips+=n;try{render()}catch(e){}}else bankSet(bankGet()+n)}
+function achCheck(){if(!ST.al)return;const fresh=[];ACH.forEach(a=>{const k=achLv(a),was=ST.al[a.id]||0;if(k>was){for(let j=was+1;j<=k;j++)fresh.push([a,j]);ST.al[a.id]=k}});stSave();
+ fresh.forEach(([a,j],x)=>{achPay(ACHR[achCol(a,j)]);setTimeout(()=>achToast(a,j),x*2600)})}
+/* count the days you play; the first time, set the levels you already have quietly (no flood of toasts) */
+{const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(ST.ld!==k){ST.ld=k;ST.days++}
+ if(!ST.al){ST.al={};ACH.forEach(a=>ST.al[a.id]=achLv(a))}stSave()}
 /* toasts at the top of the screen take turns, so two never sit on top of each other */
 const TQ=[];let tqOn=0;function toastQ(el,ms,snd){TQ.push([el,ms,snd]);if(!tqOn)tqNext()}
 function tqNext(){const it=TQ.shift();if(!it){tqOn=0;return}tqOn=1;const[el,ms,snd]=it;document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'));if(snd)try{sfx('sp')}catch(e){}
  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.remove();tqNext()},400)},ms)}
-function achToast(a){const t=document.createElement('div');t.className='achtoast';t.innerHTML=`<i>${a.ic}</i><span><small>${L('Achievement unlocked','Logro desbloqueado')}</small><b>${a.n[ES()?1:0]}</b></span>`;toastQ(t,2800,1)}
+function achToast(a,j){const t=document.createElement('div');t.className='achtoast';t.innerHTML=`<i>${a.ic}</i><span><small>${L('Achievement unlocked','Logro desbloqueado')}</small><b>${a.n[ES()?1:0]} · ${achTier(a,j)}</b><em>+${fmtN(ACHR[achCol(a,j)])} ${L('chips','fichas')}</em></span>`;toastQ(t,3200,1)}
 /* stat hooks, called from the game (single-player tables only) */
 function stPeak(v){if(v>ST.peak){ST.peak=Math.floor(v);stSave();achCheck()}}
 function stHand(a,out,fold){if(MP.on||!P[0]||!P[0].hum||!(P[0].inv>0))return;const pr=(G.prize&&G.prize[0])||0,won=pr>0;
@@ -1997,7 +2034,7 @@ function stClear(){if(MP.on)return;ST.clr++;achCheck()}
 function openProfile(){return new Promise(res=>{const o=document.createElement('div');o.id='prof';document.body.append(o);let view='main',q='';
  const done=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),250);res()};
  const tile=(v,l)=>`<div class="pst"><b>${v}</b><small>${l}</small></div>`;
- const draw=()=>{const s=ST,b=bankGet(),rate=s.h?Math.round(s.w/s.h*100)+'%':'—',ul=ACH.filter(a=>s.ach[a.id]).length,
+ const draw=()=>{const s=ST,b=bankGet(),rate=s.h?Math.round(s.w/s.h*100)+'%':'—',ul=ACH.reduce((t,a)=>t+achLv(a),0),
    since=new Date(s.since).toLocaleDateString(ES()?'es-CO':'en-US',{month:'long',year:'numeric'});
   if(view==='flag'){const list=FLAGS.map(f=>[f[0],f[ES()?2:1]]).sort((x,y)=>x[1].localeCompare(y[1],ES()?'es':'en')).filter(f=>!q||f[1].toLowerCase().includes(q.toLowerCase()));
    o.innerHTML=`<div class="pbox"><div class="phead"><button class="pback" data-p="main">◀ ${L('Back','Volver')}</button><h3>${L('Choose your flag','Elige tu bandera')}</h3></div>
@@ -2005,8 +2042,8 @@ function openProfile(){return new Promise(res=>{const o=document.createElement('
     <div class="pflags"><button data-f="" class="${MYFLAG?'':'on'}"><i>🏳️</i><span>${L('No flag','Sin bandera')}</span></button>${list.map(f=>`<button data-f="${f[0]}" class="${MYFLAG===f[0]?'on':''}"><i>${flagE(f[0])}</i><span>${f[1]}</span></button>`).join('')}</div></div>`;
    const fi=o.querySelector('.pfind');fi.oninput=()=>{q=fi.value;const p=fi.selectionStart;draw();const n=o.querySelector('.pfind');n.focus();n.setSelectionRange(p,p)};return}
   o.innerHTML=`<div class="pbox"><button class="px" data-p="x" aria-label="${L('Close','Cerrar')}">✕</button>
-   <div class="ptop"><div class="pav"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('prf')}</svg>${MYFLAG?`<i class="pfl">${flagE(MYFLAG)}</i>`:''}</div>
-    <div class="pid"><h3>${esc(ME.name.trim()||L('Player','Jugador'))}<button class="pedb" data-p="edit">✏️ ${L('Edit','Editar')}</button></h3><span class="pttl">${myTitle()[0]} ${esc(myTitle()[1])}</span><div class="pchips"><i class="coin" aria-hidden="true"></i> ${fmtN(b)}</div>
+   <div class="ptop"><button class="pav" data-p="edit" aria-label="${L('Change name or avatar','Cambiar nombre o avatar')}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('prf')}</svg>${MYFLAG?`<i class="pfl">${flagE(MYFLAG)}</i>`:''}</button>
+    <div class="pid"><h3><button class="pnm" data-p="edit">${esc(ME.name.trim()||L('Player','Jugador'))}</button></h3><span class="pttl">${myTitle()[0]} ${esc(myTitle()[1])}</span><div class="pchips"><i class="coin" aria-hidden="true"></i> ${fmtN(b)}</div>
      <button class="pflag" data-p="flag">${MYFLAG?flagE(MYFLAG)+' '+esc(flagN(MYFLAG)):'🏳️ '+L('Add your flag','Agrega tu bandera')}</button>
      <small class="psince">${L('Playing since','Jugando desde')} ${since}</small></div></div>
    <h4>📊 ${L('Stats','Estadísticas')}</h4>
@@ -2014,8 +2051,9 @@ function openProfile(){return new Promise(res=>{const o=document.createElement('
    <h4>🃏 ${L('Special Cards','Cartas Especiales')} <span>${spUnlocked().length}/${SPORD.length}</span></h4>
    <div class="pspc">${SPORD.map(k=>{if(spUnl(k))return `<div class="psc ok"><i class="ic">${spArt(k)}</i><b>${esc(spn(k).replace(' 💣',''))}</b><small>✓ ${L('Unlocked','Desbloqueada')}</small></div>`;
     const g=spGoal(k);return `<div class="psc"><i class="ic">🔒</i><b>${esc(spn(k).replace(' 💣',''))}</b><small>${esc(g.t)}</small>${g.m>1?`<span class="pbar"><i style="width:${Math.round(g.c/g.m*100)}%"></i></span>`:''}</div>`}).join('')}</div>
-   <h4>🏅 ${L('Achievements','Logros')} <span>${ul}/${ACH.length}</span></h4>
-   <div class="pachs">${ACH.map(a=>{const[v,t]=a.p(s),ok=!!s.ach[a.id],pc=Math.min(100,Math.round(v/t*100));return `<div class="pach${ok?' ok':''}"><i>${a.ic}</i><div><b>${a.n[ES()?1:0]}</b><small>${a.d[ES()?1:0]}</small>${ok?'':t>1?`<div class="pbar"><span style="width:${pc}%"></span></div><em>${fmtN(Math.min(v,t))} / ${fmtN(t)}</em>`:''}</div>${ok?'<u>✓</u>':''}</div>`}).join('')}</div></div>`};
+   <h4>🏅 ${L('Achievements','Logros')} <span>${ul}/${ACH.reduce((t,a)=>t+a.t.length,0)} ${L('levels','niveles')}</span></h4>
+   <div class="pachs">${ACH.map(a=>{const v=a.v(s),k=achLv(a),done=k>=a.t.length,nx=a.t[Math.min(k,a.t.length-1)],pc=Math.min(100,Math.round(v/nx*100)),ds=(nx===1&&a.d1?a.d1:a.d)[ES()?1:0].replace('{n}',fmtN(nx));
+     return `<div class="pach2 lv${k?achCol(a,k)+1:0}"><i>${a.ic}</i><div><b>${a.n[ES()?1:0]}${k?` <em class="tb t${achCol(a,k)}">${achTier(a,k)}</em>`:''}</b><small>${ds}${done?' ✓':''}</small>${done?'':`<div class="pbar"><span style="width:${pc}%"></span></div><em>${fmtN(Math.min(v,nx))} / ${fmtN(nx)} · ${L('Reward','Premio')} <span class="rw">+${fmtN(ACHR[achCol(a,k+1)])}</span></em>`}</div>${a.t.length>1?`<span class="tp">${a.t.map((_,j)=>`<i class="t${achCol(a,j+1)}${j<k?' on':''}"></i>`).join('')}</span>`:''}</div>`}).join('')}</div></div>`};
  o.onclick=e=>{if(e.target===o)return done();const b=e.target.closest('button');if(!b)return;sfx('click');
   if(b.dataset.p==='x')return done();if(b.dataset.p==='edit'){openEditMe().then(draw);return}if(b.dataset.p==='flag'){view='flag';q='';draw();return}if(b.dataset.p==='main'){view='main';draw();return}
   if(b.dataset.f!=null){MYFLAG=b.dataset.f;try{localStorage.setItem('jh_flag',MYFLAG)}catch(x){}view='main';draw()}};
@@ -2476,7 +2514,7 @@ setInterval(homeTick,400);setTimeout(()=>{try{['back',...Object.values(SPIMG)].f
 function openEditMe(){return new Promise(res=>{const o=document.createElement('div');o.id='prof';o.className='pedit';document.body.append(o);
  const draw=()=>{o.innerHTML=`<div class="pbox"><div class="phead"><button class="pback" data-e="x">◀ ${L('Done','Listo')}</button><h3>${L('Edit your player','Edita tu jugador')}</h3></div>
   <label class="pelab">${L('Your name','Tu nombre')}</label><input id="pename" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(ME.name)}" placeholder="${L('Type your name','Escribe tu nombre')}">
-  <label class="pelab">${L('Your avatar','Tu avatar')}</label><div class="avpick peav">${HAVSHOW.map(k=>[HAV[k],k]).map(([a,k])=>`<button class="avpk${k===ME.av&&!ME.ph?' on':''}" data-av="${k}" aria-label="${HAVN[k][0]}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${uniqSvg(a,'pe')}</svg></button>`).join('')}</div>
+  <label class="pelab">${L('Your avatar','Tu avatar')}</label><div class="avpick peav">${HAVSHOW.map(k=>[HAV[k],k]).map(([a,k])=>`<button class="avpk${k===ME.av&&!ME.ph?' on':''}" data-av="${k}" aria-label="${HAVN[k][0]}"><img src="gfx/av/h${k}n.webp" alt=""></button>`).join('')}</div>
   <div class="phrow">${PHOTO?`<button data-ph="use" class="${ME.ph?'on':''}"><img class="pht" src="${PHOTO}" alt="">${ME.ph?L('Using my photo','Usando mi foto'):L('Use my photo','Usar mi foto')}</button><button class="phx" data-ph="new">📷 ${L('Change','Cambiar')}</button>`:`<button data-ph="new">📷 ${L('Use my photo','Usar mi foto')}</button>`}</div></div>`;
   const n=$('pename');n.oninput=()=>{ME.name=n.value.replace(/\s+/g,' ').trimStart().slice(0,12);try{localStorage.setItem('jh_name',ME.name.trim())}catch(e){}};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}};
  const done=()=>{document.removeEventListener('jhme',draw);o.classList.remove('on');setTimeout(()=>o.remove(),220);try{initMe()}catch(e){}res()};
@@ -2487,7 +2525,6 @@ function openEditMe(){return new Promise(res=>{const o=document.createElement('d
   if(b.dataset.ph){if(b.dataset.ph==='use')setPhotoUse(true);else pickPhoto();setTimeout(draw,60)}}})}
 {const _im=initMe;initMe=function(){_im();try{document.dispatchEvent(new Event('jhme'))}catch(e){}}}
 /* the Card Master badge, and which table was cleared (the Cloudflare version unlocks tables with it) */
-ACH.splice(1,0,{id:'cmaster',ic:'📚',n:['Card Master','Maestro de Cartas'],d:['Finish all 8 lessons','Completa las 8 lecciones'],p:s=>[s.cm,1]});
 {const c=stClear;stClear=function(){if(TUT||MP.on)return;try{const i=(RUN&&RUN.tb||0),k='c'+(i+1);if(!ST[k]){const before=spUnlocked(),tb0=TBGO(i+1);ST[k]=1;stSave();
   let d=1200;if(LADDER)spUnlocked().filter(x=>!before.includes(x)).forEach(x=>{setTimeout(()=>spUnlockToast(x),d);d+=3600});if(!tb0&&TABLES[i+1])setTimeout(()=>tbOpenToast(i+1),d)}}catch(e){}c()}}
 function tbOpenToast(i){const t=document.createElement('div');t.className='achtoast';t.innerHTML=`<i>🔓</i><span><small>${L('New table open','Nueva mesa abierta')}</small><b>${TABLES[i].ic} ${esc(TABLES[i].n[ES()?1:0])}</b><em>${L(`Needs ${fmtN(TABLES[i].m)} chips to sit down`,`Necesitas ${fmtN(TABLES[i].m)} fichas para sentarte`)}</em></span>`;toastQ(t,5500,1)}
@@ -3573,7 +3610,7 @@ window.dailyState=function(){try{load();return{claim:canClaim(),spin:canSpin()}}
 /* for the lobby button */
 /* load this month's covers early, so the albums screen opens with its pictures already there */
 setTimeout(()=>{try{curM().al.forEach(a=>{if(a.img&&!PRE.has(a.img)){const im=new Image();im.decoding='async';im.src=a.img;PRE.set(a.img,im)}})}catch(e){}},2500);
-window.albSummary=function(){try{load();return {have:total(),stars:mstars(curM()),pk:invN()}}catch(e){return {have:0,stars:0}}};
+window.albSummary=function(){try{load();return {have:total(),stars:mstars(curM()),pk:invN(),done:SV.paid.length}}catch(e){return {have:0,stars:0}}};
 })();
 </script><!--/ALB--><script>/* ===== player accounts (Cloudflare version): name + 4-digit PIN, progress saved on the server ===== */
 (()=>{const K='jh_acct';let A=null,ready=false,last='',busy=false;
