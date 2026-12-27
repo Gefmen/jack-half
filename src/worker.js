@@ -152,13 +152,16 @@ function cleanCont(c) {
 }
 
 // player stats and achievements: only these numeric fields and achievement ids are kept
-const ST_KEYS = ['h', 'w', 'big', 'peak', 'clr', 'ai', 'aiw', 's21', 'w14', 'sp', 'nk', 'fw', 'cs', 'bs', 'since', 'sn', 'ko', 'gr', 'l1', 'l2', 'l3', 'grd', 'l4', 'l5', 'l6', 'l7', 'l8', 'cm', 'c1', 'c2', 'c3'];
+const ST_KEYS = ['h', 'w', 'big', 'peak', 'clr', 'ai', 'aiw', 's21', 'w14', 'sp', 'nk', 'fw', 'cs', 'bs', 'since', 'sn', 'ko', 'gr', 'l1', 'l2', 'l3', 'grd', 'l4', 'l5', 'l6', 'l7', 'l8', 'cm', 'c1', 'c2', 'c3', 'c4', 'days', 'rf'];
 function cleanStats(s) {
   s = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
   const o = {};
   for (const k of ST_KEYS) o[k] = Math.max(0, Math.min(1e13, Math.floor(Number(s[k])) || 0));
   o.ach = {};
   if (s.ach && typeof s.ach === 'object') for (const [k, v] of Object.entries(s.ach).slice(0, 40)) if (/^[a-z]{2,12}$/.test(k)) o.ach[k] = Math.max(0, Math.min(1e13, Math.floor(Number(v)) || 0));
+  // which of Jackie's tips this player has already seen, so they don't come back on a new phone or the home-screen app
+  o.tp = {};
+  if (s.tp && typeof s.tp === 'object') for (const k of Object.keys(s.tp).slice(0, 60)) if (/^[\w-]{1,24}$/.test(k) && s.tp[k]) o.tp[k] = 1;
   return o;
 }
 
