@@ -238,7 +238,13 @@ export class Accounts {
     if (!mine(rec)) { const mv = await st.get('m:' + name.toLowerCase()); if (typeof mv === 'string') { const r2 = await st.get(mv); if (mine(r2)) { k = mv; rec = r2; } } }
     if (!mine(rec)) return json({ e: 'auth' }, 401);
     if (op === 'load') return json({ ok: 1, name: rec.name, data: { ...rec.data, nm: rec.name } });
-    if (op === 'save') { rec.data = { ...cleanData(b.data), nm: rec.name }; rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name }); }
+    if (op === 'save') {
+      const nd = { ...cleanData(b.data), nm: rec.name };
+      // tips already seen are never forgotten: a phone or app that was left open with older data can't bring them back
+      const oldTp = rec.data && rec.data.st && rec.data.st.tp;
+      if (oldTp && nd.st) { const tp = { ...oldTp, ...nd.st.tp }; nd.st.tp = Object.fromEntries(Object.keys(tp).slice(0, 60).map(x => [x, 1])); }
+      rec.data = nd; rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name });
+    }
     if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
 
     // changing the account name or the PIN asks for the PIN again, with the same pause after wrong tries
