@@ -183,6 +183,16 @@ const IP_FAILS = 30;             // wrong PINs per hour from one connection, acr
 const IP_SIGNUPS = 10;           // new accounts per day from one connection
 const IDLE_MS = 75e3;            // no sign of the device in use for this long: another one may carry on without asking
 const DEVICES = 8;               // devices that can stay signed in to one account
+// friends
+const FR_MAX = 100;              // friends per account
+const FR_ASKS = 50;              // open requests, sent or received
+const FR_HOUR = 30;              // names an account can try to add per hour
+const ON_MS = 50e3;              // heard from within this time (and on screen): online
+const INV_MS = 5 * 60e3;         // an invite to a table can be answered for this long
+const INV_GAP = 15e3;            // between two invites to the same friend
+const TABLE_ID = /^[a-f0-9]{16}$/, FRIEND_ID = /^[a-f0-9]{16}$/;
+// a short mark for a saved photo, so a photo is only sent again when it changed
+const markOf = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 // player numbers page (/stats?k=…): only the key's fingerprint is kept here, never the key itself
 const STATS_KEY = '1ebf07b2ba5519fa44cf53a25ec0075c1dff0239814ac9fb6cbef2137af620c9';
 // the page also asks for a PIN that the owner picks on the page itself; only its scrambled form is stored
@@ -310,18 +320,147 @@ function historyOf(rec, nd, b, dev, now) {
 export class Accounts {
   constructor(state) {
     this.state = state;
-    this.ips = new Map(); // connection -> { f: [times of wrong PINs], s: [times of new accounts] }
     this.live = new Map(); // account -> when the device in use was last heard from
     this.sess = new Map(); // open game on one device -> time of its last "still here" signal
+    // (this object goes to sleep after a few quiet seconds and forgets these: anything that matters is also in storage or on the doorbell lines)
+    // the phone's "ping" on the doorbell line is answered without waking anything up
+    try { if (state.setWebSocketAutoResponse) state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch {}
   }
 
-  ip(request) {
-    const k = request.headers.get('CF-Connecting-IP') || 'local';
-    let r = this.ips.get(k);
-    if (!r) { r = { f: [], s: [] }; this.ips.set(k, r); if (this.ips.size > 5000) this.ips.delete(this.ips.keys().next().value); }
-    const now = Date.now();
-    r.f = r.f.filter(t => now - t < 3600e3); r.s = r.s.filter(t => now - t < 86400e3);
-    return r;
+  // ---------- friends ----------
+  // Friends are kept by a private account id, so changing a name doesn't break anything. Only accepted friends can see
+  // each other online or send invites. 'fr:<id>': f friends, q requests received, o requests sent, no turned down,
+  // nw news to show, iv the invite waiting for this player, an answers to this player's own invites, as when names were tried
+  async friends(id) { return { f: [], q: [], o: [], no: [], nw: [], an: {}, as: [], ...((await this.state.storage.get('fr:' + id)) || {}) }; }
+  async idOf(k, rec) {
+    const st = this.state.storage;
+    if (!rec.lid) { await this.log(rec, () => []); await st.put(k, rec); }
+    if ((await st.get('id:' + rec.lid)) !== k) await st.put('id:' + rec.lid, k);
+    return rec.lid;
+  }
+  async byId(id) { const k = await this.state.storage.get('id:' + id), rec = typeof k === 'string' ? await this.state.storage.get(k) : null; return rec ? { k, rec } : null; }
+  // the doorbell lines of the players who have the game open. Each line remembers whose it is (i), which device (d), when that device was
+  // last heard from (at) and where the player is (s: 0 lobby, 1 a game against bots, 2 a friends' table, 3 a lesson); this survives sleep
+  lines(id) { const o = []; try { for (const w of this.state.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.i && (!id || a.i === id)) o.push([w, a]); } } catch {} return o; }
+  mark(id, dv, at, s) { for (const [w, a] of this.lines(id)) if (a.d === dv) try { w.serializeAttachment({ ...a, at, s }); } catch {} }
+  who(now) { const m = new Map(); for (const [, a] of this.lines()) if (a.s != null && now - a.at < ON_MS && (!m.has(a.i) || m.get(a.i).at < a.at)) m.set(a.i, a); return m; }
+  // when the device in use was last heard from
+  heard(k, rec) { return Math.max(this.live.get(k) || 0, 0, ...(rec.lid ? this.lines(rec.lid).filter(([, a]) => a.d === rec.act).map(([, a]) => a.at || 0) : [])); }
+  face(rec) { const d = rec.data || {}; return { n: rec.name, av: d.av | 0, ...(d.fl ? { fl: d.fl } : {}), ...(d.avph && d.ph ? { p: markOf(d.ph) } : {}) }; }
+  // the doorbell: tells a player's open game to come and look right now (it carries nothing else)
+  ring(id) { for (const [w] of this.lines(id)) try { w.send('{"t":"n"}'); } catch {} }
+  async pair(me, F, you, Y, myName) {
+    const st = this.state.storage, cut = (o, id) => { for (const l of ['q', 'o', 'no', 'f']) o[l] = o[l].filter(x => x !== id); };
+    cut(F, you); cut(Y, me); F.f.push(you); Y.f.push(me); Y.nw = [...Y.nw, { k: 'f', n: myName }].slice(-10);
+    await st.put('fr:' + me, F); await st.put('fr:' + you, Y); this.ring(you);
+  }
+  async friendOp(op, b, k, rec, now) {
+    const st = this.state.storage, me = await this.idOf(k, rec), F = await this.friends(me), id = typeof b.i === 'string' && FRIEND_ID.test(b.i) ? b.i : '';
+    if (op === 'fr') {
+      const f = [], q = [], o = [], t = TABLE_ID.test(b.t || '') ? b.t : '', W = this.who(now);
+      for (const i of F.f) {
+        const x = await this.byId(i); if (!x) continue;
+        const v = t && W.has(i) ? (await this.friends(i)).iv : null, a = F.an[i], on = W.has(i);
+        f.push({ i, ...this.face(x.rec), on: on ? 1 : 0, ...(on ? { s: W.get(i).s } : {}),
+          ...(t && v && v.i === me && v.t === t && now - v.at < INV_MS ? { iv: 'sent' } : t && a && a.t === t && now - a.at < INV_MS ? { iv: a.a } : {}) });
+      }
+      for (const i of F.q) { const x = await this.byId(i); if (x) q.push({ i, ...this.face(x.rec) }); }
+      for (const i of F.o) { const x = await this.byId(i); if (x) o.push({ i, n: x.rec.name }); } // not friends yet: nothing but the name
+      return json({ ok: 1, me: rec.name, f, q, o });
+    }
+    if (op === 'fadd') {
+      F.as = F.as.filter(t => now - t < 3600e3); if (F.as.length >= FR_HOUR) return json({ e: 'slow' }, 429);
+      F.as.push(now); await st.put('fr:' + me, F);
+      const to = cleanName(b.to); let k2 = 'u:' + to.toLowerCase(), r2 = NAME_RE.test(to) ? await st.get(k2) : null;
+      if (!r2 && NAME_RE.test(to)) { const mv = await st.get('m:' + to.toLowerCase()); if (typeof mv === 'string') { k2 = mv; r2 = await st.get(mv); } }
+      if (!r2) return json({ e: 'none' }, 404);
+      if (k2 === k) return json({ e: 'self' }, 400);
+      const you = await this.idOf(k2, r2), Y = await this.friends(you);
+      if (F.f.includes(you)) return json({ e: 'already', n: r2.name }, 409);
+      if (F.f.length >= FR_MAX) return json({ e: 'full' }, 409);
+      // they had already asked (even if it was turned down before): that makes it a yes on both sides
+      if (Y.o.includes(me)) { if (Y.f.length >= FR_MAX) return json({ e: 'full2', n: r2.name }, 409); await this.pair(me, F, you, Y, rec.name); return json({ ok: 1, n: r2.name, st: 'friends' }); }
+      if (F.o.includes(you)) return json({ ok: 1, n: r2.name, st: 'sent' });
+      if (F.o.length >= FR_ASKS) return json({ e: 'many' }, 409);
+      F.o.push(you); await st.put('fr:' + me, F);
+      // someone who already said no isn't asked again; they can still add this player themselves
+      if (!Y.no.includes(me) && Y.q.length < FR_ASKS) { Y.q.push(me); Y.nw = [...Y.nw, { k: 'q', n: rec.name }].slice(-10); await st.put('fr:' + you, Y); this.ring(you); }
+      return json({ ok: 1, n: r2.name, st: 'sent' });
+    }
+    if (!id) return json({ e: 'bad' }, 400);
+    if (op === 'fok') {
+      if (F.f.includes(id)) return json({ ok: 1 });
+      const x = F.q.includes(id) && await this.byId(id); if (!x) return json({ e: 'gone' }, 404);
+      if (F.f.length >= FR_MAX) return json({ e: 'full' }, 409);
+      const Y = await this.friends(id); if (Y.f.length >= FR_MAX) return json({ e: 'full2', n: x.rec.name }, 409);
+      await this.pair(me, F, id, Y, rec.name); return json({ ok: 1, n: x.rec.name });
+    }
+    if (op === 'fno') {
+      if (!F.q.includes(id)) return json({ ok: 1 });
+      F.q = F.q.filter(x => x !== id); F.no = [...F.no.filter(x => x !== id), id].slice(-300); await st.put('fr:' + me, F); return json({ ok: 1 });
+    }
+    if (op === 'fdel') { // remove a friend, or take back a request
+      const Y = await this.friends(id), had = F.f.includes(id) || F.o.includes(id); if (!had) return json({ ok: 1 });
+      if (Y.iv && Y.iv.i === me) delete Y.iv; if (F.iv && F.iv.i === id) delete F.iv; delete F.an[id]; delete Y.an[me];
+      F.f = F.f.filter(x => x !== id); F.o = F.o.filter(x => x !== id); Y.f = Y.f.filter(x => x !== me); if (Y.q.includes(me)) { Y.q = Y.q.filter(x => x !== me); Y.nw = Y.nw.filter(x => x.k !== 'q' || x.n !== rec.name); }
+      await st.put('fr:' + me, F); await st.put('fr:' + id, Y);
+      this.ring(id); return json({ ok: 1 });
+    }
+    if (op === 'fph') { // the photo of a friend, or of someone who asked to be one
+      const x = (F.f.includes(id) || F.q.includes(id)) && await this.byId(id), d = x && x.rec.data; return json({ ok: 1, ph: d && d.avph && d.ph ? d.ph : '' });
+    }
+    if (op === 'finv') {
+      if (!TABLE_ID.test(b.t || '')) return json({ e: 'bad' }, 400);
+      const x = F.f.includes(id) && await this.byId(id); if (!x) return json({ e: 'gone' }, 404);
+      const w = this.who(now).get(id); if (!w) return json({ e: 'off', n: x.rec.name }, 409);
+      if (w.s === 2) return json({ e: 'busy', n: x.rec.name }, 409);
+      const Y = await this.friends(id), v = Y.iv; if (v && v.i === me && v.t === b.t && now - v.at < INV_GAP) return json({ ok: 1, n: x.rec.name });
+      Y.iv = { id: rand(6), i: me, t: b.t, at: now }; await st.put('fr:' + id, Y); if (F.an[id]) { delete F.an[id]; await st.put('fr:' + me, F); }
+      this.ring(id);
+      return json({ ok: 1, n: x.rec.name });
+    }
+    if (op === 'finr') { // the answer to an invite: yes, no, or nobody touched it
+      const v = F.iv; if (!v || v.id !== b.id || v.i !== id) return json({ ok: 1 });
+      delete F.iv; await st.put('fr:' + me, F);
+      if (b.a !== 'yes') { const Y = await this.friends(id); for (const k of Object.keys(Y.an)) if (now - Y.an[k].at > INV_MS) delete Y.an[k]; Y.an[me] = { t: v.t, at: now, a: b.a === 'no' ? 'no' : 'none' }; await st.put('fr:' + id, Y); }
+      this.ring(id); return json({ ok: 1 });
+    }
+    return json({ e: 'op' }, 404);
+  }
+  // what the "still here" check brings back: open requests, news, and an invite to a table
+  async news(rec, now) {
+    if (!rec.lid) return {};
+    const o = {}, F = await this.state.storage.get('fr:' + rec.lid); if (!F) return o;
+    if (F.q.length) o.q = F.q.length;
+    if (F.nw && F.nw.length) { o.nw = F.nw; F.nw = []; await this.state.storage.put('fr:' + rec.lid, F); }
+    const v = F.iv;
+    if (v && now - v.at < INV_MS) { const x = F.f.includes(v.i) && await this.byId(v.i); if (x) o.iv = { id: v.id, i: v.i, t: v.t, left: INV_MS - (now - v.at), ...this.face(x.rec) }; }
+    return o;
+  }
+  // the doorbell line: a signed-in game says who it is once, then only listens
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > 300 || ws.deserializeAttachment()) return;
+    let b; try { b = JSON.parse(msg); } catch { return; }
+    const st = this.state.storage, name = cleanName(b && b.name).toLowerCase(), th = b && typeof b.token === 'string' && b.token.length === 48 ? await sha(b.token) : '';
+    let k = 'u:' + name, rec = await st.get(k); const mine = r => r && th && (r.toks || []).some(t => same(t, th));
+    if (!mine(rec)) { const mv = await st.get('m:' + name); if (typeof mv === 'string') { k = mv; rec = await st.get(mv); } }
+    if (!mine(rec)) { try { ws.close(4401, 'sign in'); } catch {} return; }
+    ws.serializeAttachment({ i: await this.idOf(k, rec), d: typeof b.dv === 'string' ? b.dv.slice(0, 12) : '', at: Date.now() }); try { ws.send('{"t":"n"}'); } catch {}
+  }
+  async webSocketClose(ws) { try { ws.close(1000, 'bye'); } catch {} }
+  async webSocketError(ws) { return this.webSocketClose(ws); }
+
+  // the count of wrong PINs and new accounts per connection; the connection's address itself is never stored, only a scrambled mark of it
+  async ip(request) {
+    const st = this.state.storage, k = 'ip:' + (await sha('jack-half ' + (request.headers.get('CF-Connecting-IP') || 'local'))).slice(0, 20), now = Date.now();
+    const r = (await st.get(k)) || { f: [], s: [] };
+    r.f = r.f.filter(t => now - t < 3600e3); r.s = r.s.filter(t => now - t < 86400e3); r.t = now;
+    return { ...r, k };
+  }
+  async ipPut(r) {
+    const st = this.state.storage, { k, ...v } = r; await st.put(k, v);
+    const now = Date.now(); if (now - ((await st.get('ipswept')) || 0) < 86400e3) return; // old ones are thrown away once a day
+    await st.put('ipswept', now); for (const [x, y] of await st.list({ prefix: 'ip:' })) if (now - (y.t || 0) > 86400e3) await st.delete(x);
   }
 
   // add lines to an account's history; a problem here must never stop a player's progress from being saved
@@ -341,6 +480,13 @@ export class Accounts {
   async fetch(request) {
     const u = new URL(request.url);
     if (u.pathname === '/stats') return this.statsPage(u, request);
+    if (u.pathname === '/api/live') {
+      if (request.headers.get('Upgrade') !== 'websocket') return json({ e: 'ws' }, 426);
+      if (this.state.getWebSockets().length > 5000) return json({ e: 'full' }, 503); // the game still works without it, only slower
+      const [client, server] = Object.values(new WebSocketPair());
+      this.state.acceptWebSocket(server);
+      return new Response(null, { status: 101, webSocket: client });
+    }
     if (request.method !== 'POST') return json({ e: 'method' }, 405);
     const op = u.pathname.slice(5);
     let b;
@@ -360,7 +506,7 @@ export class Accounts {
     if (op === 'signup') {
       if (!NAME_RE.test(name)) return json({ e: 'name' }, 400);
       if (!PIN_RE.test(b.pin || '')) return json({ e: 'pin' }, 400);
-      const ip = this.ip(request);
+      const ip = await this.ip(request);
       if (ip.s.length >= IP_SIGNUPS) return json({ e: 'slow' }, 429);
       if (await st.get(key)) return json({ e: 'taken' }, 409);
       const salt = rand(16), token = rand(24);
@@ -368,18 +514,18 @@ export class Accounts {
       rec.lid = rand(8); this.live.set(key, now);
       await this.log(rec, t => [{ t, k: 'new', d: 0, b: rec.data.bank, x: '', v: devOf(request) }]);
       await st.put(key, rec);
-      ip.s.push(now);
+      ip.s.push(now); await this.ipPut(ip);
       return json({ ok: 1, name, token, data: rec.data });
     }
 
     if (op === 'login') {
-      const ip = this.ip(request);
+      const ip = await this.ip(request);
       if (ip.f.length >= IP_FAILS) return json({ e: 'locked', wait: 60 }, 429);
       const rec = PIN_RE.test(b.pin || '') && await st.get(key);
-      if (!rec) { ip.f.push(now); return json({ e: 'wrong' }, 401); }
+      if (!rec) { ip.f.push(now); await this.ipPut(ip); return json({ e: 'wrong' }, 401); }
       if (rec.lock > now) return json({ e: 'locked', wait: Math.ceil((rec.lock - now) / 60000) }, 429);
       if (!same(await pinHash(b.pin, rec.salt), rec.hash)) {
-        ip.f.push(now);
+        ip.f.push(now); await this.ipPut(ip);
         rec.fails = (rec.fails || 0) + 1;
         if (rec.fails >= MAX_FAILS) { rec.fails = 0; rec.lock = now + LOCK_MS; }
         await st.put(key, rec);
@@ -409,11 +555,18 @@ export class Accounts {
     }
     // "am I still the device in use?"; idle: the other one hasn't been on screen for a while
     if (op === 'check') {
-      if (mineNow) { this.live.set(k, now); return json({ ok: 1 }); }
-      return json({ e: 'other', idle: now - (this.live.get(k) || 0) > IDLE_MS ? 1 : 0 }, 409);
+      if (mineNow) {
+        this.live.set(k, now);
+        // copies of the game from before the friends list don't say where the player is, and get the old short answer
+        if (![0, 1, 2, 3].includes(b.s)) return json({ ok: 1 });
+        if (rec.lid) this.mark(rec.lid, dv, now, b.s);
+        return json({ ok: 1, ...(await this.news(rec, now)) });
+      }
+      return json({ e: 'other', idle: now - this.heard(k, rec) > IDLE_MS ? 1 : 0 }, 409);
     }
     // the device in use was put away: another one may carry on right away
-    if (op === 'away') { if (mineNow) this.live.delete(k); return json({ ok: 1 }); }
+    if (op === 'away') { if (mineNow) { this.live.delete(k); if (rec.lid) this.mark(rec.lid, dv, 0); } return json({ ok: 1 }); }
+    if (['fr', 'fadd', 'fok', 'fno', 'fdel', 'fph', 'finv', 'finr'].includes(op)) return this.friendOp(op, b, k, rec, now);
     if (op === 'others') {
       const n = rec.toks.length - 1;
       rec.toks = rec.toks.filter(t => same(t, th)); rec.act = dv;
@@ -433,15 +586,15 @@ export class Accounts {
       await this.log(rec, t => historyOf(rec, nd, b, devOf(request), t));
       rec.data = nd; rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name });
     }
-    if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
+    if (op === 'logout') { if (mineNow) { this.live.delete(k); if (rec.lid) this.mark(rec.lid, dv, 0); } rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
 
     // changing the account name or the PIN asks for the PIN again, with the same pause after wrong tries
     if (op === 'rename' || op === 'pin') {
-      const ip = this.ip(request);
+      const ip = await this.ip(request);
       if (ip.f.length >= IP_FAILS) return json({ e: 'locked', wait: 60 }, 429);
       if (rec.lock > now) return json({ e: 'locked', wait: Math.ceil((rec.lock - now) / 60000) }, 429);
       if (!PIN_RE.test(b.pin || '') || !same(await pinHash(b.pin, rec.salt), rec.hash)) {
-        ip.f.push(now);
+        ip.f.push(now); await this.ipPut(ip);
         rec.fails = (rec.fails || 0) + 1;
         if (rec.fails >= MAX_FAILS) { rec.fails = 0; rec.lock = now + LOCK_MS; }
         await st.put(k, rec);
@@ -464,6 +617,7 @@ export class Accounts {
         rec.olds = [k, ...(rec.olds || []).filter(o => o !== nk)].slice(0, 5);
         await st.put(nk, rec);
         await st.delete(k);
+        if (rec.lid) await st.put('id:' + rec.lid, nk);
         for (const o of rec.olds) await st.put('m:' + o.slice(2), nk);
         await st.delete('m:' + nn.toLowerCase());
       } else await st.put(k, rec);
@@ -485,14 +639,15 @@ export class Accounts {
       const rec = await st.get('u:' + name.toLowerCase()), th = await sha(b.token);
       if (rec && (rec.toks || []).some(t => same(t, th))) who = rec.name;
     }
-    const last = this.sess.get(b.sid);
+    const day = dayOf(now), sk = who ? 'st:' + who.toLowerCase() : 'g:' + b.gid;
+    const r = (await st.get(sk)) || { first: now, visits: 0, days: 0, ms: 0 };
+    const last = this.sess.get(b.sid) || (r.sid === b.sid ? r.last : 0);
     if (b.ev === 'ping' && last && now - last < 30e3) return json({ ok: 1 }); // too soon, ignore
     const add = last ? Math.max(0, Math.min(now - last, GAP_MAX)) : 0;
     if (b.ev === 'hide') this.sess.delete(b.sid); else this.sess.set(b.sid, now);
     if (this.sess.size > 20000) this.sess.delete(this.sess.keys().next().value);
-    const day = dayOf(now), sk = who ? 'st:' + who.toLowerCase() : 'g:' + b.gid;
-    const r = (await st.get(sk)) || { first: now, visits: 0, days: 0, ms: 0 };
     if (who) r.n = who;
+    r.sid = b.ev === 'hide' ? '' : b.sid;
     if (b.ev === 'start') { r.visits++; if (r.lastDay !== day) { r.days++; r.lastDay = day; } }
     r.ms += add; r.last = now;
     await st.put(sk, r);
