@@ -84,6 +84,7 @@ const MAX_FAILS = 5;             // wrong PINs in a row before an account pauses
 const LOCK_MS = 15 * 60 * 1000;  // how long it pauses
 const IP_FAILS = 30;             // wrong PINs per hour from one connection, across all names
 const IP_SIGNUPS = 10;           // new accounts per day from one connection
+const IDLE_MS = 75e3;            // no sign of the device in use for this long: another one may carry on without asking
 const DEVICES = 8;               // devices that can stay signed in to one account
 // player numbers page (/stats?k=…): only the key's fingerprint is kept here, never the key itself
 const STATS_KEY = '1ebf07b2ba5519fa44cf53a25ec0075c1dff0239814ac9fb6cbef2137af620c9';
@@ -210,6 +211,7 @@ export class Accounts {
   constructor(state) {
     this.state = state;
     this.ips = new Map(); // connection -> { f: [times of wrong PINs], s: [times of new accounts] }
+    this.live = new Map(); // account -> when the device in use was last heard from
     this.sess = new Map(); // open game on one device -> time of its last "still here" signal
   }
 
@@ -250,6 +252,8 @@ export class Accounts {
     if (!b || typeof b !== 'object') return json({ e: 'bad' }, 400);
     const name = cleanName(b.name), key = 'u:' + name.toLowerCase();
     const st = this.state.storage, now = Date.now();
+    // one device at a time: each open copy of the game has its own id, and only the one in use may save
+    const dv = typeof b.dv === 'string' && /^[a-z0-9]{12}$/.test(b.dv) ? b.dv : '';
 
     if (op === 'hb') return this.beat(b, now);
 
@@ -260,8 +264,8 @@ export class Accounts {
       if (ip.s.length >= IP_SIGNUPS) return json({ e: 'slow' }, 429);
       if (await st.get(key)) return json({ e: 'taken' }, 409);
       const salt = rand(16), token = rand(24);
-      const rec = { name, salt, hash: await pinHash(b.pin, salt), toks: [await sha(token)], data: { ...cleanData(b.data), nm: name }, fails: 0, lock: 0, made: now, at: now };
-      rec.lid = rand(8);
+      const rec = { name, salt, hash: await pinHash(b.pin, salt), toks: [await sha(token)], data: { ...cleanData(b.data), nm: name }, fails: 0, lock: 0, made: now, at: now, act: dv };
+      rec.lid = rand(8); this.live.set(key, now);
       await this.log(rec, t => [{ t, k: 'new', d: 0, b: rec.data.bank, x: '', v: devOf(request) }]);
       await st.put(key, rec);
       ip.s.push(now);
@@ -282,9 +286,11 @@ export class Accounts {
         return rec.lock > now ? json({ e: 'locked', wait: 15 }, 429) : json({ e: 'wrong', left: MAX_FAILS - rec.fails }, 401);
       }
       const token = rand(24);
+      rec.act = dv;
       rec.fails = 0; rec.lock = 0; rec.toks = [await sha(token), ...(rec.toks || [])].slice(0, DEVICES);
       await this.log(rec, t => [{ t, k: 'in', d: 0, b: (rec.data && rec.data.bank) | 0, x: '', v: devOf(request) }]);
       await st.put(key, rec);
+      this.live.set(key, now);
       return json({ ok: 1, name: rec.name, token, data: { ...rec.data, nm: rec.name } });
     }
 
@@ -295,8 +301,31 @@ export class Accounts {
     // a device still using an old account name finds the account under its new name
     if (!mine(rec)) { const mv = await st.get('m:' + name.toLowerCase()); if (typeof mv === 'string') { const r2 = await st.get(mv); if (mine(r2)) { k = mv; rec = r2; } } }
     if (!mine(rec)) return json({ e: 'auth' }, 401);
-    if (op === 'load') return json({ ok: 1, name: rec.name, data: { ...rec.data, nm: rec.name } });
+    const mineNow = !rec.act || rec.act === dv;
+    if (op === 'load') {
+      if (dv && rec.act !== dv) { rec.act = dv; await st.put(k, rec); }
+      this.live.set(k, now);
+      return json({ ok: 1, name: rec.name, data: { ...rec.data, nm: rec.name } });
+    }
+    // "am I still the device in use?"; idle: the other one hasn't been on screen for a while
+    if (op === 'check') {
+      if (mineNow) { this.live.set(k, now); return json({ ok: 1 }); }
+      return json({ e: 'other', idle: now - (this.live.get(k) || 0) > IDLE_MS ? 1 : 0 }, 409);
+    }
+    // the device in use was put away: another one may carry on right away
+    if (op === 'away') { if (mineNow) this.live.delete(k); return json({ ok: 1 }); }
+    if (op === 'others') {
+      const n = rec.toks.length - 1;
+      rec.toks = rec.toks.filter(t => same(t, th)); rec.act = dv;
+      await this.log(rec, t => [{ t, k: 'oth1', d: 0, b: (rec.data && rec.data.bank) | 0, x: '', v: devOf(request) }]);
+      await st.put(k, rec);
+      return json({ ok: 1, n });
+    }
     if (op === 'save') {
+      // a copy of the game from before this rule has no id: it has to sign in again
+      if (!mineNow) return dv ? json({ e: 'other' }, 409) : json({ e: 'auth' }, 401);
+      if (dv) rec.act = dv;
+      this.live.set(k, now);
       const nd = { ...cleanData(b.data), nm: rec.name };
       // tips already seen are never forgotten: a phone or app that was left open with older data can't bring them back
       const oldTp = rec.data && rec.data.st && rec.data.st.tp;
@@ -431,7 +460,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
         case 'syn': return ['⚠️', 'chk', 'A second device had an older chip count', `The account had ${num(x)}. This device still had ${num(e.b)}, and that number was kept.`];
         case 'oth': return ['⚠️', 'chk', 'Chips changed with no reward or hand to explain it', ''];
         case 'new': return ['✨', 'acc', 'Account created', '']; case 'in': return ['🔑', 'acc', 'Logged in', ''];
-        case 'pin': return ['🔑', 'acc', 'Changed the PIN', '']; case 'ren': return ['✏️', 'acc', 'Changed the account name', 'It was ' + x];
+        case 'pin': return ['🔑', 'acc', 'Changed the PIN', '']; case 'oth1': return ['🔑', 'acc', 'Logged out all other devices', '']; case 'ren': return ['✏️', 'acc', 'Changed the account name', 'It was ' + x];
         case 'beg': { const [n, on] = x.split('|'); return ['📌', 'acc', 'History starts here', on ? `Last daily reward before this: Day ${n}, ${dateName(on)}` : 'No daily reward claimed before this']; }
         default: return ['•', 'oth', 'Other', '']; } };
       // the daily reward check: two claims on days in a row must also be two reward numbers in a row

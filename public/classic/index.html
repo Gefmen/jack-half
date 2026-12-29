@@ -1426,6 +1426,14 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 #pename[readonly]{cursor:pointer}
 /* guests on an upright phone: Log in / Create account get their own row under the profile, so the Daily and Albums buttons fit */
 @media (orientation:portrait){#lobby .lbbot.acg{flex-wrap:wrap;row-gap:8px}#lobby .lbbot.acg .lbsave{order:9;flex:1 1 100%;flex-direction:row;justify-content:center;margin-left:0!important}#lobby .lbbot.acg .lbsave button{flex:1;max-width:240px}}
+</style>
+
+<style>/* "You're playing on another device" */
+#acheld{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(4,8,20,.9);padding:16px}
+#acheld .ahb{width:min(400px,92%);background:linear-gradient(#152747,#0a1428);border:1.5px solid #c9a24e;border-radius:18px;padding:22px 24px;text-align:center;color:#eef2fb;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#acheld .ahi{font-size:32px;line-height:1.1}#acheld .ahi i{font-style:normal;color:#f6c85a;font-size:20px;margin:0 8px;vertical-align:middle}
+#acheld h3{margin:8px 0 6px;font-size:20px;color:#f6c85a}#acheld p{margin:0 0 16px;font-size:15px;line-height:1.4;color:#c8d2e6}#acheld p.acerr{margin:12px 0 0;color:#ff9a8f}
+#acheld button{width:100%;min-height:48px;border:0;border-radius:12px;font-family:inherit;font-size:17px!important;font-weight:800!important;color:#2a1a00;background:linear-gradient(#ffd770,#f0a726);cursor:pointer}#acheld button:disabled{opacity:.6}
 </style><style id="hidefx">#wel .hid,#mpb{display:none!important}</style><style id="landonly">
 /* the game is landscape only: phones and tablets held upright see this screen instead, and the table isn't rebuilt underneath */
 @media (orientation:portrait) and (pointer:coarse){html #rot{display:flex!important}}
@@ -1831,7 +1839,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 29, 2026 · 8:58 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 29, 2026 · 8:58 AM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 29, 2026 · 9:25 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 29, 2026 · 9:25 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){VOON=!VOON;try{localStorage.setItem('jh_vo',VOON?'1':'0')}catch(e){}if(!VOON)voStop()}else if(r===6){try{await helpMenu()}catch(e){}continue}else if(r===7&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -3882,7 +3890,10 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
 (()=>{const K='jh_acct';let A=null,ready=false,last='',busy=false;
  try{A=JSON.parse(localStorage.getItem(K)||'null');if(!A||typeof A.name!=='string'||typeof A.token!=='string')A=null}catch(e){A=null}
  const store=()=>{try{A?localStorage.setItem(K,JSON.stringify(A)):localStorage.removeItem(K)}catch(e){}};
- async function api(op,b,keep){try{const r=await fetch('/api/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),keepalive:!!keep});
+ /* one device at a time: this open copy of the game has its own id, and the server only lets the copy in use save */
+ const DV=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>(x%36).toString(36)).join('');let held=false;
+ const inMP=()=>{try{return!!(MP&&MP.on)}catch(e){return false}},HK='jh_held',hGet=()=>{try{return sessionStorage.getItem(HK)}catch(e){return null}},hSet=v=>{try{v?sessionStorage.setItem(HK,v):sessionStorage.removeItem(HK)}catch(e){}};
+ async function api(op,b,keep){try{const r=await fetch('/api/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dv:DV,...b}),keepalive:!!keep});
    let j={};try{j=await r.json()}catch(e){}j.status=r.status;return j}catch(e){return{e:'net',status:0}}}
  /* one name: a signed-in player's name is the account name */
  function syncName(){if(!A)return;if(ME.name!==A.name){ME.name=A.name;try{localStorage.setItem('jh_name',ME.name)}catch(e){}try{initMe()}catch(e){}}const pe=$('pename');if(pe){pe.value=A.name;pe.readOnly=true;if(!pe.nextElementSibling||!pe.nextElementSibling.classList.contains('pehint'))pe.insertAdjacentHTML('afterend',`<p class="pehint">✏️ ${L('This is also your account name. Tap it to change it.','También es el nombre de tu cuenta. Tócalo para cambiarlo.')}</p>`)}}
@@ -3901,17 +3912,41 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
  const tbNow=()=>{try{if(G&&!TUT&&!MP.on&&P[0].hum==='L'&&inGame())return cfg.mode+':'+cfg.ante}catch(e){}return''};
  const bankOf=s=>{try{return JSON.parse(s).bank}catch(e){return null}};
  /* keep the account up to date: send any change a few seconds after it happens */
- async function save(keep){if(!A||!ready||busy)return;syncName();lastTb=tbNow()||lastTb;const d=local(),s=JSON.stringify(d),ev=evGet();if(s===last&&!ev.length)return;busy=true;
+ async function save(keep){if(!A||!ready||busy||held)return;syncName();lastTb=tbNow()||lastTb;const d=local(),s=JSON.stringify(d),ev=evGet();if(s===last&&!ev.length)return;busy=true;
   const pa=tried;tried=d.bank;
   const r=await api('save',{name:A.name,token:A.token,data:d,ev,tb:lastTb,pb:bankOf(last),pa},keep);busy=false;
-  if(r.ok){last=s;tried=null;lastTb='';if(ev.length){const g=new Set(ev.map(e=>e.i));evSet(evGet().filter(e=>!g.has(e.i)))}if(r.name&&A&&r.name!==A.name){A.name=r.name;store();ui()}}else if(r.status===401)ended()}
- function ended(){A=null;ready=false;store();ui();if(!inGame())ask(L('Please sign in again','Inicia sesión de nuevo'),[L('Sign in','Iniciar sesión'),L('Later','Más tarde')],
+  if(r.ok){last=s;tried=null;lastTb='';if(ev.length){const g=new Set(ev.map(e=>e.i));evSet(evGet().filter(e=>!g.has(e.i)))}if(r.name&&A&&r.name!==A.name){A.name=r.name;store();ui()}}else if(r.status===409)hold();else if(r.status===401)ended()}
+ /* another device is being used now: stop here and wait. A friends' table is left alone until it ends (its chips are separate) */
+ function hold(){if(!A)return;held=true;evSet([]);if(inMP()){setTimeout(hold,5000);return}
+  if((inGame()||albOn())&&!hGet()){hSet('1');location.reload();return}   /* leave the table cleanly: nothing keeps running behind the message */
+  hSet('1');holdDraw()}
+ function holdDraw(wait,err){let o=$('acheld');if(!o){o=document.createElement('div');o.id='acheld';o.setAttribute('role','alertdialog');document.body.append(o);
+   o.onclick=e=>{if(e.target.closest('button')&&!o.dataset.w)takeOver()};['pointerdown','keydown'].forEach(n=>o.addEventListener(n,e=>e.stopPropagation()))}
+  o.dataset.w=wait?'1':'';o.innerHTML=`<div class="ahb"><div class="ahi">📱<i>⇄</i>💻</div><h3>${L('You’re playing on another device','Estás jugando en otro dispositivo')}</h3>
+   <p>${L('Your chips and rewards are safe. You can carry on here with everything up to date.','Tus fichas y premios están a salvo. Puedes seguir aquí con todo al día.')}</p>
+   <button ${wait?'disabled':''}>${wait?L('One moment…','Un momento…'):L('Continue here','Continuar aquí')}</button>${err?`<p class="acerr" role="alert">${L('Can’t reach the game server. Check your internet and try again.','No se puede conectar con el servidor. Revisa tu internet e inténtalo de nuevo.')}</p>`:''}</div>`;
+  const b=o.querySelector('button');if(b&&!wait)try{b.focus({preventScroll:true})}catch(e){}}
+ async function takeOver(quiet){if(!quiet)holdDraw(true);const r=await api('load',{name:A.name,token:A.token});
+  if(r.ok){held=false;hSet('');ready=true;if(r.name&&r.name!==A.name){A.name=r.name;store()}evSet([]);tried=null;lastTb='';apply(r.data);const o=$('acheld');if(o)o.remove();
+   const lo=$('lobby');if(lo&&lo.classList.contains('on'))lbRe();else if(!quiet&&!inGame())$('go').click();
+   setTimeout(()=>{try{tutToast(L('✓ Your latest chips and rewards are loaded','✓ Tus fichas y premios más recientes ya están aquí'))}catch(e){}},500)}
+  else if(r.status===401){held=false;hSet('');const o=$('acheld');if(o)o.remove();ended()}else if(!quiet)holdDraw(false,true)}
+ /* while the game is on screen: am I still the device in use? If the other one was put away, carry on here without asking */
+ let chk=false;async function check(){if(!A||!ready||held||chk||busy||document.hidden)return;chk=true;const r=await api('check',{name:A.name,token:A.token});chk=false;if(held||!A)return;
+  if(r.status===409){if(r.idle&&!inGame()&&!inMP()&&!albOn()){await takeOver(true)}else hold()}else if(r.status===401)ended()}
+ const albOn=()=>{try{return[...document.querySelectorAll('body>*')].some(e=>e.shadowRoot&&getComputedStyle(e).display!=='none'&&e.offsetWidth>0)}catch(e){return false}};
+ setInterval(check,20000);
+ function ended(){const nm=A?A.name:'';A=null;ready=false;held=false;hSet('');store();
+  /* signed out from somewhere else: the account's chips stay in the account, not on this device */
+  if(!inMP()){reset();if(inGame()){location.reload();return}}ui();if(!inGame())ask(L('Please sign in again','Inicia sesión de nuevo'),[L('Sign in','Iniciar sesión'),L('Later','Más tarde')],
    `<p>${L('You were signed out of your account on this device.','Se cerró tu sesión en este dispositivo.')}</p>`).then(i=>{if(i===0)acctOpen('in')})}
- async function load(){if(!A)return;const r=await api('load',{name:A.name,token:A.token});
+ async function load(){if(!A)return;if(hGet()){held=true;holdDraw();return}
+  if(document.hidden){document.addEventListener('visibilitychange',load,{once:true});return}
+  const r=await api('load',{name:A.name,token:A.token});
   if(r.ok){ready=true;if(r.name&&r.name!==A.name){A.name=r.name;store()}if(!inGame()){evSet([]);tried=null;apply(r.data)}else last=JSON.stringify(local());ui()}
   else if(r.status===401)ended();else setTimeout(load,10000)}
  setInterval(()=>save(),4000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save(true);if(A&&ready&&!held)api('away',{name:A.name,token:A.token},true)}else check()});
 
  /* the box on the main menu */
  function ui(){lbDeco();syncName();const w=document.querySelector('#wel .wbox');if(!w)return;let b=$('acct');
@@ -3923,6 +3958,11 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
  async function signOut(){const i=await ask(L('Sign out?','¿Cerrar sesión?'),[L('Sign out','Cerrar sesión'),L('Cancel','Cancelar')],
    `<p>${L('Your chips and avatar stay saved in your account. This device goes back to a new guest player.','Tus fichas y tu avatar quedan guardados en tu cuenta. Este dispositivo vuelve a ser un jugador invitado nuevo.')}</p>`,0,1);
   if(i!==0)return;await save();const a=A;A=null;ready=false;store();reset();if(a)api('logout',{name:a.name,token:a.token})}
+
+ async function outOthers(){const i=await ask(L('Log out of all other devices?','¿Cerrar sesión en los demás dispositivos?'),[L('Yes, log them out','Sí, cerrar'),L('Cancel','Cancelar')],
+   `<p>${L('You stay logged in here. Every other phone, tablet or computer will need your name and PIN again.','Aquí sigues con tu sesión. Los demás teléfonos, tabletas o computadoras necesitarán tu nombre y PIN otra vez.')}</p>`,0,1);
+  if(i!==0||!A)return;await save();const r=await api('others',{name:A.name,token:A.token});
+  setTimeout(()=>{try{tutToast(r.ok?L('✓ All other devices were logged out','✓ Se cerró la sesión en los demás dispositivos'):L('That didn’t work. Please try again.','No funcionó. Inténtalo de nuevo.'))}catch(e){}},300)}
 
  /* the sign-in window */
  window.acctOpen=function(md,onDone){const m=$('modal');let nm=ME.name||'',err='',wait=false;
@@ -3959,9 +3999,9 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
  const onb=$('onb');if(onb)onb.addEventListener('click',e=>{if(!e.target.closest('[data-ob="acct"]'))return;e.stopPropagation();sfx('click');acctOpen('in',()=>obDone())},true);
  /* the account option in Settings, only from the main menu */
  window.acctSettingsLabel=()=>A?L(`<i class="uic u-person"></i>Account: ${esc(A.name)}`,`<i class="uic u-person"></i>Cuenta: ${esc(A.name)}`):L('<i class="uic u-person"></i>Sign in / Create account','<i class="uic u-person"></i>Iniciar sesión / Crear cuenta');
- window.acctSettings=async()=>{if(A){const mz=$('modal').style.zIndex;$('modal').style.zIndex=mz||'14';const i=await ask(L('<i class="uic u-person"></i>Your account','<i class="uic u-person"></i>Tu cuenta'),[L('✏️ Change name','✏️ Cambiar nombre'),L('🔑 Change PIN','🔑 Cambiar PIN'),L('Sign out','Cerrar sesión'),L('Back','Volver')],
+ window.acctSettings=async()=>{if(A){const mz=$('modal').style.zIndex;$('modal').style.zIndex=mz||'14';const i=await ask(L('<i class="uic u-person"></i>Your account','<i class="uic u-person"></i>Tu cuenta'),[L('✏️ Change name','✏️ Cambiar nombre'),L('🔑 Change PIN','🔑 Cambiar PIN'),L('Log out of all other devices','Cerrar sesión en los demás dispositivos'),L('Sign out','Cerrar sesión'),L('Back','Volver')],
    `<p>${L('Signed in as','Sesión iniciada:')} <b>${esc(A.name)}</b></p>`,0,1);
-  if(i===0||i===1)await new Promise(r=>acctChange(i===0?'name':'pin',r));else if(i===2)await signOut()}
+  if(i===0||i===1)await new Promise(r=>acctChange(i===0?'name':'pin',r));else if(i===2)await outOthers();else if(i===3)await signOut()}
   else await new Promise(r=>{acctOpen('in',r);const m=$('modal'),ob=new MutationObserver(()=>{if(!m.classList.contains('on')){ob.disconnect();r()}});ob.observe(m,{attributes:true,attributeFilter:['class']})})};
 
  /* the lobby: a gold "Save progress" button for guests, "Logged in" once signed in */
