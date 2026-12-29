@@ -6,6 +6,8 @@
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-64.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JACK ½"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>JACK ½</title>
+<!-- how an invite link looks in a chat -->
+<meta property="og:title" content="JACK ½"><meta property="og:description" content="Blackjack hands, poker bets and Special Cards. Come play!"><meta property="og:type" content="website"><meta property="og:image" content="https://jack-half.letsplay21.workers.dev/icon-512.png"><meta name="twitter:card" content="summary">
 <style>
 /* The game is drawn on one fixed-size stage (940 × 436) and scaled to fill the screen,
    so it is arranged exactly the same on every phone, tablet and computer. The stage is no longer squeezed
@@ -37,7 +39,7 @@ body.tbl #stage{box-shadow:none}
 </style></head>
 <body>
 <div id="bg"></div><div id="ext"></div><div id="tx"></div><div id="sa"></div>
-<div id="safe"><div id="box"><iframe id="stage" src="/play.html" allow="autoplay; fullscreen; clipboard-write" title="JACK ½"></iframe></div></div>
+<div id="safe"><div id="box"><iframe id="stage" src="/play.html" allow="autoplay; fullscreen; clipboard-write; web-share" title="JACK ½"></iframe></div></div>
 <div id="extT" class="xb"></div><div id="extB" class="xb"></div>
 <div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10"/><path d="M12 3a8 8 0 0 1 7 4"/><path d="M19 3v4h-4"/></svg><div>Turn your device sideways</div><div style="font-weight:500;font-size:14px;color:#a9b8d3">JACK ½ is played in landscape.</div></div>
 <script>

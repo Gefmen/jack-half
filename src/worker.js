@@ -10,8 +10,13 @@ export default {
       if (request.headers.get('Upgrade') !== 'websocket') {
         return new Response('Expected a WebSocket', { status: 426 });
       }
-      const name = (url.searchParams.get('t') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main';
-      return env.ROOM.get(env.ROOM.idFromName(name)).fetch(request);
+      const t = (url.searchParams.get('t') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 32);
+      // copies of the game opened before private tables had their own rooms still meet in "main"
+      return env.ROOM.get(env.ROOM.idFromName(t === 'main' || !t ? 'main' : 't:' + t)).fetch(request);
+    }
+    // friends' tables: open one, or find one by its code or link
+    if (url.pathname === '/api/table/new' || url.pathname === '/api/table/find') {
+      return env.ROOM.get(env.ROOM.idFromName('#tables')).fetch(request);
     }
     if (url.pathname.startsWith('/api/') || url.pathname === '/stats') {
       return env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')).fetch(request);
@@ -20,57 +25,149 @@ export default {
   },
 };
 
-const MAX_PLAYERS = 40;      // phones connected to one table at once (players + watchers)
+/* ---------------- friends' tables ----------------
+   Every table is its own room, reached by a long secret id that only the invite link carries. The 4-digit code is a
+   short name for it: the "#tables" object knows which code belongs to which room, and slows down anyone who keeps guessing. */
+const MAX_PLAYERS = 40;      // phones connected to one table at once (players + viewers)
 const MAX_MESSAGE = 16384;   // characters; a host's table update is about 4,000, a shared photo adds about 2,500
+const HOST_GONE = 2 * 60e3;  // a table closes when its host has been away this long
+const TABLE_MAX = 24 * 3600e3; // no table lives longer than a day
+const CODE_FAILS = 8;        // wrong codes from one connection before it has to wait
+const CODE_WAIT = 10 * 60e3; // how long it waits
+const TABLES_HOUR = 30;      // new tables per hour from one connection
+const CLOSED = 4404;         // tells the game "this table is closed", so it stops trying
+const easyCode = c => /^(\d)\1+$/.test(c) || '0123456789'.includes(c) || '9876543210'.includes(c) || /^(\d\d)\1$/.test(c) || c === '2580';
 
 export class Room {
   constructor(state, env) {
     this.state = state;
+    this.env = env;
   }
 
   async fetch(request) {
-    const pair = new WebSocketPair();
-    const [client, server] = Object.values(pair);
-    this.accept(server);
-    return new Response(null, { status: 101, webSocket: client });
+    const url = new URL(request.url);
+    if (url.pathname === '/ws') {
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      await this.enter(server, url.searchParams.get('t') || '', url.searchParams.get('k') || '');
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    if (url.pathname.startsWith('/api/table/')) return this.tables(url.pathname.slice(11), request);
+    // the rest is only reachable from this file, never from the internet
+    const b = await request.json().catch(() => ({})), st = this.state.storage;
+    if (url.pathname === '/open') { await st.put('rec', { code: b.code, id: b.id, h: b.h, t: Date.now() }); await st.setAlarm(Date.now() + HOST_GONE); return json({ ok: true }); }
+    if (url.pathname === '/state') { const r = await st.get('rec'); return json({ open: !!r && Date.now() - r.t < TABLE_MAX }); }
+    if (url.pathname === '/free') { const c = await st.get('c:' + b.code); if (c && c.id === b.id) await st.delete('c:' + b.code); await st.delete('i:' + b.id); return json({ ok: true }); }
+    return json({ e: 'nope' }, 404);
   }
 
-  accept(ws) {
+  // ----- the list of codes (only the "#tables" object) -----
+  room(id, path, body) { return this.env.ROOM.get(this.env.ROOM.idFromName('t:' + id)).fetch(new Request('https://room' + path, { method: 'POST', body: JSON.stringify(body || {}) })).then(r => r.json()); }
+  async tables(op, request) {
+    if (request.method !== 'POST') return json({ e: 'nope' }, 405);
+    const st = this.state.storage, now = Date.now(), ip = (request.headers.get('cf-connecting-ip') || 'local').slice(0, 60);
+    const b = await request.json().catch(() => null) || {};
+    if (op === 'new') {
+      const n = (await st.get('n:' + ip)) || { t: now, n: 0 }; if (now - n.t > 3600e3) { n.t = now; n.n = 0; }
+      if (n.n >= TABLES_HOUR) return json({ e: 'slow' }, 429);
+      n.n++; await st.put('n:' + ip, n);
+      if (now - ((await st.get('swept')) || 0) > 3600e3) await this.sweep(now);
+      for (let k = 0; k < 60; k++) {
+        const code = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+        if (easyCode(code)) continue;
+        const c = await st.get('c:' + code);
+        if (c) { if ((await this.room(c.id, '/state')).open) continue; await st.delete('i:' + c.id); }
+        const id = rand(8), key = rand(16);
+        await st.put('c:' + code, { id, t: now }); await st.put('i:' + id, { code, t: now });
+        await this.room(id, '/open', { id, code, h: await sha(key) });
+        return json({ ok: true, id, code, key });
+      }
+      return json({ e: 'busy' }, 503);
+    }
+    // find: by code (typed) or by id (invite link)
+    const f = (await st.get('f:' + ip)) || { t: now, n: 0 }; if (now - f.t > CODE_WAIT) { f.t = now; f.n = 0; }
+    // an invite link can't be guessed, so it always works; only typed codes are slowed down
+    if (f.n >= CODE_FAILS && !b.id) return json({ e: 'wait', wait: Math.max(1, Math.ceil((f.t + CODE_WAIT - now) / 60e3)) }, 429);
+    let id = '', code = '';
+    if (typeof b.id === 'string' && /^[a-f0-9]{16}$/.test(b.id)) { const i = await st.get('i:' + b.id); if (i) { id = b.id; code = i.code; } }
+    else if (typeof b.code === 'string' && /^\d{4}$/.test(b.code)) { const c = await st.get('c:' + b.code); if (c) { id = c.id; code = b.code; } }
+    if (id && (await this.room(id, '/state')).open) return json({ ok: true, id, code });
+    if (b.code) { if (!f.n) f.t = now; f.n++; await st.put('f:' + ip, f); }
+    return json({ e: 'none', left: b.code ? CODE_FAILS - f.n : undefined }, 404);
+  }
+  async sweep(now) {
+    const st = this.state.storage; await st.put('swept', now);
+    for (const p of ['c:', 'i:', 'n:', 'f:']) for (const [k, v] of await st.list({ prefix: p })) if (now - (v.t || 0) > TABLE_MAX) await st.delete(k);
+  }
+
+  // ----- one table -----
+  async enter(ws, t, key) {
+    const main = !t || t === 'main', st = this.state.storage;
+    let host = 0;
+    if (!main) {
+      const rec = await st.get('rec');
+      if (!rec || Date.now() - rec.t > TABLE_MAX) { this.state.acceptWebSocket(ws); return this.bye(ws, CLOSED, 'closed'); }
+      host = key && await sha(key) === rec.h ? 1 : 0;
+    }
     this.state.acceptWebSocket(ws);
-    if (this.state.getWebSockets().length > MAX_PLAYERS) {
-      ws.close(1013, 'Table is full');
-      return;
+    if (this.here().length > MAX_PLAYERS && !host) return this.bye(ws, 1013, 'Table is full');
+    if (host) {
+      for (const w of this.here()) { const a = w.deserializeAttachment(); if (w !== ws && a && a.h) { this.broadcast({ t: 'x', id: a.id }, w); w.serializeAttachment({ id: a.id, old: 1 }); try { w.close(1000, 'replaced'); } catch {} } }
+      await st.deleteAlarm();
     }
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-    ws.serializeAttachment({ id });
+    ws.serializeAttachment(main ? { id, m: 1 } : { id, h: host });
     ws.send(JSON.stringify({ t: 'hi', id }));
     // ask everyone already here to send their current state to the newcomer
     this.broadcast({ t: 'j', id }, ws);
   }
+  here() { return this.state.getWebSockets(); }
+  // say why first: the closing signal alone can reach the player several seconds late
+  bye(ws, c, why) { try { ws.send(JSON.stringify({ t: 'z', c })); } catch {} try { ws.close(c, why); } catch {} }
 
-  webSocketMessage(ws, msg) {
+  async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > MAX_MESSAGE) return;
     let d;
     try { d = JSON.parse(msg); } catch { return; }
     const a = ws.deserializeAttachment();
-    if (!a || !d || d.t !== 'p' || !d.p || typeof d.p !== 'object' || Array.isArray(d.p)) return;
-    this.broadcast({ t: 'p', id: a.id, p: d.p }, ws);
+    if (!a || !d) return;
+    if (d.t === 'end' && a.h) return this.end();
+    if (d.t !== 'p' || !d.p || typeof d.p !== 'object' || Array.isArray(d.p)) return;
+    // only the host can speak for the table
+    if (!a.m && !a.h) { delete d.p.tb; delete d.p.g; delete d.p.sec; }
+    this.broadcast({ t: 'p', id: a.id, p: d.p, ...(a.h ? { h: 1 } : {}) }, ws);
   }
 
-  webSocketClose(ws) {
+  async webSocketClose(ws) {
     const a = ws.deserializeAttachment();
-    if (a) this.broadcast({ t: 'x', id: a.id }, ws);
+    if (a && !a.old) this.broadcast({ t: 'x', id: a.id }, ws);
     try { ws.close(1000, 'bye'); } catch {}
+    // the host is gone: the table waits a little for them to come back
+    if (a && a.h && await this.state.storage.get('rec')) await this.state.storage.setAlarm(Date.now() + HOST_GONE);
   }
 
-  webSocketError(ws) {
-    this.webSocketClose(ws);
+  async webSocketError(ws) {
+    return this.webSocketClose(ws);
+  }
+
+  async alarm() {
+    const rec = await this.state.storage.get('rec'); if (!rec) return;
+    if (this.here().some(w => { const a = w.deserializeAttachment(); return a && a.h; })) return;
+    return this.end();
+  }
+  // the table is closed: everyone is told, and its code can be used again
+  async end() {
+    const st = this.state.storage, rec = await st.get('rec');
+    await st.deleteAll(); await st.deleteAlarm();
+    for (const w of this.here()) { const a = w.deserializeAttachment(); if (a) w.serializeAttachment({ id: a.id, old: 1 }); this.bye(w, CLOSED, 'closed'); }
+    if (rec) await this.env.ROOM.get(this.env.ROOM.idFromName('#tables')).fetch(new Request('https://room/free', { method: 'POST', body: JSON.stringify({ code: rec.code, id: rec.id }) }));
   }
 
   broadcast(m, skip) {
     const s = JSON.stringify(m);
-    for (const w of this.state.getWebSockets()) {
+    for (const w of this.here()) {
       if (w === skip) continue;
+      const a = w.deserializeAttachment(); if (a && a.old) continue;
       try { w.send(s); } catch {}
     }
   }
