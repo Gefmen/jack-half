@@ -771,8 +771,9 @@ body.neo #go:after{content:"";position:absolute;top:0;bottom:0;width:30%;backgro
 
 /* ===== casino table art ===== */
 body.art #tsvg{display:none!important}
-body.art #gfxbg{background:#05060c url(gfx/table/beg.webp) center/100% 100% no-repeat!important;filter:none!important;opacity:1!important}
-body.art[data-art="e"] #gfxbg{background-image:url(gfx/table/exp.webp)!important}
+/* each room is ONE picture: the game shows its middle, the page around the game shows the same file past the edges */
+body.art #gfxbg{background:#05060c url(gfx/table/beg2_ext.webp) 50% 50%/131.9957% 167.9953% no-repeat!important;filter:none!important;opacity:1!important}
+body.art[data-art="e"] #gfxbg{background-image:url(gfx/table/exp2_ext.webp)!important} body.art[data-art="h"] #gfxbg{background-image:url(gfx/table/hr_ext.webp)!important} body.art[data-art="v"] #gfxbg{background-image:url(gfx/table/vip2_ext.webp)!important}
 body.art #gfxbg *{display:none!important}body.art #gfxbg:before,body.art #gfxbg:after{display:none!important}
 
 /* ===== action buttons (casino look): red Fold, blue End Turn, green Hit, gold Raise, each with its icon ===== */
@@ -859,6 +860,12 @@ html body.art.neo .hand .fu,html body.art.neo .hand>.big:not(.bj):not(.w){backgr
 html body.art.neo #h0 .fu,html body.art.neo #h0>.big:not(.bj):not(.w){background-image:url(/gfx/table/badge_win.webp)!important;min-width:calc(58px*var(--u))!important;padding:0 calc(16px*var(--u))!important}
 html body.art.neo .hand .fu.x,html body.art.neo .hand>.big.x{color:#ff8a80!important}
 html body.art.neo .hand>.big small{font-size:.62em!important}
+/* the winner's "+chips" label stays clear of the cards, the total and the action strip */
+html body.art.neo #p0>.prz{left:auto!important;right:calc(100% + 5px*var(--u))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+html body.art.neo.n4 #p2>.prz{left:calc(100% - 5px*var(--u))!important;right:auto!important;top:calc(100% + 1px*var(--u))!important;bottom:auto!important;transform:none!important}
+html body.art.neo.n4 :is(#p1,#p3):has(>.lastb:not(.empty))>.prz{top:calc(100% + 13px*var(--u))!important}
+html body.art.neo #h0>.big{top:50%!important;bottom:auto!important;left:calc(100% + 4px*var(--u))!important;right:auto!important;transform:translateY(-50%)!important}
+html body.art.neo.n4 #h2>.big{top:50%!important;bottom:auto!important;left:calc(100% + 3px*var(--u))!important;right:auto!important;transform:translateY(-50%)!important}
 /* deck, chips and pot pictures from ChatGPT, in the mockup's proportions */
 html body.art.neo .deckst,html body.art.neo #deck.deckst{width:calc(34px*var(--u))!important;height:calc(42.5px*var(--u))!important;background:url(/gfx/table/deck.webp) center/100% 100% no-repeat!important;border:none!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 calc(2px*var(--u)) calc(2px*var(--u)) rgba(0,0,0,.55)) drop-shadow(0 calc(8px*var(--u)) calc(9px*var(--u)) rgba(0,0,0,.45))}
 html body.art.neo #pile{transform:none!important;filter:none!important;margin:0 calc(6px*var(--u))!important}
@@ -934,8 +941,11 @@ html body.art.neo .seat>.pl span,html body.art.neo #p0>.pl span{color:#f7cd5e!im
 html body.art.neo .pl .chi{display:inline-block;width:1.08em;height:.88em;margin-right:0;vertical-align:-.1em;background:url(/gfx/table/chipi.webp) center/contain no-repeat;color:transparent!important;text-shadow:none!important;text-indent:-99em;overflow:hidden;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 html body.art.neo .seat>.lastb,html body.art.neo #p0>.lastb{--b1:#0f4d8f;--b2:#082d5e;--tx:#78dcff;--ln:#4fc3ff;top:calc(var(--pt) + 45.5px*var(--u))!important;width:calc(var(--pw) - 10px*var(--u))!important;height:calc(17px*var(--u))!important;margin:0 calc(5px*var(--u))!important;padding:0 calc(4px*var(--u))!important;z-index:3;background:linear-gradient(var(--b1),var(--b2))!important;border:0!important;border-top:1px solid #d4a64a!important;border-radius:0 0 calc(4px*var(--u)) calc(4px*var(--u))!important;box-shadow:inset 0 calc(-1.5px*var(--u)) 0 var(--ln),0 calc(1px*var(--u)) calc(3px*var(--u)) var(--ln)!important;color:var(--tx)!important;text-shadow:0 1px 1px rgba(0,0,0,.55)!important;font-weight:800!important;letter-spacing:.5px}
 html body.art.neo .lastb.empty{display:none!important}
+html body.art.neo .lastb.lng{font-size:calc(9.6px*var(--u))!important;letter-spacing:0!important}
 html body.art.neo .lastb.lc-k{--b1:#0f4d8f;--b2:#082d5e;--tx:#78dcff;--ln:#4fc3ff}html body.art.neo .lastb.lc-c{--b1:#13693c;--b2:#0a3d22;--tx:#86ec96;--ln:#4fdc72}html body.art.neo .lastb.lc-r{--b1:#8f4d06;--b2:#5a2e02;--tx:#ffc46b;--ln:#ffa53a}html body.art.neo .lastb.lc-a{--b1:#8f1c17;--b2:#560c0a;--tx:#ff958c;--ln:#ff5a52}html body.art.neo .lastb.lc-f{--b1:#3b4753;--b2:#222a32;--tx:#bcc6cf;--ln:#8a98a5}html body.art.neo .lastb.lc-h{--b1:#4e2f8f;--b2:#2d195a;--tx:#cdb8ff;--ln:#a68bff}html body.art.neo .lastb.lc-s{--b1:#7d5c12;--b2:#4a360a;--tx:#ffe18f;--ln:#f2c45a}
 </style><style id="lobbyfx">
+/* the old main menu sits under the lobby: not drawn and not animated while the lobby is open */
+#lobby.on~#wel{visibility:hidden!important}#lobby.on~#wel *,#lobby.on~#wel *::before,#lobby.on~#wel *::after{visibility:hidden!important;animation:none!important}
 #lobby{position:fixed;inset:0;z-index:13;display:none;flex-direction:column;color:#fff;font-family:var(--sans);overflow:hidden;
  background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(90,200,215,.18),transparent 70%),radial-gradient(ellipse at 50% 45%,#0f4b5c 0%,#071c2d 58%,#020810 100%)}
 #lobby.on{display:flex}
@@ -962,6 +972,7 @@ html body.art.neo .lastb.lc-k{--b1:#0f4d8f;--b2:#082d5e;--tx:#78dcff;--ln:#4fc3f
 .mt .fl i{font-style:normal;font-size:11px;opacity:.85;margin-top:2px}
 .mt .bav{position:absolute;width:90px;text-align:center;transform:translate(-50%,-50%);font:700 10.5px var(--sans);white-space:nowrap}.mt .bav em{font-style:normal;display:inline-block;padding:1px 6px;border-radius:7px;background:rgba(4,10,20,.78);border:1px solid color-mix(in srgb,var(--ne) 45%,transparent);position:relative;z-index:1}
 .mt .bav svg{width:52px;height:69px;display:block;margin:0 auto -4px}
+@media (orientation:landscape){#lobby .lbc .lbn{position:relative;top:-4px}}
 .lbreq{font-size:12.5px;opacity:.9;min-height:16px;text-align:center}
 .lbreq.lk{color:#ffb4a8}
 .lbplay{width:82%;padding:11px;border-radius:12px;border:1px solid #a8ffc4;cursor:pointer;font:900 17px var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(#5ef08a,#1fbf55 50%,#0e8f3b);box-shadow:0 0 14px rgba(60,230,120,.45),0 4px 0 #0a6a2b}
@@ -1609,24 +1620,27 @@ html:root{padding:0!important}
 <script>/* Live table connection for the self-hosted (Cloudflare) version: same calls the game uses on Claude */
 (()=>{let room=null;
  const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
- function mk(){const L=new Set(),C=new Set(),peers=new Map();let me={},myId=null,ws=null,conn=false,tries=0,sendT=0,fr=0,cur=Object.freeze([]);
+ function mk(){const L=new Set(),C=new Set(),peers=new Map();let me={},myId=null,ws=null,conn=false,tries=0,sendT=0,fr=0,cur=Object.freeze([]),want=false,idle=0,rt=0;
   const snap=()=>{const a=[];if(myId)a.push(Object.freeze({peer:myId,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:freeze(JSON.parse(JSON.stringify(me))),updatedAt:Date.now()}));for(const p of peers.values())a.push(p);return Object.freeze(a)};
   const notify=()=>{if(fr)return;fr=setTimeout(()=>{fr=0;cur=snap();for(const f of L)try{f({peers:cur,joined:[],left:[],updated:[]})}catch(e){console.error(e)}},16)};
   const setConn=c=>{if(conn===c)return;conn=c;for(const f of C)try{f(c)}catch(e){}};
   const flush=()=>{sendT=0;if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:me}))};
   const queue=()=>{if(!sendT)sendT=setTimeout(flush,33)};
-  function open(){let w;try{w=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws?t=main')}catch(e){return retry()}ws=w;
+  function open(){clearTimeout(rt);if(!want||ws)return;let w;try{w=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws?t=main')}catch(e){return retry()}ws=w;
    w.onmessage=e=>{if(ws!==w)return;let d;try{d=JSON.parse(e.data)}catch(x){return}
     if(d.t==='hi'){myId=String(d.id);tries=0;peers.clear();setConn(true);flush();notify()}
     else if(d.t==='j')queue();
     else if(d.t==='p'&&typeof d.id==='string'&&d.p&&typeof d.p==='object'){peers.set(d.id,Object.freeze({peer:d.id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:true,presence:freeze(d.p),updatedAt:Date.now()}));notify()}
     else if(d.t==='x'){if(peers.delete(d.id))notify()}};
    w.onclose=()=>{if(ws!==w)return;ws=null;setConn(false);peers.clear();notify();retry()};w.onerror=()=>{}}
-  function retry(){setTimeout(open,Math.min(2000,250*2**tries++))}
+  /* quick tries first; after half a minute without an answer, one try every 10 seconds */
+  function retry(){clearTimeout(rt);if(want)rt=setTimeout(open,tries>16?10000:Math.min(2000,250*2**Math.min(tries,4)));tries++}
+  /* connected only while the game needs it (friends screen or a friends' table); half a minute after that, the line is closed */
+  function wantIt(on){if(on){clearTimeout(idle);idle=0;if(!want){want=true;tries=0;open()}}
+   else if(want&&!idle)idle=setTimeout(()=>{idle=0;want=false;clearTimeout(rt);const w=ws;ws=null;setConn(false);peers.clear();notify();try{if(w)w.close()}catch(e){}},30000)}
   setInterval(()=>{if(conn)flush()},15000);
   addEventListener('online',()=>{if(!ws){tries=0;open()}});
-  open();
-  return{presence(patch){for(const k in patch){if(patch[k]===null)delete me[k];else me[k]=JSON.parse(JSON.stringify(patch[k]))}queue();notify();return Promise.resolve()},
+  return{want:wantIt,presence(patch){for(const k in patch){if(patch[k]===null)delete me[k];else me[k]=JSON.parse(JSON.stringify(patch[k]))}queue();notify();return Promise.resolve()},
    onPeers(fn){L.add(fn);notify();return()=>L.delete(fn)},onConnection(fn){C.add(fn);setTimeout(()=>fn(conn),0);return()=>C.delete(fn)},
    connected:()=>conn,peers:()=>cur,emit:()=>Promise.resolve(),on:()=>()=>{}}}
  const api={use:async n=>n==='room'&&/^https?:$/.test(location.protocol)?(room||(room=mk())):null};
@@ -1655,7 +1669,7 @@ function hdrFit(){const md=$('mode'),mt=md&&md.querySelector('.mtb');if(mt&&!MP.
 const tblName=()=>{const t=TABLES.find(x=>x.a===cfg.ante)||TABLES[0];return t.n[ES()?1:0]};
 
 /* ===== lobby ===== */
-const TCOL=[{fa:'#13737f',fb:'#06313e',ra:'#2368c2',rb:'#0a2656',ne:'#58d8ff'},{fa:'#2c66c9',fb:'#0d2763',ra:'#c3cbd5',rb:'#4b535e',ne:'#e2efff'},{fa:'#b52d3e',fb:'#480a15',ra:'#2e2d31',rb:'#08080a',ne:'#ffcf5a'},{fa:'#3d4352',fb:'#12151c',ra:'#d8a948',rb:'#6a4912',ne:'#ffd977'}];
+const TCOL=[{fa:'#12857c',fb:'#053a3c',ra:'#2b3a63',rb:'#0b1330',ne:'#e8b04a'},{fa:'#2150e0',fb:'#081f86',ra:'#7a2a18',rb:'#2c0d08',ne:'#f0b64c'},{fa:'#7a2aa0',fb:'#340a52',ra:'#33363f',rb:'#08090c',ne:'#cfe0ff'},{fa:'#c2141b',fb:'#4f0308',ra:'#8a5231',rb:'#3b1f10',ne:'#ffd06a'}];
 
 
 /* lobby background music: an original loop synthesized for this game */
@@ -1664,7 +1678,7 @@ const LM={buf:null,src:null,g:null,ld:null},LMLEN=.5+2925714/32000;let LMON=(()=
 function visualsDone(extra){return new Promise(res=>{const t0=Date.now();const ok=()=>{const busy=[...document.images].some(i=>!i.complete);if(!busy||Date.now()-t0>4000)setTimeout(res,extra||600);else setTimeout(ok,250)};if(document.readyState==='complete')ok();else addEventListener('load',ok,{once:true})})}
 function lmPlay(){if(!SND||!LMON||LM.src)return;const C=ac();if(!C)return;
  const go=()=>{if(LM.src||!lmWant())return;const g=C.createGain();g.gain.value=0;g.connect(C.destination);const s=C.createBufferSource();s.buffer=LM.buf;s.loop=true;s.loopStart=.5;s.loopEnd=LMLEN;s.connect(g);s.start();g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(.3,C.currentTime+1.8);LM.src=s;LM.g=g};
- if(LM.buf)return go();if(!LM.ld)LM.ld=visualsDone().then(()=>fetch('lobby-music.mp3')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>C.decodeAudioData(b,ok,no))).then(b=>{LM.buf=b}).catch(()=>{LM.ld=null});LM.ld&&LM.ld.then(()=>LM.buf&&go())}
+ if(LM.buf)return go();if(!LM.ld)LM.ld=visualsDone().then(()=>fetch('lobby-music.mp3')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>C.decodeAudioData(b,ok,no))).then(b=>{LM.buf=b;songFree(LM)}).catch(()=>{LM.ld=null});LM.ld&&LM.ld.then(()=>LM.buf&&go())}
 function lmWant(){if(!SND||!LMON||document.hidden)return false;const on=id=>{const e=$(id);return e&&e.classList.contains('on')};
  if([...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))return false;return on('lobby')||on('onb')}
 /* in-game music: a second original loop, softer, only while a hand is on screen */
@@ -1675,17 +1689,20 @@ function gmWant(){if(!SND||!LMON||document.hidden)return false;if($('onb')&&$('o
  return !!G&&!G.dead&&!G.over&&$('wel').style.display==='none'&&off('lobby')&&off('lob')}
 function gmPlay(){if(GM.src)return;const C=ac();if(!C)return;
  const go=()=>{if(GM.src||!gmWant())return;const g=C.createGain();g.connect(C.destination);const s=C.createBufferSource();s.buffer=GM.buf;s.loop=true;s.loopStart=.5;s.loopEnd=GMLEN;s.connect(g);s.start();g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(.07,C.currentTime+2.5);GM.src=s;GM.g=g};
- if(GM.buf)return go();if(!GM.ld)GM.ld=visualsDone(1500).then(()=>fetch('table-music.mp3')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>C.decodeAudioData(b,ok,no))).then(b=>{GM.buf=b}).catch(()=>{setTimeout(()=>{GM.ld=null},30000)});GM.ld.then(()=>GM.buf&&go())}
-function gmStop(){const s=GM.src,g=GM.g;GM.src=GM.g=null;if(!s)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.8);s.stop(t+.85)}catch(e){try{s.stop()}catch(x){}}}
+ if(GM.buf)return go();if(!GM.ld)GM.ld=visualsDone(1500).then(()=>fetch('table-music.mp3')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>C.decodeAudioData(b,ok,no))).then(b=>{GM.buf=b;songFree(GM)}).catch(()=>{setTimeout(()=>{GM.ld=null},30000)});GM.ld.then(()=>GM.buf&&go())}
+function gmStop(){const s=GM.src,g=GM.g;GM.src=GM.g=null;if(!s)return;songFree(GM);try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.8);s.stop(t+.85)}catch(e){try{s.stop()}catch(x){}}}
 function lmSync(){lmWant()?lmPlay():lmStop();gmWant()?gmPlay():gmStop()}
 setInterval(lmSync,600);document.addEventListener('visibilitychange',lmSync);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(SND&&LMON){ac();lmSync()}},true)); /* (a second, 1-second music check used to run here too; the 600 ms one above already covers it) */
 document.addEventListener('play',lmSync,true);document.addEventListener('pause',lmSync,true);document.addEventListener('ended',lmSync,true);
-function lmStop(){const s=LM.src,g=LM.g;LM.src=LM.g=null;if(!s)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)}catch(e){try{s.stop()}catch(x){}}}
+const songFree=M=>{clearTimeout(M.fr);M.fr=setTimeout(()=>{if(!M.src){M.buf=null;M.ld=null}},45000)};
+function lmStop(){const s=LM.src,g=LM.g;LM.src=LM.g=null;if(!s)return;songFree(LM);try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)}catch(e){try{s.stop()}catch(x){}}}
 
-const BAVPOS=[[5,38],[50,-8],[95,38]];
+const BAVPOS=[[5,38],[50,-4.5],[95,38]];
 function setMode(m){cfg.mode=m;document.querySelectorAll('.grp[data-k="mode"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===m))}
 /* every table card in the lobby gets the height of the tallest one, so they all look the same size */
+const TBPIC=['beg2','exp2','hr','vip2'];
+function tbPre(i){try{if(!(i>=0)||!TABLES[i]||navigator.connection&&navigator.connection.saveData)return;const get=u=>{if(tbPre[u])return;tbPre[u]=1;const im=new Image();im.src='gfx/'+u+'.webp'};get('table/'+TBPIC[i]+'_ext');['table/plate','table/chipi','table/badge','table/badge_win','table/deck','table/pot','table/pile1','cards/back','cards/deck_w','btn/btn_fold','btn/btn_end','btn/btn_hit','btn/btn_raise','btn/ic_fold','btn/ic_end','btn/ic_hit','btn/ic_raise'].forEach(get)}catch(e){}}
 function lbEq(){const cs=[...document.querySelectorAll('#lbrow .lbc')];if(!cs.length)return;cs.forEach(c=>c.style.height='');const h=Math.max(...cs.map(c=>c.offsetHeight));cs.forEach(c=>c.style.height=h+'px')}
 {const lq=()=>{if(matchMedia('(orientation:portrait) and (pointer:coarse)').matches)return;if($('lobby')&&$('lobby').classList.contains('on'))requestAnimationFrame(lbEq)};addEventListener('resize',()=>{lq();setTimeout(lq,350);setTimeout(lq,800)});addEventListener('orientationchange',()=>{setTimeout(lq,350);setTimeout(lq,800)})}
 /* free refills when you run out of chips get smaller: 5,000 the first time, then 3,000, 2,000, and 1,000 after that (counted in the stats, so it follows the account) */
@@ -1699,7 +1716,7 @@ function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=0,b=
    <div class="lbreq${ok?'':' lk'}">${!go?'<i class="uic u-lock"></i>'+L(`Win the ${TBPREV(i)} to open`,`Saca a todos los oponentes de ${TBPREV(i)} para abrirla`):t.m?(ok?L(`For players with ${fmtN(t.m)}+ chips`,`Para jugadores con ${fmtN(t.m)}+ fichas`):'<i class="uic u-lock"></i>'+L(`Need ${fmtN(t.m)} chips`,`Necesitas ${fmtN(t.m)} fichas`)):L('Open to everyone','Abierta a todos')}</div>
    ${ok&&contGet(cfg.mode,i)?`<button class="lbplay lbct" data-tb="${i}" data-ct="1">▶ ${L('Continue','Continuar')}</button><button class="lbjoin lbnew" data-tb="${i}">${L('Start over','Empezar de nuevo')}</button>`:`<button class="lbplay" data-tb="${i}"${ok?'':' disabled'}>${ok?L('Play','Jugar'):'<i class="uic u-lock"></i>'+L('Locked','Bloqueada')}</button>`}</div>`}).join('')}</div><button class="lbarr r" data-lb="r">›</button><div class="lbdots">${[0,0,...TABLES].map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
   <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><svg class="av" viewBox="0 -14 60 80" overflow="visible">${meAvSvg('lbme')}</svg><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em><span><img class="lbchip" src="alb/ui/ch100.webp" alt="" aria-hidden="true"> ${fmtN(b)}</span><small class="lbpv"></small></div></button><button class="lbfr" data-lb="fr" aria-label="${L('Friends','Amigos')}"><i><i class="uic u-friends"></i></i><span>${L('Friends','Amigos')}</span></button></div>`;
-  const row=$('lbrow');row.onscroll=()=>{const w=row.querySelector('.lbc').offsetWidth+18,k=Math.round(row.scrollLeft/w);o.querySelectorAll('.lbdots i').forEach((d,j)=>d.classList.toggle('on',j===k))};
+  const row=$('lbrow');row.onscroll=()=>{const w=row.querySelector('.lbc').offsetWidth+18,k=Math.round(row.scrollLeft/w);clearTimeout(tbPre.t);tbPre.t=setTimeout(()=>{const t=k-2;if(o.classList.contains('on')&&t>=0&&TABLES[t]&&TBGO(t)&&bankGet()>=TABLES[t].m)tbPre(t)},1500);o.querySelectorAll('.lbdots i').forEach((d,j)=>d.classList.toggle('on',j===k))};
   row.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}};
   const best=ST.sn&&!(ST.l1&&ST.l2&&ST.l3)?1:ST.sn&&ST.h<20?2:2+TABLES.reduce((a,t,i)=>b>=t.m&&TBGO(i)?i:a,0);requestAnimationFrame(()=>{lbEq();const w=row.querySelector('.lbc').offsetWidth+18;row.scrollLeft=OB_LBX!=null?OB_LBX:best*w})};
  window.__lbDraw=()=>{if(!o.classList.contains('on'))return;OB_LBX=$('lbrow')?$('lbrow').scrollLeft:null;draw();OB_LBX=null};
@@ -1738,6 +1755,7 @@ const ICON={Redraw:'🔄','-1':'➖',Reset:'♻️',Thief:'🕵️',Nuke:'☢️
 let LANG='en';try{const sys=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();LANG=localStorage.getItem('jh_lang')||(sys.startsWith('es')?'es':'en')}catch(e){}
 const ES=()=>LANG==='es',L=(en,es)=>LANG==='es'?es:en;
 const SPN={Redraw:'Cambio','-1':'Descarte',Reset:'Reinicio',Thief:'Ladrón',Nuke:'Bomba 💣',Counter:'Escudo'},spn=k=>ES()?(SPN[k]||k):(k==='-1'?'Discard':k),dn=p=>p.n==='You'?(ME.name?esc(ME.name):L('You','Tú')):p.n;
+const unesc=t=>String(t).replace(/&(amp|lt|gt|quot|#39);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k])),chipTxt=t=>t.replace(/\u26c1\s*([\d.,]*)/g,'<span style="white-space:nowrap"><i class="coin"></i> $1</span>');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ME={name:'',av:0};try{ME.name=(localStorage.getItem('jh_name')||'').trim().slice(0,12).trim();const a=+localStorage.getItem('jh_av');ME.av=a>=0&&a<12?a:0}catch(e){}
 const actTxt=t=>{if(!t)return t;if(!ES())return t.startsWith('\u2726 ')?'\u2726 '+spn(t.slice(2)):t;let m;
@@ -1849,7 +1867,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 29, 2026 · 9:59 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 29, 2026 · 9:59 AM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 29, 2026 · 2:44 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 29, 2026 · 2:44 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){VOON=!VOON;try{localStorage.setItem('jh_vo',VOON?'1':'0')}catch(e){}if(!VOON)voStop()}else if(r===6){try{await helpMenu()}catch(e){}continue}else if(r===7&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -2960,7 +2978,7 @@ function seat(i){if(P[i]&&P[i].avs==='e0')return seatEmpty(i);{const a=$('p'+i),
  const can=i===0&&!!G.hres&&G.cur===0&&!p.fold&&owe(p)<=0;
  const sps=[0,1].map(k=>`<div class="slot sp">${p.sp[k]&&!p.fold?(me0?`<button class="c spf sp3c" data-a="sp" data-k="${k}" ${can?'':'disabled'} aria-label="${esc(spNm(p.sp[k]))}">${spFace(p.sp[k])}</button>`:'<i class="c sb">\u2726</i>'):'<span class="lb">SP</span>'}</div>`).join('');
  p.cards.forEach(c=>{c.anim=0;c.flip=0});
- const avh=avatar(i);let s=(me0?'<div class="you">THIS IS YOU \u25b8</div>':'')+`<div class="avw a${i}"></div><div class="pl"><b${!me0&&dn(p).length>8?' class="ln"':''}>${dn(p)}</b><span${!(me0&&ch<100000)&&ch>=10000?' class="k"':''}>${p.out?L('SAT OUT','FUERA'):'<i class="chi">\u26c1</i> '+(me0&&ch<100000?ch:chK(ch))+(!ch&&!p.fold?' ALL-IN':'')}</span></div><div class="lastb lc-${p.lc||'k'}${p.last?'':' empty'}${!me0&&/, /.test(p.last||'')?' two':''}">${me0?(actTxt(p.last)||'-').split(', ').pop():(actTxt(p.last)||'-').replace(', ','<br>')}</div>`;
+ const avh=avatar(i);let s=(me0?'<div class="you">THIS IS YOU \u25b8</div>':'')+`<div class="avw a${i}"></div><div class="pl"><b${!me0&&dn(p).length>8?' class="ln"':''}>${dn(p)}</b><span${!(me0&&ch<100000)&&ch>=10000?' class="k"':''}>${p.out?L('SAT OUT','FUERA'):!ch&&!p.fold?'ALL-IN':'<i class="chi">\u26c1</i> '+(me0&&ch<100000?ch:chK(ch))}</span></div><div class="lastb lc-${p.lc||'k'}${p.last?'':' empty'}${!me0&&/, /.test(p.last||'')?' two':(me0?(actTxt(p.last)||'').split(', ').pop():actTxt(p.last)||'').length>11?' lng':''}">${me0?(actTxt(p.last)||'-').split(', ').pop():(actTxt(p.last)||'-').replace(', ','<br>')}</div>`;
  if(G.dealer===i)s+='<u class="d">D</u>';if(p.fold&&!p.out)s+='<div class="fl">'+(p.away?L('AWAY','AUSENTE'):'FOLD')+'</div>';
  let h=`<div class="spr">${sps}</div><div class="cr">${Array.from({length:Math.max(2,p.cards.length)},(_,k)=>slotC(k)).join('')}</div>`;
  const up=me0?p.cards:p.cards.filter(c=>c.up);
@@ -2992,7 +3010,7 @@ function layout(force){if(!G||!n)return;
  const VW=innerWidth,VH=innerHeight,PORT=VW<VH,u=PORT?Math.max(.92,Math.min(1.6,VW/390,VH/844)):Math.max(.92,Math.min(1.6,VH/390,VW/844)),Bc=document.body.classList;
  document.documentElement.style.setProperty('--uu',u);Bc.remove('short','barmode');Bc.add('neo');Bc.toggle('n4',n===4);Bc.toggle('port',PORT);
  /* casino table art (ChatGPT): a picture of the table in its room replaces the drawn table, where a table has one */
- const ART=!PORT&&n===4?({neon:'b',blue:'e'})[TH]||'':'';Bc.toggle('art',!!ART);document.body.dataset.art=ART;
+ const ART=!PORT&&n===4?({neon:'b',blue:'e',crimson:'h',midnight:'v'})[TH]||'':'';Bc.toggle('art',!!ART);document.body.dataset.art=ART;
  const t=$('tbl'),W=t.clientWidth,H=t.clientHeight;if(!W||!H)return;
  const sig=[W,H,n,u.toFixed(3),P.map(p=>Math.max(2,p.cards.length)).join(',')].join('|');if(!force&&sig===G.lsig)return;G.lsig=sig;
  const S=(k,v)=>t.style.setProperty(k,v),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hit=(a,b,p)=>a.x<b.x+b.w+p&&b.x<a.x+a.w+p&&a.y<b.y+b.h+p&&b.y<a.y+a.h+p,inT=r=>r.x>=2&&r.y>=2&&r.x+r.w<=W-2&&r.y+r.h<=H-2;
@@ -3112,7 +3130,7 @@ function layout(force){if(!G||!n)return;
  if(LAYC.size>300)LAYC.clear();LAYC.set(ck,best)}
  const cmp=best.g.cmp,capH=best.g.capH,midH=best.g.midH;
  const{ko,km,F,M,Bt,Cn}=best;G.lay={k:ko,km,shape:SHP,bad:best.bad||0,cmp};Bc.toggle('cmid',cmp);
- drawTable(O,R,u,W,H,LI);
+ if(ART){const ts=$('tsvg');if(ts&&ts._h){ts.innerHTML='';ts._h=''}}else drawTable(O,R,u,W,H,LI);
  S('--k',ko);S('--cw',34*ko*u+'px');S('--ch',48*ko*u+'px');S('--mw',54*km*u+'px');S('--mh',76*km*u+'px');S('--caph',capH+'px');S('--midh',midH+'px');
  [M,...F].forEach(h=>{const he=$('h'+h.i),st=he.style;st.left=h.x+'px';st.top=h.y+'px';st.width=(h.w+1)+'px';st.height=h.h+'px';he.classList.toggle('rev',h.dir==='l'&&h.i!==0);he.classList.toggle('hero',h.i===0);he.classList.toggle('spa',h.i!==0&&h.spm===0);he.classList.toggle('spb',h.i!==0&&h.spm===1)});
  $('h0').style.setProperty('--sgap',M.sgap+'px');$('h0').style.setProperty('--sdrop',M.sdrop+'px');
@@ -3126,9 +3144,9 @@ function layout(force){if(!G||!n)return;
   if(!shown)ws.setProperty('display','none','important')}
 }
 const setH=(e,v)=>{if(!e)return;v=String(v);if(e._h===v&&e.innerHTML===e._s)return;e.innerHTML=v;e._h=v;e._s=e.innerHTML},setT=(e,v)=>{if(e&&e.textContent!==String(v))e.textContent=v};
-function render(){if(!G)return;if(!TUT&&!MP.on&&YO===0&&P&&P[0]&&P[0].hum==='L'&&P[0]._bk!==P[0].chips){P[0]._bk=P[0].chips;bankSet(P[0].chips)}if(spOn&&!spOn.isConnected)spTip(null);sweepBets();P.forEach((p,i)=>seat(i));document.body.classList.add('ing');if(FF&&!canFF())ffSet(false);else if(HELD&&!FF&&canFF())ffSet(true);if(spd()!==1||ffAnim.r!==1)ffAnim();{const sk=$('skipb');if(sk){setT(sk,L('⏭ Skip to results','⏭ Saltar al resultado'));sk.classList.toggle('on',!MP.on&&!SKIP&&!G.sd&&!!P[0].fold&&P.filter(q=>!q.fold&&!q.out).length>=2);if(sk.classList.contains('on')){const bs=['bf','bc','bh','r1'].map($).filter(x=>x&&x.offsetParent).map(x=>x.getBoundingClientRect());if(!document.body.classList.contains('port')&&bs.length){const l=Math.min(...bs.map(r=>r.left)),r=Math.max(...bs.map(r=>r.right)),t=Math.min(...bs.map(r=>r.top)),bt=Math.max(...bs.map(r=>r.bottom));sk.style.left=((l+r)/2)+'px';sk.style.bottom=(innerHeight-bt+(bt-t-sk.offsetHeight)/2)+'px'}else{sk.style.left='';sk.style.bottom=''}}}}if(G.msg&&G.msg!==G.lm){G.lm=G.msg;G.log.push(G.msg)}if(G.log.length!==G.ll){/* the game log keeps the last 10 hands only, so it doesn't grow forever in a long session */{let hs=0;for(let i=G.log.length-1;i>=0;i--){if(G.log[i][0]==='—'&&++hs===10){if(i>0)G.log=G.log.slice(i);break}}}G.ll=G.log.length;const l=$('logl'),gs=[];G.log.forEach(t=>{if(t[0]==='—'||!gs.length)gs.push([t]);else gs[gs.length-1].push(t)});l.innerHTML=gs.reverse().map(g=>{const h=g[0][0]==='—'?g[0]:null,r=(h?g.slice(1):g).reverse();return(h?`<div class="h">${h}</div>`:'')+r.map(t=>`<div>${t}</div>`).join('')}).join('');if(l.scrollTop<40)l.scrollTop=0}const p=P[0],me=!!G.hres&&G.cur===0&&!p.fold,need=Math.min(G.top-p.bet,p.chips);
+function render(){if(!G)return;if(!TUT&&!MP.on&&YO===0&&P&&P[0]&&P[0].hum==='L'&&P[0]._bk!==P[0].chips){P[0]._bk=P[0].chips;bankSet(P[0].chips)}if(spOn&&!spOn.isConnected)spTip(null);sweepBets();P.forEach((p,i)=>seat(i));document.body.classList.add('ing');if(FF&&!canFF())ffSet(false);else if(HELD&&!FF&&canFF())ffSet(true);if(spd()!==1||ffAnim.r!==1)ffAnim();{const sk=$('skipb');if(sk){setT(sk,L('⏭ Skip to results','⏭ Saltar al resultado'));sk.classList.toggle('on',!MP.on&&!SKIP&&!G.sd&&!!P[0].fold&&P.filter(q=>!q.fold&&!q.out).length>=2);if(sk.classList.contains('on')){const bs=['bf','bc','bh','r1'].map($).filter(x=>x&&x.offsetParent).map(x=>x.getBoundingClientRect());if(!document.body.classList.contains('port')&&bs.length){const l=Math.min(...bs.map(r=>r.left)),r=Math.max(...bs.map(r=>r.right)),t=Math.min(...bs.map(r=>r.top)),bt=Math.max(...bs.map(r=>r.bottom));sk.style.left=((l+r)/2)+'px';sk.style.bottom=(innerHeight-bt+(bt-t-sk.offsetHeight)/2)+'px'}else{sk.style.left='';sk.style.bottom=''}}}}if(G.msg&&G.msg!==G.lm){G.lm=G.msg;G.log.push(G.msg)}if(G.log.length!==G.ll){/* the game log keeps the last 10 hands only, so it doesn't grow forever in a long session */{let hs=0;for(let i=G.log.length-1;i>=0;i--){if(G.log[i][0]==='—'&&++hs===10){if(i>0)G.log=G.log.slice(i);break}}}G.ll=G.log.length;const l=$('logl'),gs=[];G.log.forEach(t=>{if(t[0]==='—'||!gs.length)gs.push([t]);else gs[gs.length-1].push(t)});l.innerHTML=gs.reverse().map(g=>{const h=g[0][0]==='—'?g[0]:null,r=(h?g.slice(1):g).reverse();return(h?`<div class="h">${h}</div>`:'')+r.map(t=>`<div>${chipTxt(t)}</div>`).join('')}).join('');if(l.scrollTop<40)l.scrollTop=0}const p=P[0],me=!!G.hres&&G.cur===0&&!p.fold,need=Math.min(G.top-p.bet,p.chips);
  setH($('mode'),'<span class="mmd">'+(MP.on?'<i class="uic u-friends"></i>':'')+(fun()?L('Casual','Casual'):L('<i class="coin"></i> High Stakes','<i class="coin"></i> Alto Riesgo'))+'</span>&nbsp;·&nbsp;<span class="mtb">'+esc(MP.on?(cfg.lim==='pot'?L('Pot limit','Con límite'):L('No limit','Sin límite')):tblName().replace('Beginner’s Table','Beginner').replace(/ Table$/,'').replace(/^Mesa de /,''))+'</span><span class="mhd">&nbsp;·&nbsp;'+L('Hand','Mano')+' <b>'+G.h+'</b></span>&nbsp;·&nbsp;<span class="man'+(MP.on&&cfg.inc&&G.h>1&&(G.h-1)%10===0?' up':'')+'">'+(MP.on&&cfg.inc?'⬆ ':'')+L('Ante','Case')+' <b>'+G.ante+'</b></span>');hdrFit();requestAnimationFrame(hdrFit);setH($('pot'),'<i class="bcd"></i><small>'+L('POT','APUESTAS')+'</small>'+pot());setH($('pile'),chipStack(Math.min(6,Math.ceil(pot()/G.ante/2))));
- setT($('msg'),me?(need>0?L(`Your turn: call ${need} first`,`Tu turno: primero paga ${need}`):G.closed?(G.hit?L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo'):L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno')):!canRz(0)&&p.chips>0?(!G.hit&&canHit(p)?L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno'):L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo')):G.hit?L('Raise, or End Turn','Apuesta o Fin de turno'):L('Your turn: Hit, Raise, or End Turn','Tu turno: Pide carta, Apuesta o Fin de turno')):G.msg);/* the bet now shows under each player's nameplate, so the centre no longer repeats it */setT($('bet'),'');{const m=$('msg'),c=G.ban?'ban':'';if(m.className!==c)m.className=c}{const x=$('nx'),v=G.next?'inline-block':'none';if(x.style.display!==v)x.style.display=v}
+ if(!me&&/\u26c1/.test(G.msg))setH($('msg'),chipTxt(esc(unesc(G.msg))));else setT($('msg'),me?(need>0?L(`Your turn: call ${need} first`,`Tu turno: primero paga ${need}`):G.closed?(G.hit?L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo'):L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno')):!canRz(0)&&p.chips>0?(!G.hit&&canHit(p)?L('Your turn: Hit or End Turn','Tu turno: Pide carta o Fin de turno'):L('Your turn: End Turn when ready','Tu turno: toca Fin de turno cuando estés listo')):G.hit?L('Raise, or End Turn','Apuesta o Fin de turno'):L('Your turn: Hit, Raise, or End Turn','Tu turno: Pide carta, Apuesta o Fin de turno')):unesc(G.msg));/* the bet now shows under each player's nameplate, so the centre no longer repeats it */setT($('bet'),'');{const m=$('msg'),c=G.ban?'ban':'';if(m.className!==c)m.className=c}{const x=$('nx'),v=G.next?'inline-block':'none';if(x.style.display!==v)x.style.display=v}
  
  const d=(id,x)=>{const e=$(id);if(e.disabled!==!x)e.disabled=!x};d('bf',me);d('bc',me);setH($('bc'),need>0?'<small>'+L('Call','Pagar')+'</small>'+need:L('End Turn','Fin de turno'));
  d('bh',me&&need<=0&&!G.hit&&canHit(p));const ok=me&&canRz(0)&&p.chips>need&&!G.closed&&rzCap(0)>0;RZL=me&&!canRz(0)&&p.chips>need&&!G.closed;if(!RZL)rzTip(0);d('r1',ok);d('r2',ok);rzSync(ok);bigToHand();layout();if(MP.on)mpAfterRender()}
@@ -3266,7 +3284,9 @@ function mpPeers(ch){const m=new Map();
  for(const p of ch.peers){const pr=p.presence||{};if(pr.v!==MPV||typeof pr.pid!=='string'||!PIDRE.test(pr.pid)||pr.pid===MPS.pid||p.kind!=='viewer')continue;
   const o=m.get(pr.pid);if(!o||p.updatedAt>=o.updatedAt)m.set(pr.pid,p)}
  MPS.peers=m;mpTick()}
-function mpSync(){if(!ROOM)return;if(MPS.tb&&MP.host)mpHostTick();const nm=myName();if(MPS.pres.nm!==nm||MPS.pres.av!==ME.av)pres({nm,av:ME.av});phThumb();{const ph=ME.ph&&PHOTO&&MPS.th||'';if((MPS.pres.ph||'')!==ph)pres({ph:ph||null})}
+/* the live connection is only open while someone needs it: on the friends screen, or at a friends' table */
+const mpNeed=()=>{if(ROOM&&ROOM.want)ROOM.want(!!(MPS.lob||MPS.tb||MPS.joined||MP.on))};
+function mpSync(){if(!ROOM)return;if(MPS.tb&&MP.host)mpHostTick();mpNeed();const nm=myName();if(MPS.pres.nm!==nm||MPS.pres.av!==ME.av)pres({nm,av:ME.av});phThumb();{const ph=ME.ph&&PHOTO&&MPS.th||'';if((MPS.pres.ph||'')!==ph)pres({ph:ph||null})}
  if(MPS.tb&&MPS.tb.st==='lobby'){const b=JSON.stringify(MPS.tb);mpLobbySeats();if(JSON.stringify(MPS.tb)!==b)pres({tb:MPS.tb})}
  if(MPS.joined&&!MPS.peers.has(MPS.joined))mpTick();mpUI()}
 function mpClock(){if(!MP.on||!G||!G.hres||!MPS.dl)return;const s=Math.ceil((MPS.dl-Date.now())/1000),m=$('msg');if(!m)return;const b=m.textContent.replace(/ · \d+s$/,'');m.textContent=s>=0&&s<=20?b+' · '+s+'s':b}
@@ -3297,7 +3317,7 @@ function mpLayout(tb){const hs=(Array.isArray(tb.s)?tb.s:[]).slice(0,4),bs=Array
  hs.forEach((h,k)=>{ph[MPORD[k]]={h,k}});const used=new Set(hs.map(h=>String(cleanName(h.n)||'').toLowerCase())),pool=mpBotNames(used,tb.rb);
  return ph.map((x,i)=>x?{hum:x.h,k:x.k}:bs[i-1]?{bot:pool.shift()||{b:'Bot',k:3}}:{emp:1})}
 /* a table's settings as a short line, for everyone in the waiting room */
-const mpSum=tb=>{const an=MPANTES.includes(mpInt(tb.an,100))?mpInt(tb.an,100):100;return [MDN(tb.md),L('Ante','Case')+' '+fmtN(an),tb.lm==='pot'?L('Pot limit','Con límite'):L('No limit','Sin límite'),...(tb.inc?[L('Ante ×2 every 10 hands','Case ×2 cada 10 manos')]:[]),(nb=>nb?(nb===1?L('1 bot','1 bot'):L(`${nb} bots`,`${nb} bots`)):L('No bots','Sin bots'))(mpLayout(tb).filter(x=>x.bot).length),'⛁ '+fmtN(50*an)].join(' · ')};
+const mpSum=tb=>{const an=MPANTES.includes(mpInt(tb.an,100))?mpInt(tb.an,100):100;return [MDN(tb.md),L('Ante','Case')+' '+fmtN(an),tb.lm==='pot'?L('Pot limit','Con límite'):L('No limit','Sin límite'),...(tb.inc?[L('Ante ×2 every 10 hands','Case ×2 cada 10 manos')]:[]),(nb=>nb?(nb===1?L('1 bot','1 bot'):L(`${nb} bots`,`${nb} bots`)):L('No bots','Sin bots'))(mpLayout(tb).filter(x=>x.bot).length),'<i class="coin"></i> '+fmtN(50*an)].join(' · ')};
 const potLim=()=>MP.on&&cfg.lim==='pot';
 function mpLobbySeats(){const tb=MPS.tb;if(!tb||tb.st!=='lobby')return;
  tb.s=[{p:MPS.pid,n:myName(),a:ME.av}].concat(mpJoiners().map(p=>({p:p.presence.pid,n:cleanName(p.presence.nm)||HAVN[mpAvi(p.presence.av)][0],a:mpAvi(p.presence.av)})));
@@ -3461,7 +3481,7 @@ function mpCliDecor(){document.body.classList.toggle('mpspec',!!MP.spec);if(MP.s
  const nx=$('nx');if(G&&G.next&&nx)nx.textContent=L('I’M BACK ▶','YA VOLVÍ ▶')}
 
 /* ---------- lobby ---------- */
-function mpLob(on){MPS.lob=!!on;const l=$('lob');if(l)l.classList.toggle('on',MPS.lob);MPS.usig='';mpUI()}
+function mpLob(on){MPS.lob=!!on;mpNeed();const l=$('lob');if(l)l.classList.toggle('on',MPS.lob);MPS.usig='';mpUI()}
 const MDN=md=>md==='hs'?L('High Stakes','Alto Riesgo'):L('Casual Mode','Modo Casual');
 function mpUI(){const ban=$('mpban'),lob=$('lob');if(!ban||!lob)return;
  const sh=mpShown(),tb=sh&&sh.tb,host=sh?(sh.me?myName():cleanName(tb.nm)||'?'):'',inG=MP.on;
@@ -3476,7 +3496,7 @@ function mpUI(){const ban=$('mpban'),lob=$('lob');if(!ban||!lob)return;
  let h=`<button class="mpx" data-mp="back" aria-label="${L('Close','Cerrar')}">✕</button><h3>👥 ${L('Play with friends','Jugar con amigos')}</h3>`;
  if(MPS.na)h+=`<p>${L('Online play needs the game to be opened from its web address. You can still play against the bots.','El juego en línea necesita abrir el juego desde su dirección web. Puedes seguir jugando contra los bots.')}</p>`;
  else if(!MPS.ready||!MPS.conn)h+=`<p>${L('Connecting…','Conectando…')}</p>`;
- else{h+=`<h4>${L('Online now','En línea ahora')} · ${ppl.length}</h4><div class="mpl">${ppl.map(chip).join('')}</div>`;
+ else{h+=`<h4>${L('Here now','Aquí ahora')} · ${ppl.length}</h4><div class="mpl">${ppl.map(chip).join('')}</div>`;
   if(!tb)h+=`<div class="mpt"><p>${L('No table is open yet.','Todavía no hay ninguna mesa abierta.')}</p><p class="mpn">${L('You choose the game: mode, ante, limits and bots.','Tú eliges el juego: modo, case, límites y bots.')}</p><div class="opts"><button data-mp="host">${L('Host a table','Abrir una mesa')}</button></div></div>`;
   else{const seats=Array.isArray(tb.s)?tb.s.slice(0,4):[],nn=Math.min(4,Math.max(mpInt(tb.n,3),seats.length)),ext=Array.isArray(tb.s)?tb.s.length-4:0;
    h+=`<div class="mpt"><p><b>${sh.me?L('Your table','Tu mesa'):L(`${host}’s table`,`Mesa de ${host}`)}</b></p>${sh.me&&tb.st==='lobby'?'':`<p class="mpn">${mpSum(tb)}</p>`}`;
@@ -3489,7 +3509,7 @@ function mpUI(){const ban=$('mpban'),lob=$('lob');if(!ban||!lob)return;
     if(me){const row=(k,lab,opts)=>`<div class="mpo"><span>${lab}</span><div>${opts.map(([v,t])=>`<button data-mpset="${k}" data-v="${v}" class="${String(MPSET[k])===String(v)?'on':''}">${t}</button>`).join('')}</div></div>`;
      h+=`<div class="mpgrid"><div class="mpset">${row('md',L('Mode','Modo'),[['fun',L('Casual','Casual')],['hs',L('<i class="coin"></i> High Stakes','<i class="coin"></i> Alto Riesgo')]])}${row('an',L('Ante','Case'),MPANTES.map(a=>[a,fmtN(a)]))}${row('lm',L('Betting','Apuestas'),[['no',L('No limit','Sin límite')],['pot',L('Pot limit','Con límite')]])}${row('inc',L('Ante goes up','El case sube'),[[0,L('No','No')],[1,L('×2 every 10 hands','×2 cada 10 manos')]])}</div>${tab}</div>
      <p class="mhint">${L('Tap a free seat to add a bot. Tap a bot to remove it.','Toca un asiento libre para agregar un bot. Toca un bot para quitarlo.')}</p>
-     <p class="mpn">${MPSET.lm==='pot'?L('Pot limit: the biggest bet is what’s in the Pot.','Con límite: lo máximo que se puede apostar es lo que hay en las apuestas.'):L('No limit: anyone can bet all their chips.','Sin límite: cualquiera puede apostar todas sus fichas.')} ${L(`Everyone starts with ⛁ ${fmtN(50*MPSET.an)}.`,`Todos empiezan con ⛁ ${fmtN(50*MPSET.an)}.`)}</p>`}
+     <p class="mpn">${MPSET.lm==='pot'?L('Pot limit: the biggest bet is what’s in the Pot.','Con límite: lo máximo que se puede apostar es lo que hay en las apuestas.'):L('No limit: anyone can bet all their chips.','Sin límite: cualquiera puede apostar todas sus fichas.')} ${L(`Everyone starts with <i class="coin"></i> ${fmtN(50*MPSET.an)}.`,`Todos empiezan con <i class="coin"></i> ${fmtN(50*MPSET.an)}.`)}</p>`}
     else h+=tab;
     if(ext>0)h+=`<p class="mpn">${L(`+${ext} more will watch`,`+${ext} más mirarán`)}</p>`;
     if(me)h+=`${seats.length<2?`<p class="mpn">${L('Waiting for friends to join…','Esperando a que se unan tus amigos…')}</p>`:''}<div class="opts"><button data-mp="start" ${seats.length<2?'disabled':''}>${L('Start game','Empezar partida')}</button><button class="opt" data-mp="close">${L('Close table','Cerrar mesa')}</button></div>`;

@@ -15,12 +15,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050814;touch-action:n
 #bg{position:fixed;inset:0;background:linear-gradient(rgba(3,6,20,.45),rgba(3,6,20,.7)),url(/gfx/bg-p.webp) 50% 40%/cover no-repeat #050814}
 #safe{position:fixed;inset:0}
 /* the welcome picture, extended by ChatGPT above and below, lined up behind the game so the scene simply continues past its edges */
-#ext{position:fixed;left:0;top:0;width:0;height:0;background:url(/gfx/casino/welcome_ext.webp) 0 0/100% 100% no-repeat;opacity:0;transition:opacity .35s;pointer-events:none}
+#ext{position:fixed;left:0;top:0;width:0;height:0;background:0 0/100% 100% no-repeat;opacity:0;transition:opacity .35s;pointer-events:none}
 #ext.on{opacity:1}
 #ext{-webkit-mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent)}
 body.wel #bg{background:#070405}
 /* two thin strips of the same picture laid over the stage's top and bottom edges, where the extension blends into the original, so no seam shows */
-.xb{position:fixed;z-index:2;pointer-events:none;background-image:url(/gfx/casino/welcome_ext.webp);background-repeat:no-repeat;opacity:0;transition:opacity .35s}
+.xb{position:fixed;z-index:2;pointer-events:none;background-repeat:no-repeat;opacity:0;transition:opacity .35s}
 body.wel .xb{opacity:1}
 body.wel #stage{box-shadow:none}
 /* at the casino tables: the table's room picture continued past the game's edges (real room rows, then the room mirrored and dimmed) */
@@ -42,7 +42,7 @@ body.tbl #stage{box-shadow:none}
 <div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10"/><path d="M12 3a8 8 0 0 1 7 4"/><path d="M19 3v4h-4"/></svg><div>Turn your device sideways</div><div style="font-weight:500;font-size:14px;color:#a9b8d3">JACK ½ is played in landscape.</div></div>
 <script>
 (()=>{const W=940,H=436,st=document.getElementById('stage'),box=document.getElementById('box'),sa=document.getElementById('sa');
- let ins={t:0,r:0,b:0,l:0};
+ let ins={t:0,r:0,b:0,l:0},wx=0;
  function tell(){try{const r=st.contentDocument&&st.contentDocument.documentElement;if(!r)return;for(const k in ins)r.style.setProperty('--sa-'+k,ins[k].toFixed(1)+'px')}catch(e){}}
  function fit(){const bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;const s=Math.min(bw/W,bh/H),x=Math.round((bw-W*s)/2),y=Math.round((bh-H*s)/2);
   st.style.transform=`translate(${x}px,${y}px) scale(${s})`;
@@ -53,13 +53,13 @@ body.tbl #stage{box-shadow:none}
   const kx=W/2766*s,ky=434.8/1279*s,ex=document.getElementById('ext');ex.style.left=x+'px';ex.style.top=(y+.6*s-211*ky)+'px';ex.style.width=W*s+'px';ex.style.height=1738*ky+'px';
   const band=(e,y0,h)=>{e.style.left=x+'px';e.style.width=W*s+'px';e.style.top=(y+.6*s+(y0-211)*ky)+'px';e.style.height=h*ky+'px';e.style.backgroundSize=`${W*s}px ${1738*ky}px`;e.style.backgroundPosition=`0 ${-y0*ky}px`};
   band(document.getElementById('extT'),205,66);band(document.getElementById('extB'),211+1180,106);
-  /* the table picture: the game shows it 940 × 436 from a 1844 × 853 picture; the extended one has it at 295, 290 inside 2434 × 1433 */
+  /* the table picture is 2434 × 1433; the game shows its middle (1844 × 853, from 295, 290) and this shows the same file past the game's edges */
   const tx=document.getElementById('tx'),tkx=W*s/1844,tky=H*s/853;tx.style.left=(x-295*tkx)+'px';tx.style.top=(y-290*tky)+'px';tx.style.width=2434*tkx+'px';tx.style.height=1433*tky+'px';
   ins={t:Math.max(0,px(c.paddingTop)-y)/s,r:Math.max(0,px(c.paddingRight)-gapR)/s,b:Math.max(0,px(c.paddingBottom)-gapB)/s,l:Math.max(0,px(c.paddingLeft)-x)/s};tell()}
  /* show it only while the game is on its welcome screens */
- setInterval(()=>{let on=false;try{const d=st.contentDocument;on=!!(d&&d.querySelector('#onb.on'))}catch(e){}document.getElementById('ext').classList.toggle('on',on);document.body.classList.toggle('wel',on);
+ setInterval(()=>{let on=false;try{const d=st.contentDocument;on=!!(d&&d.querySelector('#onb.on'))}catch(e){}if(on&&!wx){wx=1;for(const i of['ext','extT','extB'])document.getElementById(i).style.backgroundImage='url(/gfx/casino/welcome_ext.webp)'}/* only new players see the welcome picture, so only they download it */document.getElementById('ext').classList.toggle('on',on);document.body.classList.toggle('wel',on);
   let art='';try{const b=st.contentDocument.body;const d=st.contentDocument,w=d.getElementById('wel'),lb=d.getElementById('lobby');if(!on&&b.classList.contains('art')&&!(w&&getComputedStyle(w).display!=='none')&&!(lb&&lb.classList.contains('on')))art=b.dataset.art||''}catch(e){}
-  const tx=document.getElementById('tx'),img=art?`/gfx/table/${art==='e'?'exp':'beg'}_ext.webp`:'';if(img&&tx.dataset.img!==img){tx.style.backgroundImage=`url(${img})`;tx.dataset.img=img}
+  const tx=document.getElementById('tx'),img=art?`/gfx/table/${({e:'exp2',h:'hr',v:'vip2'})[art]||'beg2'}_ext.webp`:'';if(img&&tx.dataset.img!==img){tx.style.backgroundImage=`url(${img})`;tx.dataset.img=img}
   tx.classList.toggle('on',!!art);document.body.classList.toggle('tbl',!!art)},400);
  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
  /* no pinch zoom on the page around the game */
