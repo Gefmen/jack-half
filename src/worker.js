@@ -165,6 +165,47 @@ function cleanStats(s) {
   return o;
 }
 
+// ---------- account history: what changed an account's chips and rewards, and when ----------
+// Written by the server when an account is saved. It is only ever read by the owner's private page; nothing here can change an account.
+const LOG_MAX = 1000;            // entries kept per account
+const SES_GAP = 30 * 60e3;       // a break longer than this starts a new line for the same table
+const EV_KINDS = new Set(['day', 'whl', 'whb', 'pk', 'pkr', 'pko', 'alb', 'ach', 'les', 'rf']);
+const devOf = r => { const a = r.headers.get('User-Agent') || ''; return /iPhone/.test(a) ? 'iPhone' : /iPad/.test(a) ? 'iPad' : /Android/.test(a) ? 'Android' : /Macintosh/.test(a) ? 'Mac or iPad' : /Windows/.test(a) ? 'Windows PC' : 'Other device'; };
+const int = v => Number.isInteger(v) && Math.abs(v) <= 1e9;
+// works out the history lines for one save; changes rec.ses / rec.evs and returns the finished lines
+function historyOf(rec, nd, b, dev, now) {
+  const old = rec.data || {}, out = [], from = old.bank | 0, to = nd.bank;
+  let run = from;
+  // this device last knew a different chip count than the account has: another device saved in between
+  if (int(b.pb) && b.pb !== from && b.pa !== from) { out.push({ t: now, k: 'syn', d: b.pb - from, b: b.pb, x: String(from), v: dev }); run = b.pb; }
+  const seen = new Set(rec.evs || []), evs = [];
+  for (const e of (Array.isArray(b.ev) ? b.ev : []).slice(0, 60)) {
+    if (!e || !EV_KINDS.has(e.k) || !int(e.d) || typeof e.i !== 'string' || !/^[a-z0-9]{6,16}$/.test(e.i) || seen.has(e.i)) continue;
+    seen.add(e.i);
+    const t = Number.isInteger(e.t) && e.t <= now && now - e.t < 30 * 864e5 ? e.t : now;
+    evs.push({ t, k: e.k, d: e.d, x: typeof e.x === 'string' && /^[\w:|.,+-]{0,40}$/.test(e.x) ? e.x : '', v: dev });
+  }
+  rec.evs = [...seen].slice(-120);
+  // chips that no reward explains were won or lost at a table
+  const rest = to - run - evs.reduce((t, e) => t + e.d, 0);
+  const hands = Math.max(0, ((nd.st && nd.st.h) || 0) - ((old.st && old.st.h) || 0));
+  const tb = typeof b.tb === 'string' && /^(fun|hs):\d{1,5}$/.test(b.tb) ? b.tb : '';
+  let ses = rec.ses || null;
+  if (ses && (now - ses.e > SES_GAP || out.length || (tb && ses.x && tb !== ses.x))) { out.unshift(ses); ses = null; }
+  if ((rest && tb) || hands) {
+    if (!ses) ses = { t: now, e: now, k: 'tb', d: 0, h: 0, x: tb, b: run, v: dev };
+    ses.d += rest; ses.h += hands; ses.e = now; run += rest; ses.b = run; if (tb) ses.x = tb;
+  } else if (rest) { if (ses) { out.push(ses); ses = null; } run += rest; out.push({ t: now, k: 'oth', d: rest, b: run, x: '', v: dev }); }
+  if (ses && evs.some(e => e.k !== 'ach')) { out.push(ses); ses = null; }
+  for (const e of evs) { run += e.d; out.push({ ...e, b: run }); }
+  if (ses) ses.b = run;
+  // a daily reward that the game didn't announce itself (an older copy of the game still open)
+  const od = (old.alb && old.alb.day) || {}, dy = (nd.alb && nd.alb.day) || {};
+  if (dy.l && dy.l > (od.l || '') && !evs.some(e => e.k === 'day')) out.push({ t: now, k: 'day', d: 0, b: run, x: dy.s + '|' + dy.l, v: dev });
+  rec.ses = ses;
+  return out;
+}
+
 export class Accounts {
   constructor(state) {
     this.state = state;
@@ -179,6 +220,20 @@ export class Accounts {
     const now = Date.now();
     r.f = r.f.filter(t => now - t < 3600e3); r.s = r.s.filter(t => now - t < 86400e3);
     return r;
+  }
+
+  // add lines to an account's history; a problem here must never stop a player's progress from being saved
+  async log(rec, make) {
+    try {
+      const st = this.state.storage, now = Date.now(), first = !rec.lid;
+      if (first) rec.lid = rand(8);
+      const add = make(now), key = 'log:' + rec.lid;
+      if (first) { const d = rec.data || {}, dy = (d.alb && d.alb.day) || {}; add.unshift({ t: now, k: 'beg', d: 0, b: d.bank | 0, x: (dy.s | 0) + '|' + (dy.l || ''), v: '' }); }
+      if (!add.length) return;
+      const l = (await st.get(key)) || [];
+      l.push(...add);
+      await st.put(key, l.slice(-LOG_MAX));
+    } catch {}
   }
 
   async fetch(request) {
@@ -206,6 +261,8 @@ export class Accounts {
       if (await st.get(key)) return json({ e: 'taken' }, 409);
       const salt = rand(16), token = rand(24);
       const rec = { name, salt, hash: await pinHash(b.pin, salt), toks: [await sha(token)], data: { ...cleanData(b.data), nm: name }, fails: 0, lock: 0, made: now, at: now };
+      rec.lid = rand(8);
+      await this.log(rec, t => [{ t, k: 'new', d: 0, b: rec.data.bank, x: '', v: devOf(request) }]);
       await st.put(key, rec);
       ip.s.push(now);
       return json({ ok: 1, name, token, data: rec.data });
@@ -226,6 +283,7 @@ export class Accounts {
       }
       const token = rand(24);
       rec.fails = 0; rec.lock = 0; rec.toks = [await sha(token), ...(rec.toks || [])].slice(0, DEVICES);
+      await this.log(rec, t => [{ t, k: 'in', d: 0, b: (rec.data && rec.data.bank) | 0, x: '', v: devOf(request) }]);
       await st.put(key, rec);
       return json({ ok: 1, name: rec.name, token, data: { ...rec.data, nm: rec.name } });
     }
@@ -243,6 +301,7 @@ export class Accounts {
       // tips already seen are never forgotten: a phone or app that was left open with older data can't bring them back
       const oldTp = rec.data && rec.data.st && rec.data.st.tp;
       if (oldTp && nd.st) { const tp = { ...oldTp, ...nd.st.tp }; nd.st.tp = Object.fromEntries(Object.keys(tp).slice(0, 60).map(x => [x, 1])); }
+      await this.log(rec, t => historyOf(rec, nd, b, devOf(request), t));
       rec.data = nd; rec.at = now; await st.put(k, rec); return json({ ok: 1, name: rec.name });
     }
     if (op === 'logout') { rec.toks = rec.toks.filter(t => !same(t, th)); await st.put(k, rec); return json({ ok: 1 }); }
@@ -263,12 +322,14 @@ export class Accounts {
       if (op === 'pin') {
         if (!PIN_RE.test(b.np || '')) return json({ e: 'pin' }, 400);
         rec.salt = rand(16); rec.hash = await pinHash(b.np, rec.salt); rec.at = now;
+        await this.log(rec, t => [{ t, k: 'pin', d: 0, b: (rec.data && rec.data.bank) | 0, x: '', v: devOf(request) }]);
         await st.put(k, rec);
         return json({ ok: 1, name: rec.name });
       }
       const nn = cleanName(b.nn), nk = 'u:' + nn.toLowerCase();
       if (!NAME_RE.test(nn)) return json({ e: 'name' }, 400);
       if (nk !== k && await st.get(nk)) return json({ e: 'taken' }, 409);
+      { const was = rec.name; await this.log(rec, t => [{ t, k: 'ren', d: 0, b: (rec.data && rec.data.bank) | 0, x: was, v: devOf(request) }]); }
       rec.name = nn; rec.at = now; if (rec.data) rec.data.nm = nn;
       if (nk !== k) {
         rec.olds = [k, ...(rec.olds || []).filter(o => o !== nk)].slice(0, 5);
@@ -315,29 +376,99 @@ export class Accounts {
     return json({ ok: 1 });
   }
 
+  // ---------- the owner's private page: a list of players, and one player's history. Reading only: nothing on it changes an account ----------
   async statsPage(u) {
-    if (!(await sha(u.searchParams.get('k') || '') === STATS_KEY)) return new Response('Not found', { status: 404 });
-    const st = this.state.storage, now = Date.now();
-    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const dur = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
-    const when = t => t ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(t) : '';
+    const nope = () => new Response('Not found', { status: 404 });
+    if (!(await sha(u.searchParams.get('k') || '') === STATS_KEY)) return nope();
+    const st = this.state.storage, now = Date.now(), K = encodeURIComponent(u.searchParams.get('k'));
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (t, o) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...o }).format(t);
+    const dur = ms => { const m = Math.round((ms || 0) / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+    const num = n => Number(n || 0).toLocaleString('en-US'), sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
+    const many = (n, w) => num(n) + ' ' + w + (n === 1 ? '' : 's');
+    const today = dayOf(now), yest = dayOf(now - 864e5);
+    const clock = t => fmt(t, { hour: 'numeric', minute: '2-digit' });
+    const dayName = t => { const d = dayOf(t); return (d === today ? 'Today · ' : d === yest ? 'Yesterday · ' : '') + fmt(t, { weekday: 'short', month: 'short', day: 'numeric' }); };
+    const ago = t => { if (!t) return 'No visits yet'; const m = Math.floor((now - t) / 60000); return m < 5 ? 'Playing now' : m < 60 ? m + ' min ago' : dayOf(t) === today ? 'Today, ' + clock(t) : dayOf(t) === yest ? 'Yesterday, ' + clock(t) : fmt(t, { month: 'short', day: 'numeric' }); };
+    const dateName = d => fmt(Date.parse(d + 'T17:00:00Z'), { weekday: 'short', month: 'short', day: 'numeric' });
+    const page = (title, body, script = '') => new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#0b1126;color:#eef1fb}main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0;color:#ffd977}h2{font-size:18px;margin:30px 0 10px;color:#ffd977}a{color:inherit;text-decoration:none}.m{color:#a9b3d4;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}.tile{background:#151d3d;border:1px solid #2a3564;border-radius:12px;padding:12px 14px}.tile b{display:block;font-size:22px}.tile span{color:#a9b3d4;font-size:13px}
+input{width:100%;font:inherit;font-size:17px;padding:13px 16px;border-radius:12px;border:1px solid #3b4980;background:#151d3d;color:#fff}input::placeholder{color:#8e99c0}
+.p{display:flex;align-items:center;gap:12px;background:#151d3d;border:1px solid #2a3564;border-radius:12px;padding:13px 16px;margin-top:8px}.p:hover,.p:focus-visible{border-color:#ffd977}.p .n{flex:1;min-width:0}.p .n b{font-size:17px}.p .c{text-align:right;white-space:nowrap}.p i{color:#ffd977;font-style:normal;font-size:22px}
+.back{display:inline-block;padding:10px 16px;border:1px solid #3b4980;border-radius:12px;background:#151d3d;margin-bottom:16px}
+.box{border-radius:12px;padding:14px 16px;border:1px solid;margin-top:12px}.good{background:#10301f;border-color:#2f7a50}.bad{background:#3a1620;border-color:#a8414f}.info{background:#151d3d;border-color:#2a3564}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dd{background:#151d3d;border:1px solid #2a3564;border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;color:#a9b3d4}.dd b{display:block;font-size:15px;color:#67708f}.dd.y{background:#10301f;border-color:#2f7a50}.dd.y b{color:#8ff0b5}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.f button{font:inherit;font-size:15px;padding:9px 15px;border-radius:99px;border:1px solid #3b4980;background:#151d3d;color:#eef1fb;cursor:pointer}.f button.on{background:#ffd977;border-color:#ffd977;color:#1b1500;font-weight:600}
+h3{font-size:14px;color:#a9b3d4;margin:20px 0 6px;font-weight:600}.e{display:flex;gap:12px;padding:11px 14px;background:#151d3d;border:1px solid #2a3564;border-radius:12px;margin-top:6px}.e.w{background:#3a1620;border-color:#a8414f}.e .ic{font-size:20px;width:26px;text-align:center}.e .tx{flex:1;min-width:0}.e .tx small{display:block;color:#a9b3d4;font-size:13px}.e .am{text-align:right;white-space:nowrap}.e .am small{display:block;color:#a9b3d4;font-size:13px}.up{color:#8ff0b5}.dn{color:#ff9aa5}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a3564;vertical-align:top}th{color:#a9b3d4;font-weight:600}.sc{overflow-x:auto;background:#151d3d;border:1px solid #2a3564;border-radius:12px}td:first-child{white-space:nowrap}@media(max-width:520px){.days{gap:4px}.dd{font-size:11px;padding:7px 0;white-space:nowrap}.dd b{font-size:12.5px;letter-spacing:-.2px}}[hidden]{display:none!important}
+</style></head><body><main>${body}</main>${script ? '<script>' + script + '</script>' : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
+
+    // ----- one player -----
+    if (u.searchParams.has('p')) {
+      const rec = await st.get('u:' + cleanName(u.searchParams.get('p')).toLowerCase());
+      if (!rec) return nope();
+      const d = rec.data || {}, dy = (d.alb && d.alb.day) || {}, iv = (d.alb && d.alb.inv) || {}, act = (await st.get('st:' + rec.name.toLowerCase())) || {};
+      const log = ((rec.lid && await st.get('log:' + rec.lid)) || []).slice();
+      if (rec.ses) log.push(rec.ses);
+      const TB = { 100: 'Beginner', 250: 'Expert', 500: 'High Roller', 1000: 'VIP Room' }, PK = { t1: 'Common', t2: 'Rare', t3: 'Legendary', ta: 'Archive', ta2: 'Archive Plus', c: 'Common', r: 'Rare', l: 'Legendary' };
+      const AC = { grad: 'Card School', first: 'Winner', bj: 'Twenty-One', half: 'Jack and a Half', allin: 'All In & Alive', bluff: 'Poker Face', streak: 'Hot Streak', shark: 'Card Shark', boom: 'Boom!', clean: 'Table Cleaner', tour: 'World Tour', pot: 'Big Win', roller: 'High Roller', marathon: 'Marathon', collect: 'Collector', loyal: 'Loyal Player' };
+      const packs = x => (x || '').split('+').map(y => /^([crl])(\d+)$/.exec(y)).filter(Boolean).map(y => (y[2] > 1 ? y[2] + ' ' : '') + PK[y[1]] + ' pack' + (y[2] > 1 ? 's' : '')).join(' and ');
+      // each kind of line: icon, filter group, words
+      const say = e => { const x = e.x || ''; switch (e.k) {
+        case 'day': { const [n, on, pk] = x.split('|'), p = packs(pk); return ['🎁', 'day', `Daily reward: Day ${n}`, [p ? 'Also got ' + p : '', on && on !== dayOf(e.t) ? `Counted for ${dateName(on)} on the player’s device` : ''].filter(Boolean).join(' · ')]; }
+        case 'whl': return ['🎡', 'whl', 'Lucky Wheel prize' + (x ? ': ' + (x.startsWith('du') ? x.slice(2) + ' Stardust' : (PK[x] || '') + ' pack') : ''), ''];
+        case 'whb': return ['🎡', 'whl', 'Bought an extra wheel spin', ''];
+        case 'pk': return ['🃏', 'pk', `Bought a ${PK[x] || ''} sticker pack`, ''];
+        case 'pkr': return ['🃏', 'pk', `Put back a ${PK[x] || ''} sticker pack, chips returned`, ''];
+        case 'pko': return ['🃏', 'pk', `Opened a free ${PK[x] || ''} sticker pack`, ''];
+        case 'alb': return ['📒', 'oth', 'Finished a sticker album', ''];
+        case 'ach': { const [a, l] = x.split(':'); return ['🏅', 'oth', `Achievement: ${AC[a] || 'unlocked'}`, l ? 'Level ' + l : '']; }
+        case 'les': return ['🎓', 'oth', 'Finished one of Jackie’s lessons', ''];
+        case 'rf': return ['♻️', 'oth', 'Ran out of chips: free refill', ''];
+        case 'tb': { const [m, a] = x.split(':'); return ['🎲', 'tb', (x ? (TB[a] || 'Table') + (m === 'hs' ? ' (High Stakes)' : '') : 'Table play') + (e.d > 0 ? ': won chips' : e.d < 0 ? ': lost chips' : ''), many(e.h, 'hand') + ' finished' + (e.e - e.t > 90e3 ? ' · until ' + clock(e.e) : '')]; }
+        case 'syn': return ['⚠️', 'chk', 'A second device had an older chip count', `The account had ${num(x)}. This device still had ${num(e.b)}, and that number was kept.`];
+        case 'oth': return ['⚠️', 'chk', 'Chips changed with no reward or hand to explain it', ''];
+        case 'new': return ['✨', 'acc', 'Account created', '']; case 'in': return ['🔑', 'acc', 'Logged in', ''];
+        case 'pin': return ['🔑', 'acc', 'Changed the PIN', '']; case 'ren': return ['✏️', 'acc', 'Changed the account name', 'It was ' + x];
+        case 'beg': { const [n, on] = x.split('|'); return ['📌', 'acc', 'History starts here', on ? `Last daily reward before this: Day ${n}, ${dateName(on)}` : 'No daily reward claimed before this']; }
+        default: return ['•', 'oth', 'Other', '']; } };
+      // the daily reward check: two claims on days in a row must also be two reward numbers in a row
+      const cl = log.filter(e => e.k === 'day' || e.k === 'beg').map(e => { const [n, on] = (e.x || '').split('|'); return { n: +n, on, beg: e.k === 'beg' }; }).filter(c => c.on), skip = [], twice = [];
+      const next = on => new Date(Date.parse(on + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+      for (let i = 1; i < cl.length; i++) { const a = cl[i - 1], b = cl[i]; if (b.on === a.on) { if (!b.beg) twice.push(b); } else if (b.on === next(a.on) && b.n !== a.n % 30 + 1) skip.push([a, b]); }
+      const claims = cl.filter(c => !c.beg), by = {}; for (const c of cl) by[c.on] = c.n;
+      const probs = [...skip.map(([a, b]) => `Went from Day ${a.n} (${dateName(a.on)}) to Day ${b.n} (${dateName(b.on)}). It should have been Day ${a.n % 30 + 1}.`), ...twice.map(b => `Claimed twice for ${dateName(b.on)}.`)];
+      const cal = []; for (let i = 13; i >= 0; i--) { const t = now - i * 864e5, k = dayOf(t); cal.push(`<div class="dd${by[k] ? ' y' : ''}">${fmt(t, { month: 'short', day: 'numeric' })}<b>${by[k] ? 'Day ' + by[k] : '–'}</b></div>`); }
+      const rows = []; let cur = ''; const odd = log.filter(e => e.k === 'syn' || e.k === 'oth').length;
+      for (const e of log.slice().reverse().sort((a, b) => (b.e || b.t) - (a.e || a.t))) {
+        const [ic, g, t, sub] = say(e), dn = dayName(e.t); if (dn !== cur) { cur = dn; rows.push(`<h3>${dn}</h3>`); }
+        rows.push(`<div class="e${g === 'chk' ? ' w' : ''}" data-g="${g}"><div class="ic">${ic}</div><div class="tx">${esc(t)}<small>${[clock(e.t), e.v, sub].filter(Boolean).map(esc).join(' · ')}</small></div><div class="am">${e.d ? `<b class="${e.d > 0 ? 'up' : 'dn'}">${sgn(e.d)}</b>` : ''}<small>${num(e.b)} chips</small></div></div>`);
+      }
+      const F = [['', 'Everything'], ['day', '🎁 Daily rewards'], ['whl', '🎡 Wheel'], ['tb', '🎲 Tables'], ['pk', '🃏 Packs'], ['oth', '🏅 Bonuses'], ['acc', '🔑 Account'], ['chk', '⚠️ To check' + (odd ? ` (${odd})` : '')]];
+      const tile = (b, s) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`;
+      return page(esc(rec.name) + ' · JACK ½', `<a class="back" href="/stats?k=${K}">← All players</a><h1>${esc(rec.name)}</h1><div class="m">Joined ${fmt(rec.made, { month: 'short', day: 'numeric', year: 'numeric' })} · Last seen: ${ago(act.last)} · ${dur(act.ms)} played</div>
+<div class="tiles">${tile(num(d.bank), 'chips now')}${tile(dy.l ? 'Day ' + dy.s : '–', dy.l ? 'last daily reward, ' + dateName(dy.l) : 'no daily reward yet')}${tile(num(d.st && d.st.h), 'hands played')}${tile(num((iv.c | 0) + (iv.r | 0) + (iv.l | 0)), 'free packs not opened')}</div>
+<h2>Daily rewards, last 14 days</h2><div class="days">${cal.join('')}</div>${probs.length ? `<div class="box bad"><b>Something to look at</b><br>${probs.map(esc).join('<br>')}</div>` : claims.length ? '<div class="box good">No skipped or repeated rewards.</div>' : '<div class="box info">No daily reward claimed since the history started.</div>'}
+<h2>History</h2><div class="f" id="f">${F.map(([g, t], i) => `<button data-f="${g}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div><div id="l">${rows.join('') || '<div class="box info">Nothing recorded yet. The history starts the next time this player plays.</div>'}</div><div class="box info" id="no" hidden>Nothing of this kind yet.</div>`,
+      `document.getElementById('f').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});var f=b.dataset.f,h=null,any=false;[].forEach.call(document.getElementById('l').children,function(x){if(x.tagName==='H3'){h=x;x.hidden=true}else if(x.dataset.g){x.hidden=!!f&&x.dataset.g!==f;if(!x.hidden){any=true;if(h)h.hidden=false}}});document.getElementById('no').hidden=any}`);
+    }
+
+    // ----- all players -----
     const days = [];
     for (let i = 0; i < 30; i++) { const k = dayOf(now - i * 864e5); const d = await st.get('day:' + k); days.push([k, d || { a: {}, g: {}, v: 0, ms: 0 }]); }
-    const sum = n => { const a = new Set(), g = new Set(); let v = 0, ms = 0; for (const [, d] of days.slice(0, n)) { Object.keys(d.a).forEach(x => a.add(x)); Object.keys(d.g).forEach(x => g.add(x)); v += d.v; ms += d.ms; } return { a: a.size, g: g.size, v, ms }; };
-    const accts = [...(await st.list({ prefix: 'st:' })).values()].sort((x, y) => (y.last || 0) - (x.last || 0));
-    const signed = [...(await st.list({ prefix: 'u:' })).values()];
-    const made = Object.fromEntries(signed.map(r => [r.name.toLowerCase(), r.made]));
+    const sum = n => { const a = new Set(), g = new Set(); let ms = 0; for (const [, d] of days.slice(0, n)) { Object.keys(d.a).forEach(x => a.add(x)); Object.keys(d.g).forEach(x => g.add(x)); ms += d.ms; } return { a: a.size, g: g.size, ms }; };
+    const acts = new Map([...(await st.list({ prefix: 'st:' }))].map(([k, v]) => [k.slice(3), v]));
+    const signed = [...(await st.list({ prefix: 'u:' })).values()].map(r => ({ r, a: acts.get(r.name.toLowerCase()) || {} })).sort((x, y) => (y.a.last || y.r.at || 0) - (x.a.last || x.r.at || 0));
     const guests = [...(await st.list({ prefix: 'g:' })).values()];
-    const box = (t, o) => `<div class="b"><h3>${t}</h3><p><b>${o.a + o.g}</b> players</p><small>${o.a} with an account · ${o.g} guests<br>${o.v} visits · ${dur(o.ms)} played</small></div>`;
-    const rows = accts.map(r => `<tr><td><b>${esc(r.n || '')}</b></td><td>${made[(r.n || '').toLowerCase()] ? when(made[(r.n || '').toLowerCase()]) : ''}</td><td>${r.visits}</td><td>${r.days}</td><td>${dur(r.ms)}</td><td>${r.visits ? dur(r.ms / r.visits) : ''}</td><td>${when(r.last)}</td></tr>`).join('');
-    const drows = days.slice(0, 14).map(([k, d]) => `<tr><td>${k}</td><td>${Object.keys(d.a).length}</td><td>${Object.keys(d.g).length}</td><td>${d.v}</td><td>${dur(d.ms)}</td><td>${Object.keys(d.a).map(esc).join(', ')}</td></tr>`).join('');
-    const gms = guests.reduce((t, g) => t + (g.ms || 0), 0);
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>JACK ½ players</title>
-<style>body{font:15px/1.4 system-ui,sans-serif;margin:0;padding:18px;background:#0e1430;color:#eef}h1{margin:0 0 4px;color:#ffd977}h2{margin:26px 0 8px;color:#ffd977}.r{display:flex;gap:12px;flex-wrap:wrap}.b{background:#18214a;border:1px solid #33407a;border-radius:12px;padding:12px 16px;min-width:180px}.b h3{margin:0;font-size:13px;color:#aab}.b p{margin:4px 0;font-size:22px}.b small{color:#aab}table{border-collapse:collapse;width:100%;background:#18214a;border-radius:12px;overflow:hidden}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #2a3566;font-size:14px}th{background:#222c5c;color:#ffd977}.m{color:#99a;font-size:13px}</style></head><body>
-<h1>JACK ½ · players</h1><div class="m">Updated ${when(now)} (Toronto time). Play time only counts while the game is on screen.</div>
-<h2>Totals</h2><div class="r">${box('Today', sum(1))}${box('Last 7 days', sum(7))}${box('Last 30 days', sum(30))}<div class="b"><h3>All time</h3><p><b>${signed.length}</b> accounts</p><small>${guests.length} guest devices · ${dur(gms)} played by guests</small></div></div>
-<h2>Accounts</h2><table><tr><th>Name</th><th>Signed up</th><th>Visits</th><th>Days played</th><th>Total time</th><th>Avg per visit</th><th>Last seen</th></tr>${rows || '<tr><td colspan="7">No account activity yet</td></tr>'}</table>
-<h2>Day by day</h2><table><tr><th>Day</th><th>Accounts</th><th>Guests</th><th>Visits</th><th>Time played</th><th>Who (accounts)</th></tr>${drows}</table></body></html>`;
-    return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    const tile = (t, o) => `<div class="tile"><b>${num(o.a + o.g)}</b><span>${t}<br>${o.a} with an account, ${o.g} guests<br>${dur(o.ms)} played</span></div>`;
+    const list = signed.map(({ r, a }) => { const dy = (r.data && r.data.alb && r.data.alb.day) || {}; return `<a class="p" href="/stats?k=${K}&amp;p=${encodeURIComponent(r.name)}" data-n="${esc(r.name.toLowerCase())}"><div class="n"><b>${esc(r.name)}</b><div class="m">${ago(a.last)} · ${dur(a.ms)} played</div></div><div class="c"><b>${num(r.data && r.data.bank)}</b><div class="m">${dy.l ? 'Reward Day ' + dy.s : 'No rewards yet'}</div></div><i>›</i></a>`; }).join('');
+    const drows = days.slice(0, 14).map(([k, d]) => `<tr><td>${dateName(k)}</td><td>${Object.keys(d.a).length}</td><td>${Object.keys(d.g).length}</td><td>${dur(d.ms)}</td><td>${Object.keys(d.a).map(esc).join(', ')}</td></tr>`).join('');
+    return page('JACK ½ players', `<h1>JACK ½ players</h1><div class="m">Updated ${clock(now)}, Toronto time. This page only shows things. It can’t change anyone’s account.</div>
+<h2>Accounts (${signed.length})</h2><input id="q" type="search" placeholder="Type a player’s name" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="l">${list || '<div class="box info">No accounts yet.</div>'}</div><div class="box info" id="no" hidden>No player with that name.</div>
+<h2>How many people play</h2><div class="tiles">${tile('today', sum(1))}${tile('last 7 days', sum(7))}${tile('last 30 days', sum(30))}<div class="tile"><b>${num(guests.length)}</b><span>guest devices, all time<br>${dur(guests.reduce((t, g) => t + (g.ms || 0), 0))} played</span></div></div>
+<h2>Day by day</h2><div class="sc"><table><tr><th>Day</th><th>Accounts</th><th>Guests</th><th>Time played</th><th>Who</th></tr>${drows}</table></div>`,
+    `document.getElementById('q').oninput=function(){var v=this.value.trim().toLowerCase(),any=false;document.querySelectorAll('.p').forEach(function(x){x.hidden=x.dataset.n.indexOf(v)<0;if(!x.hidden)any=true});document.getElementById('no').hidden=any}`);
   }
 }

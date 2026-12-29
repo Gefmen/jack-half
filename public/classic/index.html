@@ -1672,7 +1672,7 @@ function lbEq(){const cs=[...document.querySelectorAll('#lbrow .lbc')];if(!cs.le
 {const lq=()=>{if(matchMedia('(orientation:portrait) and (pointer:coarse)').matches)return;if($('lobby')&&$('lobby').classList.contains('on'))requestAnimationFrame(lbEq)};addEventListener('resize',()=>{lq();setTimeout(lq,350);setTimeout(lq,800)});addEventListener('orientationchange',()=>{setTimeout(lq,350);setTimeout(lq,800)})}
 /* free refills when you run out of chips get smaller: 5,000 the first time, then 3,000, 2,000, and 1,000 after that (counted in the stats, so it follows the account) */
 const RFILL=[5000,3000,2000,1000],rfNext=()=>RFILL[Math.min(ST.rf|0,RFILL.length-1)];
-function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=0,b=bankGet();if(b<=0){b=rfNext();ST.rf=(ST.rf|0)+1;stSave();bankSet(b);refill=b}
+function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=0,b=bankGet();if(b<=0){b=rfNext();ST.rf=(ST.rf|0)+1;stSave();bankSet(b);refill=b;window.jhEv&&jhEv('rf',b)}
  const draw=()=>{b=bankGet();const fm=cfg.mode!=='hs';o.classList.toggle('mfun',fm);o.classList.toggle('mhs',!fm);o.classList.remove('mswap');void o.offsetWidth;o.classList.add('mswap');
   o.innerHTML=`<div class="lbtop"><button class="lbic" data-lb="set" aria-label="${L('Settings','Configuración')}"><i class="uic u-gear"></i></button><div class="lbtabs"><button data-m="fun" class="${fm?'on':''}">${L('Casual Mode','Modo Casual')}<small>${L('Steal, swap, sabotage','Roba, cambia, sabotea')}</small></button><button data-m="hs" class="${fm?'':'on'}"><i class="tbe"><i class="coin"></i> </i>${L('High Stakes','Alto Riesgo')}<small>${L('Pure skill, no sabotage','Pura habilidad, sin sabotaje')}</small></button></div>${(()=>{const a=typeof albSummary==='function'?albSummary():{have:0};const dy=typeof dailyState==='function'?dailyState():{claim:false},dn=dy.claim,wh=typeof wheelState==='function'?wheelState():{free:false,price:0};return `<button class="lbday${dn?' on':''}" data-lb="day" aria-label="${L('Daily rewards','Premios diarios')}"><i><img src="alb/ui/gift.webp" alt=""></i><span><b>${L('Daily<br>Prize','Premio<br>Diario')}</b></span>${dn?'<u></u>':''}</button><button class="lbday lbwh${wh.free?' on':''}" data-lb="whl" aria-label="${L('Lucky wheel','Rueda de la suerte')}"><i><img src="alb/ui/wheel.webp" alt=""></i><span><b>${L('Lucky<br>Wheel','Rueda de<br>la Suerte')}</b></span>${wh.free?'<u></u>':''}</button><button class="lbalb${a.pk?' on':''}" data-lb="alb" aria-label="${L('Sticker albums','Álbumes de láminas')}"><i><img src="alb/ui/album.webp" alt=""></i><span><b>${L('Albums','Álbumes')}</b><small>${a.pk?L('Free pack!','¡Sobre gratis!'):a.have+'/120'}</small></span>${a.pk?'<u></u>':''}</button>`})()}</div>
   ${refill?`<div class="lbtoast">${L(`You ran out of chips, so here’s a free refill of ${fmtN(refill)}. Good luck!`,`Te quedaste sin fichas, así que te regalamos ${fmtN(refill)}. ¡Suerte!`)}</div>`:''}
@@ -1831,7 +1831,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 28, 2026 · 6:57 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 28, 2026 · 6:57 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 29, 2026 · 8:58 AM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 29, 2026 · 8:58 AM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){VOON=!VOON;try{localStorage.setItem('jh_vo',VOON?'1':'0')}catch(e){}if(!VOON)voStop()}else if(r===6){try{await helpMenu()}catch(e){}continue}else if(r===7&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -2249,7 +2249,7 @@ const achTier=(a,k)=>(a.lv?a.lv[k-1]:ACHT[achCol(a,k)])[ES()?1:0];
 /* chips go to the table stack while you're playing (the bank follows it), otherwise straight to the bank */
 function achPay(n){if(G&&!TUT&&!MP.on&&P&&P[0]&&P[0].hum==='L'&&$('wel').style.display==='none'){P[0].chips+=n;try{render()}catch(e){}}else bankSet(bankGet()+n)}
 function achCheck(){if(!ST.al)return;const fresh=[];ACH.forEach(a=>{const k=achLv(a),was=ST.al[a.id]||0;if(k>was){for(let j=was+1;j<=k;j++)fresh.push([a,j]);ST.al[a.id]=k}});stSave();
- fresh.forEach(([a,j],x)=>{achPay(ACHR[achCol(a,j)]);setTimeout(()=>achToast(a,j),x*2600)})}
+ fresh.forEach(([a,j],x)=>{achPay(ACHR[achCol(a,j)]);window.jhEv&&jhEv('ach',ACHR[achCol(a,j)],a.id+':'+j);setTimeout(()=>achToast(a,j),x*2600)})}
 /* count the days you play; the first time, set the levels you already have quietly (no flood of toasts) */
 {const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(ST.ld!==k){ST.ld=k;ST.days++}
  if(!ST.al){ST.al={};ACH.forEach(a=>ST.al[a.id]=achLv(a))}
@@ -2520,7 +2520,7 @@ function tutAfter(x){const t=TUT;if(!t)return;coachOff();const def=TLES[t.les],d
  else if(def.after&&def.after[d])def.after[d]()}
 async function tutShowdown(){const t=TUT;if(!t)return;const def=TLES[t.les];await def.sd();if(!TUT)return;coachOff();
  /* the reward: paid once per lesson, to your real chips */
- let got=0;const key='l'+t.les,amt=LESREW(t.les);if(!ST[key]){ST[key]=1;got=amt;t.got+=amt;bankSet(bankGet()+amt);stSave()}
+ let got=0;const key='l'+t.les,amt=LESREW(t.les);if(!ST[key]){ST[key]=1;got=amt;t.got+=amt;bankSet(bankGet()+amt);stSave();window.jhEv&&jhEv('les',amt,t.les)}
  let grad=0,cm=0;if(ST.l1&&ST.l2&&ST.l3&&!ST.grd){ST.grd=1;grad=1}if(LESN.every(k=>ST['l'+k])&&!ST.cm){ST.cm=1;cm=1}if(grad||cm){stSave();setTimeout(achCheck,1200)}
  if(t.from!=='prac'&&t.les===3)return tutReady(t.got,grad);tutDone(got,def,grad,cm)}
 /* lesson 8 (Casual Mode trick) is shown 4th; the others keep their ids but move down one */
@@ -3723,11 +3723,12 @@ const jkSay=()=>{const nm=pName(),hi=nm?', '+nm:'',w=jkLast,H=SV.day.w===today()
 const jkHtml=()=>{const[f,a,b]=jkSay();return `<div class="jkb"><p>${a}</p>${b?`<small>${b}</small>`:''}</div><img class="jkf" src="gfx/jk/${f}.webp" alt="Jackie">`};
 const jkDraw=()=>{const e=$('jkw');if(e)e.innerHTML=jkHtml()};
 /* prizes */
+const ev=(k,d,x)=>{try{window.jhEv&&jhEv(k,d,x)}catch(e){}};
 function give(o){save();if(o.ch)setBal(bal()+o.ch);for(const k of ['c','r','l'])if(o.p&&o.p[k])SV.inv[k]+=o.p[k];if(o.du)SV.dust+=o.du;save()}
 function prizePop(title,lines,o={}){const z=$('zoom');if(o.tap)z.dataset.tl=Date.now()+500;else delete z.dataset.tl;
  z.innerHTML=`<div class="pop"><div class="pbig">${UI(o.icon||'gift','pim')}</div>${o.pre?`<span class="pday">${o.pre}</span>`:''}<h3>${title}</h3><div class="plist">${lines.map(l=>`<div>${l}</div>`).join('')}</div>${o.tap?`<p class="ptap">${T('Tap anywhere to continue','Toca en cualquier parte para continuar')}</p>`:`${o.btns||''}<button class="btn ghost" data-zx="1">${T('Close','Cerrar')}</button>`}</div>`;z.classList.add('on');confetti(z.querySelector('.pbig'),40)}
 const pkLine=(k,n)=>`${UI('pk'+k,'li')} ${n>1?n+' × ':''}${PACKS[PK[k]].n[ES2()?1:0]}`;
-function claimDay(){if(!canClaim())return;const d=nextDay(),r=dayRw(d);SV.day.l=today();SV.day.s=d;give(r);try{window.jhSfx&&jhSfx('claim')}catch(e){}
+function claimDay(){if(!canClaim())return;const d=nextDay(),r=dayRw(d);SV.day.l=today();SV.day.s=d;give(r);ev('day',r.ch,d+'|'+SV.day.l+'|'+['c','r','l'].filter(k=>r.p[k]).map(k=>k+r.p[k]).join('+'));try{window.jhSfx&&jhSfx('claim')}catch(e){}
  /* "200 chips received!", the packs under it, and a tap anywhere goes back to the lobby */
  const lines=r.big?['l','r','c'].filter(k=>r.p[k]).map(k=>'+ '+pkLine(k,r.p[k])):[];draw();
  prizePop(`${coin}${T(`${fm(r.ch)} chips received!`,`¡${fm(r.ch)} fichas recibidas!`)}`,lines,{icon:d===30?'trophy':r.big?'gift2':'gift',tap:1,pre:T(`Day ${d} reward`,`Premio del Día ${d}`)})}
@@ -3737,11 +3738,11 @@ function wheelSfx(from,to){try{if(!window.jhSfx)return;const D=8,t0=jhNow()+.05,
  jhSfxStop('wh');let prev=Math.floor(from/SEG),lt=0,last=0;for(let i=1;i<=D*250;i++){const tt=i/250,k=Math.floor((from+(to-from)*bz(tt/D))/SEG);if(k!==prev){const iv=tt-lt;lt=tt;prev=k;last=tt;jhSfx('clack',{at:t0+tt,rate:.97+Math.random()*.06,gain:(.55+.45*Math.min(1,iv/.3))*.62,tag:'wh'})}}
  jhSfx('fanfare',{at:t0+Math.max(last+.45,D-.6),tag:'wh'})}catch(e){}}
 function spin(){if(spinning)return;const free=canSpin(),t=free?null:nextBuy();if(!free&&(!t||bal()<t.p))return;spinning=true;jkLast=null;
- if(t){setBal(bal()-t.p);SV.day.b=bought()+1}else{SV.day.b=0;SV.day.h=[]}
+ if(t){setBal(bal()-t.p);ev('whb',-t.p);SV.day.b=bought()+1}else{SV.day.b=0;SV.day.h=[]}
  const sw=sliceW(t),tot=sw.reduce((a,b)=>a+b,0);let x=Math.random()*tot,idx=WH.length-1;for(let k=0;k<WH.length;k++){if((x-=sw[k])<0){idx=k;break}}
  const w=WH[idx];jkLast={...w,paid:t?t.p:0};jkSpin=jkSpinLine(SV.day.h,!!t&&SV.day.b>=BUY.length);SV.day.h.push(jkLv(w,jkLast.paid));const mid=idx*SEG+SEG*(.2+Math.random()*.6);
  /* the prize is saved before the wheel stops, so closing the screen can't lose it or spin again */
- SV.day.w=today();give(w.k==='ch'?{ch:w.v}:w.k==='du'?{du:w.v}:{p:{[w.v]:1}});
+ SV.day.w=today();give(w.k==='ch'?{ch:w.v}:w.k==='du'?{du:w.v}:{p:{[w.v]:1}});ev('whl',w.k==='ch'?w.v:0,w.k==='ch'?'':w.k==='du'?'du'+w.v:w.v);
  const el=$('wh'),b=$('wspin');b.disabled=true;$('whw').classList.add('go');b.textContent='…';jkDraw();const ch0=$('app').querySelector('.chips');if(ch0)ch0.innerHTML=coin+fm(bal());
  /* keep turning forward from wherever the wheel stopped last time */
  const cur=+(el.dataset.rot||0),to=cur-((cur%360)+360)%360+360*6+(360-mid);el.dataset.rot=to;el.style.transition='transform 8s cubic-bezier(.45,1,.8,1)';el.style.transform=`rotate(${to}deg)`;wheelSfx(cur,to);
@@ -3803,8 +3804,8 @@ function openPack(p,free){try{window.jhSfxPre&&jhSfxPre(['rip','reveal'])}catch(
  st.innerHTML=`<div class="foil big t${p.t}" id="pk"><span class="top"><span class="tearline" id="tl"></span></span><span class="lg">JACK ½</span><span class="lg2">${p.arc?T('ARCHIVE','ARCHIVO'):T('STICKERS','LÁMINAS')}</span><span class="tier">${p.n[ES2()?1:0]}</span><span class="qty">${p.q} ${T('stickers','láminas')}</span></div>`;
  hint.innerHTML=`${T('Swipe across the top to tear it open','Desliza por arriba para abrirlo')}<small>${T('or tap the pack','o toca el sobre')}</small>`;
  const pk=$('pk'),tl=$('tl');let sx=null,done=false;
- $('pkback').onclick=()=>{if(done)return;done=true;$('open').classList.remove('on');st.innerHTML='';if(free){SV.inv[free]++;save()}else setBal(bal()+p.p);draw()};
- const tear=()=>{if(done)return;done=true;try{window.jhSfx&&jhSfx('rip')}catch(e){}acts.innerHTML='';tl.style.width='100%';pk.classList.add('torn');hint.innerHTML='';setTimeout(()=>{pk.classList.add('gone');setTimeout(()=>reveal(pulls),380)},520)};
+ $('pkback').onclick=()=>{if(done)return;done=true;$('open').classList.remove('on');st.innerHTML='';if(free){SV.inv[free]++;save()}else{setBal(bal()+p.p);ev('pkr',p.p,'t'+p.t)}draw()};
+ const tear=()=>{if(done)return;done=true;if(free)ev('pko',0,'t'+p.t);try{window.jhSfx&&jhSfx('rip')}catch(e){}acts.innerHTML='';tl.style.width='100%';pk.classList.add('torn');hint.innerHTML='';setTimeout(()=>{pk.classList.add('gone');setTimeout(()=>reveal(pulls),380)},520)};
  pk.onpointerdown=e=>{sx=e.clientX;try{pk.setPointerCapture(e.pointerId)}catch(x){}};
  pk.onpointermove=e=>{if(sx==null||done)return;const d=Math.abs(e.clientX-sx)/pk.getBoundingClientRect().width;tl.style.width=Math.min(100,d*100)+'%';if(d>.6)tear()};
  pk.onpointerup=e=>{if(!done&&sx!=null&&Math.abs(e.clientX-sx)<8)tear();sx=null}}
@@ -3838,7 +3839,7 @@ function confetti(el,n){const r=el.getBoundingClientRect(),cs=['#ffcf4a','#ff4fa
 /* rewards: any album or month that is complete and not yet paid gets paid now (safe to run any time) */
 function payout(){const done=[],mons=[];
  months().forEach(m=>{m.al.forEach(a=>{if(full(a)&&!SV.paid.includes(a.key)){SV.paid.push(a.key);done.push(a)}});if(mstars(m)===5&&!SV.mpaid.includes(m.k)){SV.mpaid.push(m.k);mons.push(m)}});
- if(!done.length&&!mons.length)return;const gain=done.reduce((t,a)=>t+chipsFor(a),0)+mons.reduce((t,m)=>t+monChips(m),0);setBal(bal()+gain);save();
+ if(!done.length&&!mons.length)return;const gain=done.reduce((t,a)=>t+chipsFor(a),0)+mons.reduce((t,m)=>t+monChips(m),0);setBal(bal()+gain);ev('alb',gain,done.length+':'+mons.length);save();
  setTimeout(()=>{draw();const z=$('zoom'),big=mons.length>0;
   z.innerHTML=`<div class="cel"><div class="ci">${big?medal(mons[0]):'🏆'}</div><h3>${big?T(`${mName(mons[0].k)} complete!`,`¡${mName(mons[0].k)} completo!`):T('Album complete!','¡Álbum completo!')}</h3>
    ${done.map(a=>`<p><b>${nm(a)}</b>${isOld(a)?T(' (late)',' (tarde)'):''}<br>⭐ ${T('for','para')} ${mName(a.mon)} · ${coin}${fm(chipsFor(a))}</p>`).join('')}
@@ -3859,8 +3860,8 @@ function onClick(e){{const zz=$('zoom');if(zz.dataset.tl&&zz.classList.contains(
  if(t.dataset.al){cur=t.dataset.al;vi=0;back=scr0==='month'?'month':isOld(albumOf(cur))?'col':'home';scr0='album';draw();top0();return}
  if(t.dataset.mon){mon=t.dataset.mon;scr0='month';draw();top0();return}
  if(t.dataset.pick!=null){const a=albumOf(cur),i=+t.dataset.pick,c=PICK[a.s[i].r];if(SV.dust<c||has(a,i))return;SV.dust-=c;add(a,i);save();fresh=new Set([a.key+':'+i]);$('zoom').classList.remove('on');draw();toast(T(`${sn(a.s[i])} added`,`${sn(a.s[i])} pegada`));setTimeout(()=>fresh.clear(),3500);payout();return}
- if(t.dataset.arc){const P=t.dataset.arc==='2'?ARP2:ARP;if(swiped||!arcs().length)return;if(bal()<P.p){toast(T('Not enough chips for this pack','No tienes fichas suficientes para este sobre'));return}setBal(bal()-P.p);draw();openPack(P);return}
- if(t.dataset.buy!=null){const p=PACKS[+t.dataset.buy];if(bal()<p.p){toast(T('Not enough chips for this pack','No tienes fichas suficientes para este sobre'));return}setBal(bal()-p.p);draw();openPack(p);return}}
+ if(t.dataset.arc){const P=t.dataset.arc==='2'?ARP2:ARP;if(swiped||!arcs().length)return;if(bal()<P.p){toast(T('Not enough chips for this pack','No tienes fichas suficientes para este sobre'));return}setBal(bal()-P.p);ev('pk',-P.p,'t'+P.t);draw();openPack(P);return}
+ if(t.dataset.buy!=null){const p=PACKS[+t.dataset.buy];if(bal()<p.p){toast(T('Not enough chips for this pack','No tienes fichas suficientes para este sobre'));return}setBal(bal()-p.p);ev('pk',-p.p,'t'+p.t);draw();openPack(p);return}}
 /* open / close */
 function close(){try{window.jhSfxStop&&jhSfxStop('wh')}catch(e){}host.style.display='none';$('open').classList.remove('on');$('zoom').classList.remove('on');const r=RES;RES=null;if(r)r()}
 window.openAlbums=function(){mount();load();scr0='home';dback='lobby';vi=0;host.style.display='block';draw();top0();setTimeout(payout,400);return new Promise(r=>{RES=r})};
@@ -3892,15 +3893,22 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
    if(d.ph)localStorage.setItem('jh_photo',d.ph);else localStorage.removeItem('jh_photo');localStorage.setItem('jh_avph',d.avph?'1':'0');localStorage.setItem('jh_flag',d.fl||'');if(d.st&&typeof d.st==='object')localStorage.setItem('jh_stats',JSON.stringify(d.st));if(d.cont&&typeof d.cont==='object')localStorage.setItem('jh_cont',JSON.stringify(d.cont));else localStorage.removeItem('jh_cont');if(d.alb&&typeof d.alb==='object')localStorage.setItem('jh_alb',JSON.stringify(d.alb));else localStorage.removeItem('jh_alb')}catch(e){}
   try{MYFLAG=d.fl||'';ST=stGet();if(ST.peak<bankGet())ST.peak=bankGet();try{ST.tp=Object.assign({},ST.tp||{},JSON.parse(localStorage.getItem('jh_tips')||'{}')||{});stSave()}catch(e){}}catch(e){}
   ME.name=d.nm||'';ME.av=d.av>=0&&d.av<12?d.av:0;PHOTO=d.ph||'';ME.ph=!!(d.avph&&PHOTO);last=JSON.stringify(local());initMe();ui();try{window.__lbDraw&&__lbDraw()}catch(e){}}
- function reset(){try{localStorage.removeItem('jh_stats')}catch(e){}apply({bank:5000,nm:'',av:0,ph:'',avph:false,fl:'',st:{},cont:{},alb:null})}
+ function reset(){evSet([]);try{localStorage.removeItem('jh_stats')}catch(e){}apply({bank:5000,nm:'',av:0,ph:'',avph:false,fl:'',st:{},cont:{},alb:null})}
+ /* the account's history: each reward is named as it happens and sent along with the next save */
+ const EK='jh_ev';let tried=null,lastTb='';
+ const evGet=()=>{try{const a=JSON.parse(localStorage.getItem(EK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},evSet=a=>{try{a.length?localStorage.setItem(EK,JSON.stringify(a.slice(-60))):localStorage.removeItem(EK)}catch(e){}};
+ window.jhEv=(k,d,x)=>{if(!A)return;const a=evGet();a.push({i:Math.random().toString(36).slice(2,10).padEnd(8,'0'),t:Date.now(),k,d:d|0,x:String(x==null?'':x)});evSet(a)};
+ const tbNow=()=>{try{if(G&&!TUT&&!MP.on&&P[0].hum==='L'&&inGame())return cfg.mode+':'+cfg.ante}catch(e){}return''};
+ const bankOf=s=>{try{return JSON.parse(s).bank}catch(e){return null}};
  /* keep the account up to date: send any change a few seconds after it happens */
- async function save(keep){if(!A||!ready||busy)return;syncName();const d=local(),s=JSON.stringify(d);if(s===last)return;busy=true;
-  const r=await api('save',{name:A.name,token:A.token,data:d},keep);busy=false;
-  if(r.ok){last=s;if(r.name&&A&&r.name!==A.name){A.name=r.name;store();ui()}}else if(r.status===401)ended()}
+ async function save(keep){if(!A||!ready||busy)return;syncName();lastTb=tbNow()||lastTb;const d=local(),s=JSON.stringify(d),ev=evGet();if(s===last&&!ev.length)return;busy=true;
+  const pa=tried;tried=d.bank;
+  const r=await api('save',{name:A.name,token:A.token,data:d,ev,tb:lastTb,pb:bankOf(last),pa},keep);busy=false;
+  if(r.ok){last=s;tried=null;lastTb='';if(ev.length){const g=new Set(ev.map(e=>e.i));evSet(evGet().filter(e=>!g.has(e.i)))}if(r.name&&A&&r.name!==A.name){A.name=r.name;store();ui()}}else if(r.status===401)ended()}
  function ended(){A=null;ready=false;store();ui();if(!inGame())ask(L('Please sign in again','Inicia sesión de nuevo'),[L('Sign in','Iniciar sesión'),L('Later','Más tarde')],
    `<p>${L('You were signed out of your account on this device.','Se cerró tu sesión en este dispositivo.')}</p>`).then(i=>{if(i===0)acctOpen('in')})}
  async function load(){if(!A)return;const r=await api('load',{name:A.name,token:A.token});
-  if(r.ok){ready=true;if(r.name&&r.name!==A.name){A.name=r.name;store()}if(!inGame())apply(r.data);else last=JSON.stringify(local());ui()}
+  if(r.ok){ready=true;if(r.name&&r.name!==A.name){A.name=r.name;store()}if(!inGame()){evSet([]);tried=null;apply(r.data)}else last=JSON.stringify(local());ui()}
   else if(r.status===401)ended();else setTimeout(load,10000)}
  setInterval(()=>save(),4000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true)});
@@ -3937,7 +3945,7 @@ window.albSummary=function(){try{if(!albLive())load();return {have:total(),stars
     :pin!==p2?L('The two PINs don’t match.','Los dos PIN no coinciden.'):'';
    if(err){draw();return}
    wait=true;draw();const r=md==='new'?await api('signup',{name:nm,pin,data:local()}):await api('login',{name:nm,pin});wait=false;
-   if(r.ok){A={name:r.name,token:r.token};store();ready=true;if(md==='in')apply(r.data);else last=JSON.stringify(local());syncName();sfx('click');close(true);return}
+   if(r.ok){evSet([]);tried=null;lastTb='';A={name:r.name,token:r.token};store();ready=true;if(md==='in')apply(r.data);else last=JSON.stringify(local());syncName();sfx('click');close(true);return}
    err=r.e==='taken'?L('That name is already taken. Try another one.','Ese nombre ya está en uso. Prueba otro.')
     :r.e==='wrong'?L('The name or PIN is wrong.','El nombre o el PIN no es correcto.')+(r.left?' '+L(`${r.left} tries left.`,`Te quedan ${r.left} intentos.`):'')
     :r.e==='locked'?L(`Too many wrong tries. Please wait ${r.wait||15} minutes and try again.`,`Demasiados intentos. Espera ${r.wait||15} minutos y vuelve a intentarlo.`)
