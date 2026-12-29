@@ -88,6 +88,9 @@ const IDLE_MS = 75e3;            // no sign of the device in use for this long: 
 const DEVICES = 8;               // devices that can stay signed in to one account
 // player numbers page (/stats?k=…): only the key's fingerprint is kept here, never the key itself
 const STATS_KEY = '1ebf07b2ba5519fa44cf53a25ec0075c1dff0239814ac9fb6cbef2137af620c9';
+// the page also asks for a PIN that the owner picks on the page itself; only its scrambled form is stored
+const OWN_OPEN = 15 * 60e3;      // the page locks itself again after this long without use
+const OWN_RESET = 1;             // forgotten PIN: raise this number and the page asks for a new one
 const GAP_MAX = 90e3;            // a "still here" signal counts at most this much play time since the last one
 const TZ = 'America/Toronto';    // days are counted in this time zone
 const dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
@@ -240,7 +243,7 @@ export class Accounts {
 
   async fetch(request) {
     const u = new URL(request.url);
-    if (u.pathname === '/stats') return this.statsPage(u);
+    if (u.pathname === '/stats') return this.statsPage(u, request);
     if (request.method !== 'POST') return json({ e: 'method' }, 405);
     const op = u.pathname.slice(5);
     let b;
@@ -406,7 +409,7 @@ export class Accounts {
   }
 
   // ---------- the owner's private page: a list of players, and one player's history. Reading only: nothing on it changes an account ----------
-  async statsPage(u) {
+  async statsPage(u, request) {
     const nope = () => new Response('Not found', { status: 404 });
     if (!(await sha(u.searchParams.get('k') || '') === STATS_KEY)) return nope();
     const st = this.state.storage, now = Date.now(), K = encodeURIComponent(u.searchParams.get('k'));
@@ -420,6 +423,7 @@ export class Accounts {
     const dayName = t => { const d = dayOf(t); return (d === today ? 'Today · ' : d === yest ? 'Yesterday · ' : '') + fmt(t, { weekday: 'short', month: 'short', day: 'numeric' }); };
     const ago = t => { if (!t) return 'No visits yet'; const m = Math.floor((now - t) / 60000); return m < 5 ? 'Playing now' : m < 60 ? m + ' min ago' : dayOf(t) === today ? 'Today, ' + clock(t) : dayOf(t) === yest ? 'Yesterday, ' + clock(t) : fmt(t, { month: 'short', day: 'numeric' }); };
     const dateName = d => fmt(Date.parse(d + 'T17:00:00Z'), { weekday: 'short', month: 'short', day: 'numeric' });
+    let keep = ''; // while the page is open, each view keeps it open a little longer
     const page = (title, body, script = '') => new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>
 *{box-sizing:border-box}body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#0b1126;color:#eef1fb}main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:26px;margin:0;color:#ffd977}h2{font-size:18px;margin:30px 0 10px;color:#ffd977}a{color:inherit;text-decoration:none}.m{color:#a9b3d4;font-size:14px}
@@ -431,8 +435,40 @@ input{width:100%;font:inherit;font-size:17px;padding:13px 16px;border-radius:12p
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dd{background:#151d3d;border:1px solid #2a3564;border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;color:#a9b3d4}.dd b{display:block;font-size:15px;color:#67708f}.dd.y{background:#10301f;border-color:#2f7a50}.dd.y b{color:#8ff0b5}
 .f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.f button{font:inherit;font-size:15px;padding:9px 15px;border-radius:99px;border:1px solid #3b4980;background:#151d3d;color:#eef1fb;cursor:pointer}.f button.on{background:#ffd977;border-color:#ffd977;color:#1b1500;font-weight:600}
 h3{font-size:14px;color:#a9b3d4;margin:20px 0 6px;font-weight:600}.e{display:flex;gap:12px;padding:11px 14px;background:#151d3d;border:1px solid #2a3564;border-radius:12px;margin-top:6px}.e.w{background:#3a1620;border-color:#a8414f}.e .ic{font-size:20px;width:26px;text-align:center}.e .tx{flex:1;min-width:0}.e .tx small{display:block;color:#a9b3d4;font-size:13px}.e .am{text-align:right;white-space:nowrap}.e .am small{display:block;color:#a9b3d4;font-size:13px}.up{color:#8ff0b5}.dn{color:#ff9aa5}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a3564;vertical-align:top}th{color:#a9b3d4;font-weight:600}.sc{overflow-x:auto;background:#151d3d;border:1px solid #2a3564;border-radius:12px}td:first-child{white-space:nowrap}@media(max-width:520px){.days{gap:4px}.dd{font-size:11px;padding:7px 0;white-space:nowrap}.dd b{font-size:12.5px;letter-spacing:-.2px}}[hidden]{display:none!important}
-</style></head><body><main>${body}</main>${script ? '<script>' + script + '</script>' : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a3564;vertical-align:top}th{color:#a9b3d4;font-weight:600}.sc{overflow-x:auto;background:#151d3d;border:1px solid #2a3564;border-radius:12px}td:first-child{white-space:nowrap}@media(max-width:520px){.days{gap:4px}.dd{font-size:11px;padding:7px 0;white-space:nowrap}.dd b{font-size:12.5px;letter-spacing:-.2px}}.top{float:right;margin:0}button{font:inherit}.top button{padding:9px 15px;border:1px solid #3b4980;border-radius:12px;background:#151d3d;color:#eef1fb;cursor:pointer}.door{max-width:360px;margin:8vh auto 0;text-align:center}.door .lk{font-size:40px}.door .lb{display:block;text-align:left;margin-top:14px;color:#a9b3d4;font-size:14px}.door .pn{margin-top:5px;text-align:center;letter-spacing:8px;font-size:22px}.door>button{width:100%;margin:18px 0;min-height:50px;border:0;border-radius:12px;background:#ffd977;color:#1b1500;font-weight:700;font-size:17px;cursor:pointer}[hidden]{display:none!important}
+</style></head><body><main>${body}</main>${script ? '<script>' + script + '</script>' : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...(keep ? { 'set-cookie': keep } : {}) } });
+
+    // ----- the PIN: chosen on the first visit, then asked for whenever the page has been closed or left alone -----
+    const own = (await st.get('own')) || {}, home = '/stats?k=' + K, cookie = (v, age) => `jh_own=${v}; Path=/stats; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
+    if (own.reset !== OWN_RESET) { for (const x of Object.keys(own)) delete own[x]; own.reset = OWN_RESET; }
+    const tok = (/(?:^|;\s*)jh_own=([a-f0-9]{48})(?:;|$)/.exec(request.headers.get('Cookie') || '') || [])[1], th = tok ? await sha(tok) : '';
+    own.ses = (own.ses || []).filter(x => x.e > now);
+    const here = th && own.ses.find(x => same(x.h, th));
+    const go = (to, c) => new Response(null, { status: 303, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', ...(c ? { 'set-cookie': c } : {}) } });
+    const setPin = async pin => { own.salt = rand(16); own.hash = await pinHash(pin, own.salt); };
+    const open = async () => { const t = rand(24); own.ses = [{ h: await sha(t), e: now + OWN_OPEN }, ...own.ses].slice(0, 4); own.fails = 0; own.lock = 0; await st.put('own', own); return cookie(t, OWN_OPEN / 1000); };
+    const field = (n, l, ac, f) => `<label class="lb">${l}<input class="pn" name="${n}" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required autocomplete="${ac}"${f ? ' autofocus' : ''}></label>`;
+    const door = (h, sub, op, fields, btn, err, foot = '') => page('JACK ½ players', `<form class="door" method="post" action="${home}"><div class="lk">🔒</div><h1>${h}</h1><p class="m">${sub}</p>${err ? `<div class="box bad" role="alert">${err}</div>` : ''}<input type="hidden" name="op" value="${op}">${fields}<button>${btn}</button>${foot}</form>`);
+    const askPin = err => door('Enter your PIN', 'This page is only for you.', 'pin', field('pin', 'PIN', 'current-password', 1), 'Open', err);
+    const newPin = err => door('Choose a PIN', 'Pick 4 to 8 numbers. You’ll type them to open this page. Use a different PIN from your game account.', 'set', field('pin', 'New PIN', 'new-password', 1) + field('pin2', 'Type it again', 'new-password'), 'Save PIN', err);
+    const chgPin = err => door('Change your PIN', 'Pick 4 to 8 numbers.', 'chg', field('old', 'PIN you use now', 'current-password', 1) + field('pin', 'New PIN', 'new-password') + field('pin2', 'Type the new PIN again', 'new-password'), 'Save new PIN', err, `<a class="back" href="${home}">← Back</a>`);
+    const waits = () => `Too many wrong tries. Please wait ${Math.ceil((own.lock - now) / 60000)} minutes.`;
+    const tryPin = async v => { if (own.lock > now) return waits(); if (same(await pinHash(v, own.salt), own.hash)) return ''; own.fails = (own.fails || 0) + 1; if (own.fails >= MAX_FAILS) { own.fails = 0; own.lock = now + LOCK_MS; } await st.put('own', own); return own.lock > now ? waits() : `That PIN is wrong. ${many(MAX_FAILS - own.fails, 'try').replace('trys', 'tries')} left.`; };
+    if (request.method === 'POST') {
+      const body = await request.text(), f = new URLSearchParams(body.length < 500 ? body : ''), op = f.get('op'), v = f.get('pin') || '', OK = /^\d{4,8}$/;
+      const bad = !OK.test(v) ? 'Use only numbers, 4 to 8 of them.' : v !== f.get('pin2') ? 'The two PINs don’t match.' : /^(\d)\1+$/.test(v) || '0123456789'.includes(v) || '9876543210'.includes(v) ? 'That one is too easy to guess. Please pick another.' : '';
+      if (op === 'set' && !own.hash) { if (bad) return newPin(bad); await setPin(v); return go(home, await open()); }
+      if (op === 'pin' && own.hash) { const e = await tryPin(v); return e ? askPin(e) : go(home, await open()); }
+      if (op === 'chg' && here) { const e = bad || await tryPin(f.get('old') || ''); if (e) return chgPin(e); await setPin(v); own.ses = []; return go(home, await open()); }
+      if (op === 'lock') { own.ses = own.ses.filter(x => x !== here); await st.put('own', own); return go(home, cookie('', 0)); }
+      return go(home);
+    }
+    if (!own.hash) return newPin();
+    if (!here) return askPin();
+    if (here.e - now < OWN_OPEN - 60e3) { here.e = now + OWN_OPEN; await st.put('own', own); }
+    keep = cookie(tok, OWN_OPEN / 1000);
+    if (u.searchParams.has('pin')) return chgPin();
+    const lockBtn = `<form class="top" method="post" action="${home}"><input type="hidden" name="op" value="lock"><button>🔒 Lock</button></form>`;
 
     // ----- one player -----
     if (u.searchParams.has('p')) {
@@ -477,7 +513,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
       }
       const F = [['', 'Everything'], ['day', '🎁 Daily rewards'], ['whl', '🎡 Wheel'], ['tb', '🎲 Tables'], ['pk', '🃏 Packs'], ['oth', '🏅 Bonuses'], ['acc', '🔑 Account'], ['chk', '⚠️ To check' + (odd ? ` (${odd})` : '')]];
       const tile = (b, s) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`;
-      return page(esc(rec.name) + ' · JACK ½', `<a class="back" href="/stats?k=${K}">← All players</a><h1>${esc(rec.name)}</h1><div class="m">Joined ${fmt(rec.made, { month: 'short', day: 'numeric', year: 'numeric' })} · Last seen: ${ago(act.last)} · ${dur(act.ms)} played</div>
+      return page(esc(rec.name) + ' · JACK ½', `${lockBtn}<a class="back" href="/stats?k=${K}">← All players</a><h1>${esc(rec.name)}</h1><div class="m">Joined ${fmt(rec.made, { month: 'short', day: 'numeric', year: 'numeric' })} · Last seen: ${ago(act.last)} · ${dur(act.ms)} played</div>
 <div class="tiles">${tile(num(d.bank), 'chips now')}${tile(dy.l ? 'Day ' + dy.s : '–', dy.l ? 'last daily reward, ' + dateName(dy.l) : 'no daily reward yet')}${tile(num(d.st && d.st.h), 'hands played')}${tile(num((iv.c | 0) + (iv.r | 0) + (iv.l | 0)), 'free packs not opened')}</div>
 <h2>Daily rewards, last 14 days</h2><div class="days">${cal.join('')}</div>${probs.length ? `<div class="box bad"><b>Something to look at</b><br>${probs.map(esc).join('<br>')}</div>` : claims.length ? '<div class="box good">No skipped or repeated rewards.</div>' : '<div class="box info">No daily reward claimed since the history started.</div>'}
 <h2>History</h2><div class="f" id="f">${F.map(([g, t], i) => `<button data-f="${g}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div><div id="l">${rows.join('') || '<div class="box info">Nothing recorded yet. The history starts the next time this player plays.</div>'}</div><div class="box info" id="no" hidden>Nothing of this kind yet.</div>`,
@@ -494,10 +530,10 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
     const tile = (t, o) => `<div class="tile"><b>${num(o.a + o.g)}</b><span>${t}<br>${o.a} with an account, ${o.g} guests<br>${dur(o.ms)} played</span></div>`;
     const list = signed.map(({ r, a }) => { const dy = (r.data && r.data.alb && r.data.alb.day) || {}; return `<a class="p" href="/stats?k=${K}&amp;p=${encodeURIComponent(r.name)}" data-n="${esc(r.name.toLowerCase())}"><div class="n"><b>${esc(r.name)}</b><div class="m">${ago(a.last)} · ${dur(a.ms)} played</div></div><div class="c"><b>${num(r.data && r.data.bank)}</b><div class="m">${dy.l ? 'Reward Day ' + dy.s : 'No rewards yet'}</div></div><i>›</i></a>`; }).join('');
     const drows = days.slice(0, 14).map(([k, d]) => `<tr><td>${dateName(k)}</td><td>${Object.keys(d.a).length}</td><td>${Object.keys(d.g).length}</td><td>${dur(d.ms)}</td><td>${Object.keys(d.a).map(esc).join(', ')}</td></tr>`).join('');
-    return page('JACK ½ players', `<h1>JACK ½ players</h1><div class="m">Updated ${clock(now)}, Toronto time. This page only shows things. It can’t change anyone’s account.</div>
+    return page('JACK ½ players', `${lockBtn}<h1>JACK ½ players</h1><div class="m">Updated ${clock(now)}, Toronto time. This page only shows things. It can’t change anyone’s account.</div>
 <h2>Accounts (${signed.length})</h2><input id="q" type="search" placeholder="Type a player’s name" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="l">${list || '<div class="box info">No accounts yet.</div>'}</div><div class="box info" id="no" hidden>No player with that name.</div>
 <h2>How many people play</h2><div class="tiles">${tile('today', sum(1))}${tile('last 7 days', sum(7))}${tile('last 30 days', sum(30))}<div class="tile"><b>${num(guests.length)}</b><span>guest devices, all time<br>${dur(guests.reduce((t, g) => t + (g.ms || 0), 0))} played</span></div></div>
-<h2>Day by day</h2><div class="sc"><table><tr><th>Day</th><th>Accounts</th><th>Guests</th><th>Time played</th><th>Who</th></tr>${drows}</table></div>`,
+<h2>Day by day</h2><div class="sc"><table><tr><th>Day</th><th>Accounts</th><th>Guests</th><th>Time played</th><th>Who</th></tr>${drows}</table></div><p><a class="back" style="margin-top:24px" href="${home}&amp;pin=1">🔑 Change this page’s PIN</a></p>`,
     `document.getElementById('q').oninput=function(){var v=this.value.trim().toLowerCase(),any=false;document.querySelectorAll('.p').forEach(function(x){x.hidden=x.dataset.n.indexOf(v)<0;if(!x.hidden)any=true});document.getElementById('no').hidden=any}`);
   }
 }
