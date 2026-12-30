@@ -61,7 +61,7 @@ body.tbl #stage{box-shadow:none}
  /* show it only while the game is on its welcome screens */
  setInterval(()=>{let on=false;try{const d=st.contentDocument;on=!!(d&&d.querySelector('#onb.on'))}catch(e){}if(on&&!wx){wx=1;for(const i of['ext','extT','extB'])document.getElementById(i).style.backgroundImage='url(/gfx/casino/welcome_ext.webp)'}/* only new players see the welcome picture, so only they download it */document.getElementById('ext').classList.toggle('on',on);document.body.classList.toggle('wel',on);
   let art='';try{const b=st.contentDocument.body;const d=st.contentDocument,w=d.getElementById('wel'),lb=d.getElementById('lobby');if(!on&&b.classList.contains('art')&&!(w&&getComputedStyle(w).display!=='none')&&!(lb&&lb.classList.contains('on')))art=b.dataset.art||''}catch(e){}
-  const tx=document.getElementById('tx'),img=art?`/gfx/table/${({e:'exp2',h:'hr',v:'vip2'})[art]||'beg2'}_ext.webp`:'';if(img&&tx.dataset.img!==img){tx.style.backgroundImage=`url(${img})`;tx.dataset.img=img}
+  const tx=document.getElementById('tx'),img=art?`/gfx/table/${({e:'exp2',h:'hr',v:'vip2',p:'priv'})[art]||'beg2'}_ext.webp`:'';if(img&&tx.dataset.img!==img){tx.style.backgroundImage=`url(${img})`;tx.dataset.img=img}
   tx.classList.toggle('on',!!art);document.body.classList.toggle('tbl',!!art)},400);
  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
  /* no pinch zoom on the page around the game */
