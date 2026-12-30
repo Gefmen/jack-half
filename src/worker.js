@@ -187,6 +187,7 @@ const DEVICES = 8;               // devices that can stay signed in to one accou
 const FR_MAX = 100;              // friends per account
 const FR_ASKS = 50;              // open requests, sent or received
 const FR_HOUR = 30;              // names an account can try to add per hour
+const FR_LOOKS = 200;            // searches while typing, per account per hour
 const ON_MS = 50e3;              // heard from within this time (and on screen): online
 const INV_MS = 5 * 60e3;         // an invite to a table can be answered for this long
 const INV_GAP = 15e3;            // between two invites to the same friend
@@ -367,6 +368,19 @@ export class Accounts {
       for (const i of F.q) { const x = await this.byId(i); if (x) q.push({ i, ...this.face(x.rec) }); }
       for (const i of F.o) { const x = await this.byId(i); if (x) o.push({ i, n: x.rec.name }); } // not friends yet: nothing but the name
       return json({ ok: 1, me: rec.name, f, q, o });
+    }
+    // the search box: players whose name starts with what was typed (3 letters or more). Only the name, face and flag, never if they're online
+    if (op === 'fsr') {
+      const s = cleanName(b.s).toLowerCase(), h = Math.floor(now / 3600e3); if (s.length < 3 || s.length > 12 || !/^[\p{L}\p{N} ._-]+$/u.test(s)) return json({ ok: 1, r: [] });
+      if (!F.lk || F.lk[0] !== h) F.lk = [h, 0]; if (F.lk[1] >= FR_LOOKS) return json({ e: 'slow' }, 429); F.lk[1]++; await st.put('fr:' + me, F);
+      const hit = [...await st.list({ prefix: 'u:' + s, limit: 7 })], mv = await st.get('m:' + s); // an old name still finds its owner
+      if (typeof mv === 'string' && !hit.some(([q]) => q === mv)) { const x = await st.get(mv); if (x) hit.unshift([mv, x]); }
+      hit.sort((x, y) => (y[0] === 'u:' + s) - (x[0] === 'u:' + s));
+      const r = hit.slice(0, 7).map(([q, x]) => ({ ...this.face(x), st: q === k ? 'me' : F.f.includes(x.lid) ? 'f' : F.o.includes(x.lid) ? 'o' : F.q.includes(x.lid) ? 'q' : '', ...(x.lid && F.q.includes(x.lid) ? { i: x.lid } : {}) })).slice(0, 6);
+      return json({ ok: 1, r });
+    }
+    if (op === 'fsp') { // the photo of a player found with the search
+      const x = await st.get('u:' + cleanName(b.n).toLowerCase()), d = x && x.data; return json({ ok: 1, ph: d && d.avph && d.ph ? d.ph : '' });
     }
     if (op === 'fadd') {
       F.as = F.as.filter(t => now - t < 3600e3); if (F.as.length >= FR_HOUR) return json({ e: 'slow' }, 429);
@@ -566,7 +580,7 @@ export class Accounts {
     }
     // the device in use was put away: another one may carry on right away
     if (op === 'away') { if (mineNow) { this.live.delete(k); if (rec.lid) this.mark(rec.lid, dv, 0); } return json({ ok: 1 }); }
-    if (['fr', 'fadd', 'fok', 'fno', 'fdel', 'fph', 'finv', 'finr'].includes(op)) return this.friendOp(op, b, k, rec, now);
+    if (['fr', 'fsr', 'fsp', 'fadd', 'fok', 'fno', 'fdel', 'fph', 'finv', 'finr'].includes(op)) return this.friendOp(op, b, k, rec, now);
     if (op === 'others') {
       const n = rec.toks.length - 1;
       rec.toks = rec.toks.filter(t => same(t, th)); rec.act = dv;
