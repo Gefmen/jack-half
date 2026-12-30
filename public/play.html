@@ -1313,6 +1313,11 @@ html.lobon.inpage{background:transparent!important}html.lobon #gfxbg{display:non
 #lobby.hs .lbpl{background:linear-gradient(#25200f,#060504);border-color:#f0cf7a}#lobby.hs .lbnm{text-transform:uppercase;letter-spacing:1.6px;font-size:21px;line-height:1.3}
 #lobby.hs .lbgo:not(:disabled){background:linear-gradient(#3a3120,#15110a 50%,#050403);border-color:#f6d987;color:#ffe08a;text-transform:uppercase;letter-spacing:2px;font-size:23px;text-shadow:0 2px 2px #000;box-shadow:inset 0 1px 0 rgba(255,236,180,.55),0 6px 14px rgba(0,0,0,.8),0 0 24px rgba(255,205,100,.42)}
 #lobby.hs .lbgos.two .lbgo:not(:disabled){font-size:17px;letter-spacing:1.2px}#lobby.hs .lbgo.dk:not(:disabled){border-color:#a8905c;color:#e2d3a8;box-shadow:inset 0 1px 0 rgba(255,236,180,.3),0 5px 12px rgba(0,0,0,.7)}
+.achtoast[data-mpn] b{display:inline;font-size:inherit}
+/* back to the friends' table you left */
+.lbback{position:absolute;left:var(--il);bottom:calc(63px + var(--ib));display:flex;align-items:center;max-width:212px;border-radius:14px;border:1.8px solid #ffd977;background:linear-gradient(#17402a,#08180f);box-shadow:0 5px 14px rgba(0,0,0,.75),0 0 18px rgba(120,230,150,.3);animation:lbbk 2.2s ease-in-out infinite;z-index:2}@keyframes lbbk{50%{box-shadow:0 5px 14px rgba(0,0,0,.75),0 0 26px rgba(120,230,150,.65)}}
+#lobby .lbback button{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 2px 7px 9px;text-align:left}#lobby .lbback .x{flex:none;width:30px;height:42px;padding:0;justify-content:center;font-size:13px;color:#b9cdbf}.lbback .uic{width:24px;height:24px;flex:none;margin:0}
+.lbback span{min-width:0}.lbback small,.lbback b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbback small{font-size:10.8px;font-weight:600;color:#cfe8d6}.lbback b{font-size:13.2px;font-weight:800;color:#fff}
 /* walking into a room */
 #lobby.wk{pointer-events:none}#lobby.wk>*{opacity:0!important;transition:opacity .16s linear}
 </style><style id="acctfx">
@@ -1579,7 +1584,8 @@ html:root{padding:0!important}
    /* open a new table, or find one by its code or its invite link */
    async table(op,b){try{const r=await fetch('/api/table/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});let j={};try{j=await r.json()}catch(e){}if(!j.ok&&!j.e)j.e='net';return j}catch(e){return{e:'net'}}},
    go(t){if(to&&t&&to.id===t.id)return;drop();to=t||null;tries=0;if(to)open()},
-   leave(end){if(end&&ws&&ws.readyState===1)try{ws.send(JSON.stringify({t:'end'}))}catch(e){}to=null;drop()},
+   /* say goodbye first, and keep the line a moment longer so everyone gets it */
+   leave(end){const w=ws;if(w&&w.readyState===1)try{if(end)w.send(JSON.stringify({t:'end'}));else{clearTimeout(sendT);flush();ws=null;setTimeout(()=>{try{w.close()}catch(e){}},400)}}catch(e){}to=null;drop()},
    onEnd(fn){E.add(fn)},
    presence(patch){for(const k in patch){if(patch[k]===null)delete me[k];else me[k]=JSON.parse(JSON.stringify(patch[k]))}if(to)queue();notify();return Promise.resolve()},
    onPeers(fn){L.add(fn);notify();return()=>L.delete(fn)},onConnection(fn){C.add(fn);setTimeout(()=>fn(conn),0);return()=>C.delete(fn)},
@@ -1741,7 +1747,7 @@ function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=0,b=
   <button class="lbarr l" data-lb="l" aria-label="${L('Previous room','Sala anterior')}"><svg viewBox="0 0 19 32"><path d="M16 3 4 16l12 13" fill="none" stroke="#ffe08a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lbarr r" data-lb="r" aria-label="${L('Next room','Sala siguiente')}"><svg viewBox="0 0 19 32"><path d="M3 3l12 13L3 29" fill="none" stroke="#ffe08a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="lbinfo" aria-live="polite">${info()}</div><div class="lbdots">${LROOMS.map((_,i)=>`<i data-go="${i}" class="${i===cur?'on':''}"></i>`).join('')}</div>
   <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><span class="lbav"><svg class="av" viewBox="0 7 60 60">${meAvSvg('lbme')}</svg></span><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><span class="lbch"><img src="gfx/table/chipi.webp" alt="" aria-hidden="true">${fmtN(b)}<em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em></span></div></button><button class="lbfr" data-lb="fr"><i class="uic u-friends"></i>${L('Friends','Amigos')}</button></div>`;
-  RV.show(cur,lockd,rn,!fm);pre()};
+  RV.show(cur,lockd,rn,!fm);pre();tblPill(o)};
  /* the words change as the next room arrives */
  const go2=k=>{LBR=cur;const x=o.querySelector('.lbinfo');if(x){x.style.opacity='';x.classList.add('sw')}o.querySelectorAll('.lbdots i').forEach((q,j)=>q.classList.toggle('on',j===cur));RV.step(k,()=>{const y=o.querySelector('.lbinfo');if(y){y.innerHTML=info();y.classList.remove('sw')}});pre()};
  const step=k=>{if(busy)return;cur=(cur+k+LROOMS.length)%LROOMS.length;go2(k)};
@@ -1914,7 +1920,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 30, 2026 · 4:59 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 30, 2026 · 4:59 PM</p>'),0,-1);
+async function settings(){for(;;){const on=x=>x?L('On','Activado'):L('Off','Desactivado'),r=await ask(L('Settings','Configuración'),[L(`<i class="uic u-sound"></i>Sound: ${on(SND)}`,`<i class="uic u-sound"></i>Sonido: ${on(SND)}`),L(`<i class="uic u-music"></i>Music: ${on(LMON)}`,`<i class="uic u-music"></i>Música: ${on(LMON)}`),L('<i class="uic u-globe"></i>Language: English','<i class="uic u-globe"></i>Idioma: Español'),L(`<i class="uic u-robot"></i>Bot speed: ${BSPD===1?'Normal':BSPD+'×'}`,`<i class="uic u-robot"></i>Velocidad de bots: ${BSPD===1?'Normal':BSPD+'×'}`),L(`<i class="uic u-tips"></i>Tips: ${on(TIPON)}`,`<i class="uic u-tips"></i>Consejos: ${on(TIPON)}`),L(`<i class="uic u-mic"></i>Jackie’s voice: ${on(VOON)}`,`<i class="uic u-mic"></i>Voz de Jackie: ${on(VOON)}`),L('<i class="uic u-help"></i>Help & rules','<i class="uic u-help"></i>Ayuda y reglas'),...(window.acctInGame&&!acctInGame()?[acctSettingsLabel()]:[]),L('Back','Volver')],L('<p>Tap a setting to change it.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Version: Dec 30, 2026 · 5:33 PM</p>','<p>Toca una opción para cambiarla.</p><p style="opacity:.55;font-size:12px;margin-top:10px">Versión: Dec 30, 2026 · 5:33 PM</p>'),0,-1);
  if(r===-1)return 'x';if(r===0){SND=!SND;if(SND)sfx('click')}else if(r===1){LMON=!LMON;try{localStorage.setItem('jh_lmus',LMON?'1':'0')}catch(e){}}else if(r===2)setLang(ES()?'en':'es');else if(r===3)BSPD=BSPD%3+1;else if(r===4){TIPON=!TIPON;try{localStorage.setItem('jh_tipson',TIPON?'1':'0')}catch(e){}}else if(r===5){VOON=!VOON;try{localStorage.setItem('jh_vo',VOON?'1':'0')}catch(e){}if(!VOON)voStop()}else if(r===6){try{await helpMenu()}catch(e){}continue}else if(r===7&&window.acctInGame&&!acctInGame()){await acctSettings();continue}else return;applySettings();saveS();if(G)render()}}
 function say(p,t){p.acts=p.acts||[];p.acts.push(t);p.last=t;p.lc=/^(Raise|Bet)|, Raise/.test(t)?'r':/^Call/.test(t)?'c':/^All-in/.test(t)?'a':/^Check/.test(t)?'k':/^Fold/.test(t)?'f':/^Hit/.test(t)?'h':'s'}
 function pay(p,x,ante){x=Math.max(0,Math.min(x,p.chips));p.chips-=x;p.inv+=x;if(!ante){p.bet+=x;if(x>0)betSnd(p,x)}if(x>0)chipFly('p'+P.indexOf(p),'cl',Math.min(4,1+(x/G.ante/4|0)))}
@@ -3318,12 +3324,28 @@ function mpClock(){if(!MP.on||!G||!G.hres||!MPS.dl)return;const s=Math.ceil((MPS
 function mpActive(){if(MPS.tb)return{pid:MPS.pid,tb:MPS.tb,me:1};
  for(const p of MPS.peers.values()){const tb=p.presence.tb;if(tb&&typeof tb==='object'&&['lobby','play','over'].includes(tb.st))return{pid:p.presence.pid,tb,peer:p}}return null}
 function mpShown(){if(MPS.joined){const p=MPS.peers.get(MPS.joined),tb=p&&p.presence.tb;return tb&&typeof tb==='object'?{pid:MPS.joined,tb,peer:p}:null}if(MPS.tb)return{pid:MPS.pid,tb:MPS.tb,me:1};return mpActive()}
-function mpTick(){if(MPS.tb)mpHostTick();else mpCliTick();mpUI()}
+function mpTick(){if(MPS.tb)mpHostTick();else mpCliTick();mpRoomNews();mpUI()}
 
 /* ---------- opening, finding and leaving a table ---------- */
 const TBK='jh_tbl';
 /* a friend's tab remembers its table, so a refresh goes straight back to it */
-function tblSave(){try{if(MPS.tbl&&!MPS.tbl.key&&!MPS.inv)sessionStorage.setItem(TBK,JSON.stringify({id:MPS.tbl.id,w:MPS.w?1:0,t:Date.now()}));else sessionStorage.removeItem(TBK)}catch(e){}}
+function tblSave(){try{if(MPS.tbl&&!MPS.tbl.key&&!MPS.inv)sessionStorage.setItem(TBK,JSON.stringify({id:MPS.tbl.id,w:MPS.w?1:0,t:Date.now()}));else sessionStorage.removeItem(TBK)}catch(e){}
+ try{if(MPS.tbl&&!MPS.tbl.key&&!MPS.inv)localStorage.setItem(TBB,JSON.stringify({id:MPS.tbl.id,w:MPS.w?1:0,h:MPS.hn||'',t:Date.now(),l:0}))}catch(e){}}
+/* the last friends' table, for the way back: l 1 = left on purpose (a button in the lobby), 0 = still there when the game was closed (it asks) */
+const TBB='jh_tblb',tblRec=()=>{try{const o=JSON.parse(localStorage.getItem(TBB)||'null');return o&&/^[a-f0-9]{16}$/.test(o.id)&&Date.now()-o.t<12*3600e3?o:null}catch(e){return null}};
+function tblMark(l){const o=tblRec();try{if(o&&l!=null)localStorage.setItem(TBB,JSON.stringify({...o,l}));else localStorage.removeItem(TBB)}catch(e){}}
+function tblGo(o){const p=document.querySelector('.lbback');if(p)p.remove();MPS.hn=o.h||'';lbClose();mpLob(true);mpFind({id:o.id},o.w).then(r=>{if(r&&!r.ok&&r.e==='none')tblMark()})}
+/* the game was closed while sitting at a friends' table: ask once the lobby is there */
+async function tblAsk(o){const r=await ROOM.table('find',{id:o.id});if(!r.ok){if(r.e==='none')tblMark();return}window.__dseen=1;
+ const iv=setInterval(async()=>{const a=$('albhost');if(MPS.tbl||MPS.tb){clearInterval(iv);return}if($('onb').classList.contains('on')||$('modal').classList.contains('on')||!$('lobby').classList.contains('on')||$('acheld')||a&&a.style.display!=='none')return;clearInterval(iv);
+  const i=await mpTell(o.h?L(`${o.h}’s table is still open!`,`¡La mesa de ${o.h} sigue abierta!`):L('Your table is still open!','¡Tu mesa sigue abierta!'),[L('Go back to the table','Volver a la mesa'),L('Not now','Ahora no')],`<p>${o.w?L('You were watching this game.','Estabas mirando esta partida.'):L('Your seat and your chips are saved.','Tu asiento y tus fichas están guardados.')}</p>`);
+  if(i===0)tblGo(o);else{tblMark(1);if(window.__lbDraw)__lbDraw()}},300)}
+/* the button in the lobby: back to the table you left, while it is still open */
+let BKO=null;function tblPill(box){const o=tblRec();if(!o||!o.l||!ROOM||!ROOM.table||MPS.tbl||MPS.tb||!box)return;
+ const put=()=>{if(!box.classList.contains('on')||box.querySelector('.lbback')||MPS.tbl||MPS.tb)return;const d=document.createElement('div');d.className='lbback';d.innerHTML=`<button data-bk="1"><i class="uic u-friends"></i><span><small>${o.h?L(`${o.h}’s table is open`,`La mesa de ${o.h} está abierta`):L('Your table is open','Tu mesa está abierta')}</small><b>${L('Go back to the table','Volver a la mesa')}</b></span></button><button class="x" data-bk="0" aria-label="${L('Hide','Ocultar')}">✕</button>`;
+  d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-bk]');if(!b)return;sfx('click');if(b.dataset.bk==='1')tblGo(o);else{tblMark();d.remove()}};box.append(d)};
+ if(BKO&&BKO.id===o.id&&Date.now()-BKO.t<20e3)return put();
+ ROOM.table('find',{id:o.id}).then(r=>{if(r.ok){BKO={id:o.id,t:Date.now()};put();clearTimeout(tblPill.t);tblPill.t=setTimeout(()=>{const p=document.querySelector('.lbback');if(p&&p.isConnected){p.remove();BKO=null;tblPill(box)}},25e3)}else if(r.e==='none')tblMark()})}
 const tblLink=()=>MPS.tbl?location.origin+'/?t='+MPS.tbl.id:'';
 const tblErr=r=>r.e==='none'?L('No open table has that code. Check the numbers with your friend.','Ninguna mesa abierta tiene ese código. Revisa los números con tu amigo.')
  :r.e==='wait'?L(`Too many wrong codes. Wait ${r.wait} minutes, or open your friend’s invite link.`,`Demasiados códigos equivocados. Espera ${r.wait} minutos o abre el enlace de tu amigo.`)
@@ -3337,7 +3359,7 @@ async function mpFind(q,w){if(!ROOM||!ROOM.table||MPS.busyT)return;MPS.err='';MP
 /* connected, but the host never shows up */
 function mpNoHost(id){setTimeout(()=>{if(!MPS.tbl||MPS.tbl.id!==id||MPS.joined||!(MPS.wj||MPS.inv))return;const inv=MPS.inv;mpUnjoin();const t=L('The host isn’t answering right now. Ask them to open the game, then try again.','El anfitrión no responde. Pídele que abra el juego e inténtalo de nuevo.');if(inv)mpTell(L('Can’t reach the table','No se encuentra la mesa'),null,`<p>${t}</p>`);else{MPS.err=t;mpUI()}},15000)}
 /* after a refresh: back to the same table */
-function mpReturn(){let o=null;try{o=JSON.parse(sessionStorage.getItem(TBK)||'null')}catch(e){}if(!o||!/^[a-f0-9]{16}$/.test(o.id)||Date.now()-o.t>3*3600e3)return;window.__dseen=1;lbClose();mpLob(true);mpFind({id:o.id},o.w)}
+function mpReturn(){let o=null;try{o=JSON.parse(sessionStorage.getItem(TBK)||'null')}catch(e){}if(!o||!/^[a-f0-9]{16}$/.test(o.id)||Date.now()-o.t>3*3600e3){const l=tblRec();if(l&&!l.l)tblAsk(l);else if(l&&window.__lbDraw)__lbDraw();return}window.__dseen=1;lbClose();mpLob(true);mpFind({id:o.id},o.w)}
 /* invited by link: wait until the welcome screens are done and the lobby is there, then ask */
 function mpInviteWait(){const iv=setInterval(()=>{if($('onb').classList.contains('on')||$('modal').classList.contains('on')||!$('lobby').classList.contains('on'))return;clearInterval(iv);mpInvite(INVITE)},300)}
 async function mpInvite(id){const r=await ROOM.table('find',{id});if(!r.ok)return mpTell(r.e==='none'?L('That table is closed','Esa mesa ya se cerró'):L('Something went wrong','Algo salió mal'),null,`<p>${r.e==='none'?L('Your friend’s table isn’t open anymore. Ask them for a new link.','La mesa de tu amigo ya no está abierta. Pídele un enlace nuevo.'):tblErr(r)}</p>`);
@@ -3410,12 +3432,21 @@ function mpHostTick(){if(MPS.tb.st==='lobby'){const b=JSON.stringify([MPS.tb.s,M
   if(a&&typeof a==='object'&&a.id===pd.id){const x=pd.chk(a);if(x!=null)pd.res(x);else if(pd.k==='t'&&MPS.ask){pd.id=MPS.ask.id=++MPS.askN;mpAfterRender()}}}
  let ch=false;
  for(let i=1;i<n;i++){const p=P[i];if(!p.hum||p.hum==='L')continue;const pe=MPS.peers.get(p.hum),here=!!(pe&&pe.presence.j===MPS.pid);if(here||!MPS.conn)p.missT=0;else if(!p.missT)p.missT=Date.now();
-  if(!here&&!p.dc&&MPS.conn&&Date.now()-p.missT>4000){p.dc=1;p.away=true;ch=true;G.log.push(L(`${p.n} left the table`,`${p.n} salió de la mesa`));if(MPS.pend&&MPS.pend.i===i)MPS.pend.away()}
-  else if(here&&p.dc){p.dc=0;if(!p.idle)p.away=false;ch=true;G.log.push(L(`${p.n} is back`,`${p.n} volvió`))}
+  const bye=!here&&!!(pe&&pe.presence.by);
+  if(!here&&!p.dc&&MPS.conn&&(bye||Date.now()-p.missT>4000)){p.dc=1;p.away=true;ch=true;G.log.push(bye?L(`${p.n} left the table`,`${p.n} salió de la mesa`):L(`${p.n} lost the connection`,`${p.n} perdió la conexión`));mpNews(p.n,bye?1:0,1);if(MPS.pend&&MPS.pend.i===i)MPS.pend.away()}
+  else if(here&&p.dc){p.dc=0;if(!p.idle)p.away=false;ch=true;G.log.push(L(`${p.n} is back`,`${p.n} volvió`));mpNews(p.n,2,1)}
   if(here&&p.idle&&mpNum(pe.presence.bk)!==p.bk0){p.idle=0;p.to=0;if(!p.dc)p.away=false;ch=true;G.log.push(L(`${p.n} is back`,`${p.n} volvió`))}}
  /* who is watching: shown next to the hand number, and in the game log when someone comes */
  {const sit=new Set(P.map(p=>p.hum)),vw=mpJoiners().filter(p=>!sit.has(p.presence.pid)).slice(0,12).map(mpNm),old=MPS.tb.v||[];if(JSON.stringify(vw)!==JSON.stringify(old)){vw.filter(x=>!old.includes(x)).forEach(x=>G.log.push(L(`👁 ${x} is watching`,`👁 ${x} está mirando`)));MPS.tb.v=vw;pres({tb:MPS.tb});ch=true}}
  if(ch)render()}
+/* the banner at the top: 1 left, 0 lost the connection, 2 is back. The host also passes it on to the other phones */
+function mpNews(nm,k,on){nm=cleanName(nm);if(!nm)return;if(on)mpEv(['w',nm,k]);const t=k===2?L(`**${nm}** is back!`,`¡**${nm}** volvió!`):k===3?L(`**${nm}** left the table.`,`**${nm}** salió de la mesa.`):k===1?L(`**${nm}** left the table. Their seat is saved if they come back.`,`**${nm}** salió de la mesa. Su asiento queda guardado por si vuelve.`):L(`**${nm}** lost the connection. Their seat is saved.`,`**${nm}** perdió la conexión. Su asiento queda guardado.`);
+ const b=document.createElement('div');b.className='achtoast tutmsg';b.dataset.mpn='1';b.innerHTML=`<i><i class="uic u-friends"></i></i><span>${mdB(t)}</span>`;toastQ(b,4500,1)}
+/* the same in the waiting room, before the game starts: seats that stay empty for a few seconds */
+let RW=null;function mpRoomNews(){const t=(MPS.tb||MPS.joined)&&MPS.tbl?mpShown():null;if(!t||t.tb.st!=='lobby'||!Array.isArray(t.tb.s)){RW=null;return}
+ const id=MPS.tbl.id,cur=new Map(t.tb.s.filter(x=>x&&x.p).map(x=>[x.p,cleanName(x.n)]));if(!RW||RW.id!==id)RW={id,m:new Map()};
+ for(const[p,nm]of RW.m)if(!cur.has(p)){RW.m.delete(p);if(p!==MPS.pid)setTimeout(()=>{const u=MPS.tbl&&MPS.tbl.id===id&&mpShown();if(u&&u.tb.st==='lobby'&&!(u.tb.s||[]).some(x=>x&&x.p===p)&&!(u.tb.v||[]).includes(nm))mpNews(nm,3)},3500)}
+ for(const[p,nm]of cur)RW.m.set(p,nm)}
 function mpSetIdle(i){const p=P[i],pe=MPS.peers.get(p.hum);p.idle=1;p.bk0=pe?mpNum(pe.presence.bk):0;p.away=true;G.log.push(L(`${p.n} is sitting out`,`${p.n} queda fuera por inactividad`))}
 function mpHandPre(g){mpSeatJoiners();if(mpOverCond())return false;
  if(P.filter(p=>p.chips>0&&!p.away).length<2){G.cur=-1;G.next=null;G.msg=L('Waiting for players to come back…','Esperando a que vuelvan los jugadores…');render();setTimeout(()=>{if(g===G)hand()},3000);return true}
@@ -3431,7 +3462,8 @@ function mpGameOver(){const live=P.filter(p=>p.chips>0).sort((a,b)=>b.chips-a.ch
  ask(wt,[L('Back to the lobby','Volver al lobby')],`<p>${L('Every other player is out of chips.','Los demás jugadores se quedaron sin fichas.')}</p>`).then(()=>{
   if(!MPS.tb)return;mpKill();MPS.tb.st='lobby';MPS.tb.t=Date.now();mpLobbySeats();pres({tb:MPS.tb,g:null,sec:null});$('wel').style.display='flex';mpLob(true)})}
 function mpLeave(){if(MP.host)return ask(L('Leave the table?','¿Salir de la mesa?'),[L('Leave and close the table','Salir y cerrar la mesa'),L('Stay','Quedarme')],`<p>${L('You are the host, so the game ends for everyone.','Eres el anfitrión, así que la partida termina para todos.')}</p>`).then(r=>{if(r===0){mpClose();$('wel').style.display='flex'}});
- mpUnjoin();mpKill();$('wel').style.display='flex'}
+ const go=()=>{if(MPS.tb||!MP.cli)return;mpUnjoin();mpKill();$('wel').style.display='flex'};if(MP.spec)return go();
+ return ask(L('Leave the table?','¿Salir de la mesa?'),[L('Leave','Salir'),L('Stay','Quedarme')],`<p>${L('If you’re in a hand, it’s folded. Your seat and your chips are saved, and you can come back from the lobby while the table is open.','Si estás en una mano, te retiras de ella. Tu asiento y tus fichas quedan guardados, y puedes volver desde el lobby mientras la mesa siga abierta.')}</p>`).then(r=>{if(r===0)go()})}
 
 /* a human seat's decision: the host's own buttons, or a request to a friend's device */
 function humanAct(i){if(!MP.on)return new Promise(r=>{G.hres=r;render();sfx('turn');vib(25)});
@@ -3475,9 +3507,9 @@ async function mpPublish(){MPS.pubT=0;if(!MP.host||!ROOM||!G||G.dead)return;if(M
  catch(e){}finally{MPS.busy=false;if(MPS.dirty){MPS.dirty=false;mpPublish()}}}
 
 /* ---------- friend's device ---------- */
-function mpJoin(pid){if(!ROOM||!PIDRE.test(pid))return;if(MPS.tb)mpClose();MPS.joined=pid;MPS.jt=Date.now();MPS.lastQ=-1;MPS.logN=0;MPS.evSeen=-1;MPS.answered=-1;MPS.turnId=MPS.ctrId=MPS.modalAsk=-1;MPS.gone=0;MPS.wj=0;
+function mpJoin(pid){if(!ROOM||!PIDRE.test(pid))return;if(MPS.tb)mpClose();MPS.joined=pid;MPS.jt=Date.now();MPS.lastQ=-1;MPS.logN=0;MPS.evSeen=-1;MPS.answered=-1;MPS.turnId=MPS.ctrId=MPS.modalAsk=-1;MPS.gone=0;MPS.wj=0;{const h=MPS.peers.get(pid),t=h&&h.presence.tb;MPS.hn=cleanName(t&&t.nm)}tblSave();
  pres({j:pid,jt:MPS.jt,w:MPS.w||null,a:null});mpLob(true);mpTick()}
-function mpUnjoin(){if(MPS.tb)return;if(MPS.joined||MPS.tbl){MPS.joined=null;MPS.tbl=null;MPS.wj=MPS.inv=0;MPS.hp=null;pres({j:null,w:null,a:null});if(ROOM&&ROOM.leave)ROOM.leave();tblSave()}}
+function mpUnjoin(){if(MPS.tb)return;if(MPS.joined||MPS.tbl){MPS.joined=null;MPS.tbl=null;MPS.wj=MPS.inv=0;MPS.hp=null;pres({j:null,w:null,a:null,by:1});if(ROOM&&ROOM.leave)ROOM.leave();pres({by:null});tblSave();tblMark(1)}}
 function mpBack(){MPS.bk=Date.now();pres({bk:MPS.bk})}
 function mpCliTick(){const jh=MPS.joined;
  if(!jh){const a=mpActive();if(a&&!a.me){if(MPS.wj)mpJoin(a.pid);else if(MPS.inv===1)mpInvAsk(a)}return}
@@ -3488,7 +3520,7 @@ function mpCliTick(){const jh=MPS.joined;
  if(!tb||typeof tb!=='object'){mpGone(L('The table was closed','La mesa se cerró'));return}
  if(tb.st==='play'&&hp.presence.g&&typeof hp.presence.g==='object'){MPS.hp=hp.presence;mpPump()}
  else if(MP.cli){const w=tb.st==='over'?cleanName(tb.win):'';mpKill();$('wel').style.display='flex';mpLob(true);if(tb.st==='over'&&MPS.overT!==mpNum(tb.t)){MPS.overT=mpNum(tb.t);ask(w?L(`${w} wins the table!`,`¡${w} gana la mesa!`):L('Game over','Partida terminada'),['OK'],'')}}}
-function mpGone(t){const was=MP.cli,wait=!!(MPS.joined||MPS.wj);MPS.gone=0;mpUnjoin();mpKill();mpLob(false);if(was)$('wel').style.display='flex';if(was||wait)mpTell(t,null,`<p>${was?L('The online game ended.','La partida en línea terminó.'):L('Ask your friend for a new link or code.','Pídele a tu amigo un enlace o código nuevo.')}</p>`);mpUI()}
+function mpGone(t){const was=MP.cli,wait=!!(MPS.joined||MPS.wj);MPS.gone=0;mpUnjoin();if(!/full|llena/.test(t))tblMark();mpKill();mpLob(false);if(was)$('wel').style.display='flex';if(was||wait)mpTell(t,null,`<p>${was?L('The online game ended.','La partida en línea terminó.'):L('Ask your friend for a new link or code.','Pídele a tu amigo un enlace o código nuevo.')}</p>`);mpUI()}
 async function mpPump(){if(MPS.applying)return;MPS.applying=true;
  try{for(;;){const pr=MPS.hp,g=pr&&pr.g;if(!g||g.q===MPS.lastQ||!MPS.joined)break;await mpApply(pr)}}catch(e){console.error(e)}finally{MPS.applying=false}}
 async function mpApply(pr){const g=pr.g,q=g.q,ps=Array.isArray(g.p)?g.p:[],N=mpInt(g.cf&&g.cf[2],3);if(N!==3&&N!==4||ps.length!==N){MPS.lastQ=q;return}
@@ -3542,6 +3574,7 @@ function mpPlay(e,Lx){if(!Array.isArray(e))return;const id=t=>t==='cl'?'cl':/^p[
   else if(e[0]==='c'){const f=id(e[1]),t=id(e[2]);if(f&&t&&$(f)&&$(t))chipFly(f,t,Math.max(1,Math.min(4,mpInt(e[3],1))))}
   else if(e[0]==='k'){const i=Lx(e[1]);if(i>=0&&$('h'+i))shake(i)}
   else if(e[0]==='f'){if(e[1]==='sp'&&e[2] in ICON)spPop(e[2]);else if(e[1]==='ctr')spPop('Counter');else if(e[1]==='win'){}}
+  else if(e[0]==='w'){if(MP.spec||!P[0]||P[0].n!==e[1])mpNews(e[1],[0,1,2].includes(e[2])?e[2]:1)}
   else if(e[0]==='n')nukeFx();else if(e[0]==='u'){const d=$('deck');d.classList.add('shuf');setTimeout(()=>d.classList.remove('shuf'),1300)}}catch(x){}}
 function mpCliDecor(){document.body.classList.toggle('mpspec',!!MP.spec);
  {let w=$('mpw');if(!MP.spec){if(w)w.remove()}else{if(!w){w=document.createElement('div');w.id='mpw';document.body.append(w)}const free=P.some(p=>!p.id&&(p.chips>0||p.avs==='e0'));
