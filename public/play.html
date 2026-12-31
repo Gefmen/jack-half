@@ -1089,24 +1089,6 @@ body.neo.port>.top .chip#mode{max-width:calc(100% - 104px*var(--uu));white-space
 .fqlist summary::-webkit-details-marker{display:none}.fqlist summary:after{content:"+";position:absolute;right:12px;top:8px;font:800 17px var(--sans);color:#ffd977}
 .fqlist details[open] summary:after{content:"–"}.fqlist details[open]{border-color:rgba(255,217,119,.5)}
 .fqlist p{margin:0;padding:0 12px 11px;font:500 13.5px/1.5 var(--sans);color:#dbe6f6}.fqlist p b{color:#ffe08a}
-</style><style id="vicfx">
-.vic{max-width:360px!important;width:100%;text-align:center;overflow:hidden}
-.vic .vtro{font-size:64px;line-height:1;margin:4px 0 2px;filter:drop-shadow(0 0 18px rgba(255,210,90,.75));animation:vtro 1.1s cubic-bezier(.2,1.6,.4,1) both}
-.vic.vlost .vtro{filter:none;animation:none;font-size:52px}
-@keyframes vtro{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-.vic h3{font-size:24px!important;margin:4px 0 2px!important;background:linear-gradient(#fff3c4,#e2b84f);-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.vic.vlost h3{background:none;color:#fff!important}
-.vic .vsub{margin:0 0 12px;font-size:13px;opacity:.85;line-height:1.35}
-.vic .vwin{margin:0 auto 10px;padding:10px 12px;border-radius:14px;background:radial-gradient(ellipse at 50% 0,rgba(255,215,120,.22),rgba(0,0,0,.25));border:1px solid rgba(255,215,120,.45)}
-.vic .vwin small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
-.vic .vwin>b{display:block;font-size:34px;font-weight:900;color:#7dff9e;text-shadow:0 0 14px rgba(80,255,140,.45);font-variant-numeric:tabular-nums}
-.vic .vwin span{display:block;font-size:13px;opacity:.9;margin-top:2px}
-.vic .vunl{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(80,170,255,.15);border:1px solid rgba(120,190,255,.5);font-size:13.5px;animation:vunl .5s 1.6s both}
-@keyframes vunl{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.vic .vbtn{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.vic .vbtn button{min-height:44px;border-radius:10px;font:800 15px var(--sans);cursor:pointer;border:1px solid rgba(130,180,240,.5);background:linear-gradient(#173a6b,#0d2447);color:#fff}
-.vic .vbtn .vgo{border-color:#8af0b0;background:linear-gradient(#2fd07f,#16965a 55%,#0c6b3f);box-shadow:0 0 16px rgba(60,220,140,.4),0 3px 0 #0a4d2e}
-@media (orientation:landscape) and (max-height:500px){.vic{max-width:520px!important;padding:8px 14px!important}.vic .vtro{font-size:42px}.vic h3{font-size:20px!important}.vic .vsub{margin-bottom:6px}.vic .vwin{padding:6px 10px;margin-bottom:6px}.vic .vwin>b{font-size:26px}.vic .vbtn{flex-direction:row}.vic .vbtn button{flex:1;min-height:38px}.vic .vunl{margin-bottom:6px;padding:5px 8px}}
 </style><style id="suitfx">
 .wttl{display:contents}.sui{display:none}
 #wel h1,#onb h1{padding:0 .14em 0 .08em}
@@ -1357,7 +1339,29 @@ html body.neo #modal .guide .opts{background:linear-gradient(transparent,#170506
 /* the log-in window */
 #modal .acb .actab{border:1.5px solid #c99a45;background:#0d0908}#modal .acb .actab button{color:#d9c8ad}#modal .acb .actab button.on{background:linear-gradient(#fff0b0,#f3c45a 45%,#c98a12);color:#2a1a00}
 #modal .acb label{color:#ecd9bd}#modal .acb input{border-color:rgba(227,185,90,.65);background:#0d0908}
-html body.neo #modal .vic h3{text-shadow:none}#modal .vic .vbtn button:not(.vgo){border-color:rgba(227,185,90,.6);background:linear-gradient(#4a151c,#23070b)}
+</style><style id="vicfx">/* ===== The end of a table: Jackie beside a big plaque. Won: gold rays, the trophy and the winnings counting up; out of chips: her "aww" face and the free chips waiting in the lobby.
+   The top strip stays free for the achievement messages ===== */
+#modal:has(.vic){background:rgba(3,4,10,.78);padding:0;overflow:hidden}
+.vicw{position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:44px}.vicw .jkf{z-index:1;margin-bottom:4px}
+/* the rays fade out before the edge of the game, so taller screens show no line */
+.rays{position:fixed;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 26%,#000 74%,transparent);mask:linear-gradient(transparent,#000 26%,#000 74%,transparent)}.rays .ray{position:absolute;left:56%;top:52%;width:1100px;height:1100px;margin:-550px;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,110,.2) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 88%);mask:radial-gradient(closest-side,#000 25%,transparent 88%);animation:vray 60s linear infinite}@keyframes vray{to{transform:rotate(360deg)}}
+html body.neo #modal .vic{position:relative;width:520px;max-width:520px;padding:16px 24px 18px;overflow:visible;text-align:center;animation:vpop .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes vpop{from{opacity:0;transform:scale(.8)}}
+html body.neo #modal .vic h3{margin:0 0 3px;font-size:41px!important;line-height:1.08!important;white-space:nowrap;color:#ffe08a;text-shadow:0 2px 0 #6d3f08,0 4px 9px #000}html body.neo #modal .vic h3.es{font-size:37px!important}
+#modal .box.vic .vsub{margin:0 0 11px;font:600 14px/1.35 var(--sans);color:#ecd9bd}
+.vic .vtro{position:absolute;left:50%;top:-55px;width:76px;height:76px;margin-left:-38px;filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 16px rgba(255,210,90,.8));animation:vtro 1.1s cubic-bezier(.2,1.6,.4,1) both}.vic .vtro img{display:block;width:100%;height:100%;object-fit:contain}
+@keyframes vtro{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+#modal .vic.won{padding-top:27px}
+.vic .vwin{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 11px;padding:7px 16px 9px;border-radius:14px;border:2px solid #ecca78;background:radial-gradient(70% 120% at 50% 0,rgba(255,215,120,.3),transparent),#0d0605;box-shadow:inset 0 0 18px rgba(255,205,90,.18)}
+.vic .vwin img{flex:none;width:104px;height:104px;margin:-14px 0 0;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 5px #000)}
+.vic .vwin small{display:block;font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#ecd9bd}
+.vic .vwin div>b{display:block;margin:3px 0 4px;font:400 45px/1.05 JHAnton,Impact,sans-serif;letter-spacing:.01em;color:#ffe28a;text-shadow:0 2px 0 #7a4a0c,0 0 18px rgba(255,205,90,.55);font-variant-numeric:tabular-nums}
+.vic .vwin span{display:block;font:600 13.5px/1.2 var(--sans);color:#ecd9bd}.vic .vwin span b{color:#fff}
+#modal .box.vic .vunl{margin:0 0 11px;padding:8px 12px;border-radius:11px;border:1.5px solid #fff3c0;background:linear-gradient(#fff0b0,#f3c45a 45%,#c98a12);font:700 14px/1.2 var(--sans);color:#2a1a00;animation:vunl .5s 1.6s both}#modal .box.vic .vunl b{color:#5d0f1a}@keyframes vunl{from{opacity:0;transform:translateY(8px)}}
+.vic .vbtn{display:flex;gap:11px}.vic .vbtn button{flex:1;height:48px;padding:0 10px;border-radius:24px;border:2px solid rgba(227,185,90,.7);background:linear-gradient(#4a151c,#23070b);color:#fff;font:italic 700 19px/1 JHSerif,Georgia,serif;box-shadow:0 4px 12px rgba(0,0,0,.55);cursor:pointer}
+.vic .vbtn .vgo{border-color:#ecca78;background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.35),transparent 60%),linear-gradient(#35b545,#128a22 55%,#07560f);text-shadow:0 1px 2px rgba(0,0,0,.5)}.vic .vbtn button:active{transform:scale(.98)}
+body:has(#modal.on .vic) .achtoast{left:calc(190px + var(--sa-l,0px)*.6)}
+/* nothing keeps moving on the table while the lobby covers it */
+html.lobon #tbl *,html.lobon #tbl *:before,html.lobon #tbl *:after{animation-play-state:paused!important}
 </style><style id="acctfx">
 #acct{margin-top:8px}
 #acct .acbtn,#acct .acin{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;text-align:left;font-family:var(--sans);color:#e6eef9}
@@ -1973,7 +1977,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-const SETVER='Dec 31, 2026 · 5:21 PM';
+const SETVER='Dec 31, 2026 · 5:46 PM';
 /* Settings: switches and choices that change right away, all on one screen. Closes with 'x' when you tap outside it. */
 function settings(){return new Promise(res=>{const m=$('modal'),keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const draw=()=>{const sw=(k,ic,t,on)=>`<button class="setr" role="switch" aria-checked="${!!on}" data-st="${k}"><i class="uic u-${ic}"></i><span>${t}</span><u>${on?L('On','Sí'):L('Off','No')}</u></button>`,
@@ -2940,17 +2944,19 @@ let RUN={tb:0,start:0};
 SFX.bigwin=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,k*.11,.3,'triangle',.11));[1047,1319,1568].forEach(f=>tone(f,.48,1.3,'triangle',.07));[262,392].forEach(f=>tone(f,.48,1.3,'sine',.09));nz(.46,.5,.06,7000)};
 function over(){if(MP.on)return mpGameOver();if(!TUT)try{contPut(cfg.mode,RUN.tb,null)}catch(e){}if(G)G.over=1;if(!P[0].out)try{stClear()}catch(e){}const m=$('modal'),won=!P[0].out,tb=TABLES[RUN.tb]||TABLES[0],now=P[0].chips,gain=Math.max(0,now-RUN.start);
  const unl=won?TABLES.filter(t=>t.m>Math.max(RUN.start,RUN.pk||0)&&t.m<=now):[]; /* a table counts as new only if your chips never reached it before */
- m.innerHTML=won?`<div class="box vic"><div class="vtro"><img src="alb/ui/trophy.webp" alt=""></div><h3>${L('You win the table!','¡Ganaste la mesa!')}</h3><p class="vsub">${tb.ic} ${tb.n[ES()?1:0]} · ${L('every opponent is out of chips','todos los oponentes se quedaron sin fichas')}</p>
-  <div class="vwin"><small>${L('Winnings','Ganancias')}</small><b id="vgain">+0</b><span><i class="coin" aria-hidden="true"></i> ${L('Your chips','Tus fichas')}: <b>${fmtN(now)}</b></span></div>
-  ${unl.map(t=>`<p class="vunl">🔓 ${L('New table unlocked:','Nueva mesa desbloqueada:')} <b>${t.ic} ${t.n[ES()?1:0]}</b></p>`).join('')}
-  <div class="vbtn"><button data-v="again" class="vgo"><i class="uic u-again"></i>${L('Play again','Jugar otra vez')}</button><button data-v="lobby">${L('Back to Lobby','Volver al Lobby')}</button></div></div>`
- :`<div class="box vic vlost"><div class="vtro">💸</div><h3>${L('You’re out of chips','Te quedaste sin fichas')}</h3><p class="vsub">${L(`The bots took your stack this time. In the lobby you’ll get a free refill of ${fmtN(rfNext())}.`,`Esta vez los bots se llevaron tus fichas. En el lobby recibirás ${fmtN(rfNext())} fichas gratis.`)}</p>
-  <div class="vbtn"><button data-v="lobby" class="vgo">${L('Back to Lobby','Volver al Lobby')}</button></div></div>`;
+ const es=ES()?' class="es"':'',pile=v=>`<img src="alb/ui/pile${v>=100000?8:v>=40000?7:v>=15000?6:v>=6000?5:v>=2500?4:3}.webp" alt="">`;
+ m.innerHTML=won?`<div class="vicw"><div class="rays"><i class="ray"></i></div>${jkFull('c')}<div class="box vic won"><div class="vtro"><img src="alb/ui/trophy.webp" alt=""></div><h3${es}>${L('You win the table!','¡Ganaste la mesa!')}</h3><p class="vsub">${tb.n[ES()?1:0]} · ${L('every opponent is out of chips','todos los rivales se quedaron sin fichas')}</p>
+  <div class="vwin">${pile(gain)}<div><small>${L('Winnings','Ganancias')}</small><b id="vgain">+0</b><span>${L('Your chips','Tus fichas')}: <b>${fmtN(now)}</b></span></div></div>
+  ${unl.length?`<p class="vunl">${unl.length>1?L('New tables unlocked:','Nuevas mesas desbloqueadas:'):L('New table unlocked:','Nueva mesa desbloqueada:')} <b>${unl.map(t=>t.n[ES()?1:0]).join(' · ')}</b></p>`:''}
+  <div class="vbtn"><button data-v="lobby">${L('Back to Lobby','Volver al Lobby')}</button><button data-v="again" class="vgo">${L('Play again','Jugar otra vez')}</button></div></div></div>`
+ :`<div class="vicw">${jkFull('a')}<div class="box vic"><h3${es}>${L('You’re out of chips','Te quedaste sin fichas')}</h3><p class="vsub">${L('It happens to the best. Here’s something to get you back in!','Les pasa a los mejores. ¡Aquí tienes algo para volver al juego!')}</p>
+  <div class="vwin">${pile(rfNext())}<div><small>${L('Free chips','Fichas gratis')}</small><b>+${fmtN(rfNext())}</b><span>${L('Waiting for you in the lobby','Te esperan en el lobby')}</span></div></div>
+  <div class="vbtn"><button data-v="lobby" class="vgo">${L('Get my chips','Recibir mis fichas')}</button></div></div></div>`;
  m.classList.add('on');m.onpointerdown=null;
  if(won){sfx('bigwin');vib([40,60,40,60,120]);confetti();setTimeout(confetti,700);setTimeout(confetti,1500);
   const el=$('vgain'),t0=performance.now(),D=1400,step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);if(el)el.textContent='+'+fmtN(Math.round(gain*e));if(k<1&&m.classList.contains('on'))requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),350)}
  else sfx('lose');
- m.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.classList.remove('on');m.onclick=null;sfx('click');const v=b.dataset.v;
+ m.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.classList.remove('on');m.innerHTML='';m.onclick=null;sfx('click');const v=b.dataset.v;
   if(v==='again')begin();else{$('wel').style.display='flex';if(v==='lobby')$('go').onclick()}}}
 function ask(t,o,sub,ms,bd){return new Promise(res=>{const m=$('modal');let tm;const done=i=>{clearTimeout(tm);m.classList.remove('on');res(i)};
  m.innerHTML=`<div class="box${o.length>3?' mnu'+(o.length%2?'':' odd'):''}"><h3>${t}</h3>${sub||''}<div class="opts">${o.map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}</div></div>`;
