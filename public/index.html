@@ -34,6 +34,8 @@ body.tbl #stage{box-shadow:none}
 #rooms{position:fixed;inset:0;overflow:hidden;display:none;background:#060405}
 body.wel #rooms{display:none!important}
 body.lob #stage{background:transparent;box-shadow:none}
+/* Play with friends: the curtains in the game continued past its edges on tall screens (the same picture, mirrored, and dimmed the same) */
+#mx{position:fixed;inset:0;display:none}#mx.on{display:block}#mx i{position:absolute;transform:scaleY(-1);background:linear-gradient(rgba(8,3,4,.5),rgba(8,3,4,.5)),#060405 0 0/100% 100% no-repeat}#mx.on i{background-image:linear-gradient(rgba(8,3,4,.5),rgba(8,3,4,.5)),url(/gfx/lobby/stage.webp)}body.plo #stage{box-shadow:none}body.plo #bg{background:#060405}
 /* while a window is open in the game, the picture around it is dimmed too */
 #dim{position:fixed;inset:0;background:rgba(3,4,10,.72);opacity:0;transition:opacity .25s;pointer-events:none}
 #dim.on{opacity:1}
@@ -45,7 +47,7 @@ body.lob #stage{background:transparent;box-shadow:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style></head>
 <body>
-<div id="bg"></div><div id="ext"></div><div id="tx"></div><div id="rooms"></div><div id="dim"></div><div id="sa"></div>
+<div id="bg"></div><div id="ext"></div><div id="tx"></div><div id="rooms"></div><div id="mx"><i></i><i></i></div><div id="dim"></div><div id="sa"></div>
 <div id="safe"><div id="box"><iframe id="stage" src="/play.html" allow="autoplay; fullscreen; clipboard-write; web-share" title="JACK ½"></iframe></div></div>
 <div id="extT" class="xb"></div><div id="extB" class="xb"></div>
 <div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10"/><path d="M12 3a8 8 0 0 1 7 4"/><path d="M19 3v4h-4"/></svg><div>Turn your device sideways</div><div style="font-weight:500;font-size:14px;color:#a9b8d3">JACK ½ is played in landscape.</div></div>
@@ -65,13 +67,14 @@ body.lob #stage{background:transparent;box-shadow:none}
   band(document.getElementById('extT'),205,66);band(document.getElementById('extB'),211+1180,106);
   /* the table picture is 2434 × 1433; the game shows its middle (1844 × 853, from 295, 290) and this shows the same file past the game's edges */
   const X=x+W*s,Y=y+H*s;document.getElementById('dim').style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x}px ${y}px,${X}px ${y}px,${X}px ${Y}px,${x}px ${Y}px,${x}px ${y}px)`;
+  document.querySelectorAll('#mx i').forEach((e,k)=>{e.style.left=x+'px';e.style.width=W*s+'px';e.style.height=H*s+'px';e.style.top=(k?Y:y-H*s)+'px'});
   const tx=document.getElementById('tx'),tkx=W*s/1844,tky=H*s/853;tx.style.left=(x-295*tkx)+'px';tx.style.top=(y-290*tky)+'px';tx.style.width=2434*tkx+'px';tx.style.height=1433*tky+'px';
   ins={t:Math.max(0,px(c.paddingTop)-y)/s,r:Math.max(0,px(c.paddingRight)-gapR)/s,b:Math.max(0,px(c.paddingBottom)-gapB)/s,l:Math.max(0,px(c.paddingLeft)-x)/s};tell();try{st.contentWindow.__rvFit&&st.contentWindow.__rvFit()}catch(e){}}
  /* show it only while the game is on its welcome screens */
  setInterval(()=>{let on=false;try{const d=st.contentDocument;on=!!(d&&d.querySelector('#onb.on'))}catch(e){}if(on&&!wx){wx=1;for(const i of['ext','extT','extB'])document.getElementById(i).style.backgroundImage='url(/gfx/casino/welcome_ext.webp)'}/* only new players see the welcome picture, so only they download it */document.getElementById('ext').classList.toggle('on',on);document.body.classList.toggle('wel',on);
   let art='',hst=false;try{const b=st.contentDocument.body;const d=st.contentDocument,w=d.getElementById('wel'),lb=d.getElementById('lobby');if(!on&&b.classList.contains('art')&&!(w&&getComputedStyle(w).display!=='none')&&!(lb&&lb.classList.contains('on'))){art=b.dataset.art||'';hst=b.classList.contains('hst')}}catch(e){}
   const tx=document.getElementById('tx'),img=art?`/gfx/table/${({g:'garden',e:'exp2',h:'hr',v:'vip2',p:'priv'})[art]||'beg2'}_ext.webp`:'',ik=img+(hst?'+':'');if(img&&tx.dataset.img!==ik){tx.style.backgroundImage=(hst?'url(/gfx/table/hs_shade.webp),':'')+`url(${img})`;tx.dataset.img=ik}
-  tx.classList.toggle('on',!!art);let dm=false;try{const d=st.contentDocument,al=d.getElementById('albhost');dm=!on&&!!(d.querySelector('#modal.on,#lob.on,#prof.on,#frs.on,#faqov,#clipov,#tutov,#jkhi.on')||al&&al.style.display!=='none'&&al.offsetWidth&&(!d.documentElement.classList.contains('whlon')||al.shadowRoot.querySelector('#zoom.on')))}catch(e){}document.getElementById('dim').classList.toggle('on',dm);document.body.classList.toggle('tbl',!!art)},400);
+  tx.classList.toggle('on',!!art);let dm=false;try{const d=st.contentDocument,al=d.getElementById('albhost');dm=!on&&!!(d.querySelector('#modal.on,#prof.on,#frs.on,#faqov,#clipov,#tutov,#jkhi.on')||al&&al.style.display!=='none'&&al.offsetWidth&&(!d.documentElement.classList.contains('whlon')||al.shadowRoot.querySelector('#zoom.on')))}catch(e){}document.getElementById('dim').classList.toggle('on',dm);document.body.classList.toggle('tbl',!!art);let pl=false;try{pl=!on&&!!st.contentDocument.querySelector('#lob.on')}catch(e){}document.getElementById('mx').classList.toggle('on',pl);document.body.classList.toggle('plo',pl)},400);
  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
  /* no pinch zoom on the page around the game */
  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
