@@ -1161,7 +1161,6 @@ html.lobon.inpage{background:transparent!important}html.lobon #gfxbg{display:non
 #lobby .lbme{display:flex;align-items:center;gap:9px;margin-right:auto;text-align:left;max-width:270px}
 .lbme .lbav{width:47px;height:47px;flex:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.75))}.lbme .lbav svg{display:block;width:47px;height:47px}
 .lbme b{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;white-space:nowrap;text-shadow:0 1px 3px #000}.lbme .lbfl{font-weight:400}
-.lbme .ttl{margin-left:3px;font:700 10px var(--sans);font-style:normal;color:#f3dca2;padding:1.5px 7px;border-radius:9px;border:1px solid rgba(227,185,90,.55);background:rgba(5,4,3,.6)}
 .lbme .lbch{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;color:#ffd977;line-height:1.25;text-shadow:0 1px 3px #000}.lbme .lbch img{width:17px;height:17px;object-fit:contain}
 #lobby .lbfr,#lobby .lbsave button{position:relative;height:34px;padding:0 13px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;white-space:nowrap;border:1.6px solid #e3b95a;background:linear-gradient(#4a4f5a,#1b1e25 48%,#0b0d11);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.6);text-shadow:0 1px 2px #000}
 #lobby .lbfr:active,#lobby .lbsave button:active{transform:scale(.96)}.lbfr .uic{width:20px!important;height:20px!important;margin:0!important}
@@ -1730,7 +1729,7 @@ const RV=(()=>{let el=null,win=window,fr=null,cs=[],bg=null,glow=null,lite=null,
 .rvb{position:absolute;inset:0;background:radial-gradient(56% 70% at 50% 45%,transparent 45%,rgba(3,1,1,.55)),linear-gradient(transparent 62%,rgba(4,2,2,.62)),#060405 var(--i) 50% 50%/100% 100% no-repeat;transition:opacity .7s}.rvb+.rvb{opacity:0}.hs .rvb+.rvb{opacity:1}.hs .rvc{box-shadow:0 0 30px rgba(255,200,90,.5),0 14px 28px rgba(0,0,0,.85)!important}.rvx{position:absolute;inset:0;z-index:29;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,244,205,.95),rgba(255,205,95,.6) 38%,rgba(255,180,60,.18) 70%,transparent);animation:rvx .75s ease-out forwards}@keyframes rvx{0%{opacity:0;transform:scale(.8)}22%{opacity:.9}100%{opacity:0;transform:scale(2)}}.wo .rvc{opacity:0!important;visibility:hidden!important;transition:opacity .3s,visibility 0s .3s}.wo .rvl *,.wo .rvm{animation-play-state:paused!important}.hs .rvn{--k:.74;text-transform:uppercase;letter-spacing:.06em}
 @media (prefers-reduced-motion:reduce){.rvl{display:none}.c .rvm,.rvk{animation:none!important}}`;
  const host=()=>{if(el&&el.isConnected)return;win=window;fr=null;el=null;
-  try{const h=window.frameElement&&parent.document.getElementById('rooms');if(h){el=h;win=parent;fr=window.frameElement;h.textContent=''}}catch(e){}
+  try{const h=window.frameElement&&parent.document.getElementById('rooms');if(h){el=h;win=parent;fr=window.frameElement;h.textContent='';h.className=''/* when only the game restarts (another device took over), this stage stays: forget that Albums or the Wheel had put the rooms away */}}catch(e){}
   document.documentElement.classList.toggle('inpage',!!fr);
   if(!el){el=mk('position:fixed;inset:0;overflow:hidden;z-index:-1;display:none;background:#060405');document.body.prepend(el)}
   const s=win.document.createElement('style');s.textContent=CSS;el.append(s);
@@ -1813,7 +1812,7 @@ function openLobby(){return new Promise(res=>{const o=$('lobby');let refill=0,b=
   ${refill?`<div class="lbtoast">${L(`You ran out of chips, so here’s a free refill of ${fmtN(refill)}. Good luck!`,`Te quedaste sin fichas, así que te regalamos ${fmtN(refill)}. ¡Suerte!`)}</div>`:''}
   <button class="lbarr l" data-lb="l" aria-label="${L('Previous room','Sala anterior')}"><svg viewBox="0 0 19 32"><path d="M16 3 4 16l12 13" fill="none" stroke="#ffe08a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lbarr r" data-lb="r" aria-label="${L('Next room','Sala siguiente')}"><svg viewBox="0 0 19 32"><path d="M3 3l12 13L3 29" fill="none" stroke="#ffe08a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="lbinfo" aria-live="polite">${info()}</div><div class="lbdots">${LROOMS.map((_,i)=>`<i data-go="${i}" class="${i===cur?'on':''}"></i>`).join('')}</div>
-  <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><span class="lbav"><svg class="av" viewBox="0 7 60 60">${meAvSvg('lbme')}</svg></span><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><span class="lbch"><img src="gfx/table/chipi.webp" alt="" aria-hidden="true">${fmtN(b)}<em class="ttl">${myTitle()[0]} ${esc(myTitle()[1])}</em></span></div></button><button class="lbfr" data-lb="fr"><i class="uic u-friends"></i>${L('Friends','Amigos')}</button></div>`;
+  <div class="lbbot"><button class="lbme" data-lb="prof" aria-label="${L('Open your profile','Abrir tu perfil')}"><span class="lbav"><svg class="av" viewBox="0 7 60 60">${meAvSvg('lbme')}</svg></span><div><b>${MYFLAG?`<span class="lbfl">${flagE(MYFLAG)}</span>`:''}${esc(ME.name.trim()||L('You','Tú'))}</b><span class="lbch"><img src="gfx/table/chipi.webp" alt="" aria-hidden="true">${fmtN(b)}</span></div></button><button class="lbfr" data-lb="fr"><i class="uic u-friends"></i>${L('Friends','Amigos')}</button></div>`;
   RV.show(cur,lockd,rn,!fm);pre();tblPill(o)};
  /* the words change as the next room arrives */
  const go2=k=>{LBR=cur;const x=o.querySelector('.lbinfo');if(x){x.style.opacity='';x.classList.add('sw')}o.querySelectorAll('.lbdots i').forEach((q,j)=>q.classList.toggle('on',j===cur));RV.step(k,()=>{const y=o.querySelector('.lbinfo');if(y){y.innerHTML=info();y.classList.remove('sw')}});pre()};
@@ -1998,7 +1997,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-const SETVER='Jan 1, 2027 · 11:30 AM';
+const SETVER='Jan 1, 2027 · 12:06 PM';
 /* Settings: switches and choices that change right away, all on one screen. Closes with 'x' when you tap outside it. */
 function settings(){return new Promise(res=>{const m=$('modal'),keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const draw=()=>{const sw=(k,ic,t,on)=>`<button class="setr" role="switch" aria-checked="${!!on}" data-st="${k}"><i class="uic u-${ic}"></i><span>${t}</span><u>${on?L('On','Sí'):L('Off','No')}</u></button>`,
@@ -4054,7 +4053,7 @@ function pull(p){const pool=p.arc?arcPool():curM().al,out=[];for(let k=0;k<p.q;k
  if(p.arc&&!p.noG&&!out.some(s=>!has(s.a,s.i))){const miss=pool.flatMap(a=>a.s.map((x,i)=>({a,i,r:x.r})).filter(q=>!has(q.a,q.i)&&(q.r==='c'||q.r==='r')));
   if(miss.length)out[out.length-1]=miss[Math.floor(Math.random()*miss.length)]}
  return out.sort((u,v)=>R.indexOf(u.r)-R.indexOf(v.r))}
-function openPack(p,free){try{window.jhSfxPre&&jhSfxPre(['rip','reveal','stick','stick1'])}catch(e){}const pulls=pull(p),st=$('stage'),hint=$('hint'),acts=$('acts');$('open').classList.add('on');acts.innerHTML=`<button class="btn ghost" id="pkback">◀ ${T('Back','Atrás')}</button>`;
+function openPack(p,free){try{window.jhSfxPre&&jhSfxPre(['rip','reveal','drop','stick','stick1'])}catch(e){}const pulls=pull(p),st=$('stage'),hint=$('hint'),acts=$('acts');$('open').classList.add('on');acts.innerHTML=`<button class="btn ghost" id="pkback">◀ ${T('Back','Atrás')}</button>`;
  const pi=`<img src="gfx/pack/${{1:'c',2:'r',3:'l',a:'a',a2:'p'}[p.t]}.webp" alt="" draggable="false" class=`;st.innerHTML=`<div class="big" id="pk">${pi}"pb">${pi}"pt"><span class="tearline" id="tl"></span></div>`;
  hint.innerHTML=`<b>${p.n[ES2()?1:0]}</b>${T('Swipe across the top to tear it open','Desliza por arriba para abrirlo')}<small>${T('or tap the pack','o toca el sobre')}</small>`;
  const pk=$('pk'),tl=$('tl');let sx=null,done=false;
@@ -4102,6 +4101,7 @@ function gotOne(a,i){const r=a.s[i].r,st=$('stage'),hint=$('hint'),acts=$('acts'
 async function stickAnim(pulls){const Tg=$('targets'),ids=[...new Set(pulls.filter(s=>s.isNew).map(s=>s.a.key))],dupN=pulls.some(s=>!s.isNew);
  Tg.innerHTML=ids.map(id=>`<div class="tg" data-t="${id}"><div class="tgc">${cov(albumOf(id))}</div><b>&nbsp;</b></div>`).join('')+(dupN?`<div class="tg" data-t="dust"><div class="tgd">${UI('dust','')}</div><b>&nbsp;</b></div>`:'');
  $('hint').innerHTML='';$('acts').innerHTML='';await new Promise(r=>setTimeout(r,350));
+ /* one big whoosh for all of them, ending in sparkles */try{window.jhSfx&&jhSfx('drop',{tag:'stick'})}catch(e){}
  const cards=[...root.querySelectorAll('#stage .fcard')],c2={};
  await Promise.all(cards.map((c,k)=>new Promise(res=>setTimeout(()=>{const s=pulls[k],key=s.isNew?s.a.key:'dust',tg=Tg.querySelector(`[data-t="${key}"]`),face=c.querySelector('.face .stw');
   const r=face.getBoundingClientRect(),tr=tg.firstElementChild.getBoundingClientRect(),f=document.createElement('div');f.className='flyst';f.innerHTML=face.outerHTML;
