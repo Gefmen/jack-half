@@ -264,7 +264,7 @@ function cleanCont(c) {
 }
 
 // player stats and achievements: only these numeric fields and achievement ids are kept
-const ST_KEYS = ['h', 'w', 'big', 'peak', 'clr', 'ai', 'aiw', 's21', 'w14', 'sp', 'nk', 'fw', 'cs', 'bs', 'since', 'sn', 'ko', 'gr', 'l1', 'l2', 'l3', 'grd', 'l4', 'l5', 'l6', 'l7', 'l8', 'cm', 'c1', 'c2', 'c3', 'c4', 'days', 'rf'];
+const ST_KEYS = ['h', 'w', 'big', 'peak', 'clr', 'ai', 'aiw', 's21', 'w14', 'sp', 'nk', 'fw', 'cs', 'bs', 'since', 'sn', 'ko', 'gr', 'l1', 'l2', 'l3', 'grd', 'l4', 'l5', 'l6', 'l7', 'l8', 'cm', 'c1', 'c2', 'c3', 'c4', 'days', 'rf', 'vo', 'vw'];
 function cleanStats(s) {
   s = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
   const o = {};
