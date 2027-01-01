@@ -1169,10 +1169,11 @@ html.lobon.inpage{background:transparent!important}html.lobon #gfxbg{display:non
 .lbfr{order:2}.lbsave{order:3}
 #lobby .lbinr{order:3;font-size:12.5px;font-weight:800;color:#8ff0b6;text-shadow:0 1px 3px #000;white-space:nowrap}
 .lbtoast{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:3;padding:8px 16px;border-radius:12px;background:rgba(8,40,22,.94);border:1.5px solid #e3b95a;font-size:13px;font-weight:600;text-align:center;text-wrap:balance;width:max-content;max-width:430px;box-sizing:border-box;box-shadow:0 6px 16px rgba(0,0,0,.6);animation:lbto .5s linear 7s forwards;pointer-events:none}@keyframes lbto{to{opacity:0;visibility:hidden}}
-/* High Stakes: the same lobby in black and gold */
-#lobby.hs .lbpl{background:linear-gradient(#25200f,#060504);border-color:#f0cf7a}#lobby.hs .lbnm{text-transform:uppercase;letter-spacing:1.6px;font-size:21px;line-height:1.3}
-#lobby.hs .lbgo:not(:disabled){background:linear-gradient(#3a3120,#15110a 50%,#050403);border-color:#f6d987;color:#ffe08a;text-transform:uppercase;letter-spacing:2px;font-size:23px;text-shadow:0 2px 2px #000;box-shadow:inset 0 1px 0 rgba(255,236,180,.55),0 6px 14px rgba(0,0,0,.8),0 0 24px rgba(255,205,100,.42)}
-#lobby.hs .lbgos.two .lbgo:not(:disabled){font-size:17px;letter-spacing:1.2px}#lobby.hs .lbgo.dk:not(:disabled){border-color:#a8905c;color:#e2d3a8;box-shadow:inset 0 1px 0 rgba(255,236,180,.3),0 5px 12px rgba(0,0,0,.7)}
+/* High Stakes: the same lobby with royal purple curtains, and solid gold for the room's sign and the Play button */
+#lobby.hs .lbpl{background:linear-gradient(#fff0b8,#e6b64f 48%,#b97f22 52%,#edc66b);border-color:#fff3c8;box-shadow:0 0 26px rgba(255,205,100,.6),0 6px 14px rgba(0,0,0,.8)}
+#lobby.hs .lbpl *{color:#2a1402;text-shadow:0 1px 0 rgba(255,246,210,.7)}#lobby.hs .lbnm{text-transform:uppercase;letter-spacing:1.6px;font-size:21px;line-height:1.3;background:none;-webkit-text-fill-color:#2a1402;filter:none}
+#lobby.hs .lbgo:not(:disabled){background:linear-gradient(#fff3c0,#f0c25a 46%,#c98d2a 54%,#f3cf76);border-color:#fff6d6;color:#2a1402;text-transform:uppercase;letter-spacing:2px;font-size:23px;text-shadow:0 1px 0 rgba(255,246,210,.7);box-shadow:0 0 30px rgba(255,205,100,.6),0 6px 14px rgba(0,0,0,.8)}
+#lobby.hs .lbgos.two .lbgo:not(:disabled){font-size:17px;letter-spacing:1.2px}#lobby.hs .lbgo.dk:not(:disabled){background:linear-gradient(#3b1a63,#1c0836 50%,#0f0320);border-color:#d9b45f;color:#ffe08a;text-shadow:0 2px 2px #000;box-shadow:0 5px 12px rgba(0,0,0,.7)}
 .achtoast[data-mpn] b{display:inline;font-size:inherit}
 .fqcr{margin:14px 4px 4px;font-size:11.5px;line-height:1.4;opacity:.6}.fqcr a{color:inherit}
 /* back to the friends' table you left */
@@ -1726,7 +1727,7 @@ const RV=(()=>{let el=null,win=window,fr=null,cs=[],bg=null,glow=null,lite=null,
 @keyframes rvf{0%,100%{opacity:.35;transform:scale(1)}18%{opacity:.75;transform:scale(1.06)}34%{opacity:.45;transform:scale(.97)}52%{opacity:.9;transform:scale(1.09)}71%{opacity:.5;transform:scale(1.01)}86%{opacity:.8;transform:scale(1.05)}}
 @keyframes rvs{0%{opacity:0;transform:translate(0,20%) scale(.6)}25%{opacity:.5}100%{opacity:0;transform:translate(var(--dx),-95%) scale(1.5)}}@keyframes rvl{0%,100%{opacity:.55}50%{opacity:1}}@keyframes rvd{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 .rvl{position:absolute;inset:0;opacity:0;transition:opacity .5s}.rvl *{position:absolute;animation-play-state:paused}.c>.rvp .rvl{opacity:1}.c>.rvp .rvl *{animation-play-state:running}.rvm{position:absolute;inset:-3.2%}.c .rvm{animation:rvd 16s ease-in-out infinite}
-.rvb{position:absolute;inset:0;background:radial-gradient(56% 70% at 50% 45%,transparent 45%,rgba(3,1,1,.55)),linear-gradient(transparent 62%,rgba(4,2,2,.62)),#060405 var(--i) 50% 50%/100% 100% no-repeat;transition:opacity .7s}.rvb+.rvb{opacity:0}.hs .rvb+.rvb{opacity:1}.wo .rvc{opacity:0!important;visibility:hidden!important;transition:opacity .3s,visibility 0s .3s}.wo .rvl *,.wo .rvm{animation-play-state:paused!important}.hs .rvn{--k:.74;text-transform:uppercase;letter-spacing:.06em}
+.rvb{position:absolute;inset:0;background:radial-gradient(56% 70% at 50% 45%,transparent 45%,rgba(3,1,1,.55)),linear-gradient(transparent 62%,rgba(4,2,2,.62)),#060405 var(--i) 50% 50%/100% 100% no-repeat;transition:opacity .7s}.rvb+.rvb{opacity:0}.hs .rvb+.rvb{opacity:1}.hs .rvc{box-shadow:0 0 30px rgba(255,200,90,.5),0 14px 28px rgba(0,0,0,.85)!important}.rvx{position:absolute;inset:0;z-index:29;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,244,205,.95),rgba(255,205,95,.6) 38%,rgba(255,180,60,.18) 70%,transparent);animation:rvx .75s ease-out forwards}@keyframes rvx{0%{opacity:0;transform:scale(.8)}22%{opacity:.9}100%{opacity:0;transform:scale(2)}}.wo .rvc{opacity:0!important;visibility:hidden!important;transition:opacity .3s,visibility 0s .3s}.wo .rvl *,.wo .rvm{animation-play-state:paused!important}.hs .rvn{--k:.74;text-transform:uppercase;letter-spacing:.06em}
 @media (prefers-reduced-motion:reduce){.rvl{display:none}.c .rvm,.rvk{animation:none!important}}`;
  const host=()=>{if(el&&el.isConnected)return;win=window;fr=null;el=null;
   try{const h=window.frameElement&&parent.document.getElementById('rooms');if(h){el=h;win=parent;fr=window.frameElement;h.textContent=''}}catch(e){}
@@ -1744,7 +1745,7 @@ const RV=(()=>{let el=null,win=window,fr=null,cs=[],bg=null,glow=null,lite=null,
  const state=()=>cs.forEach(c=>{c.lo.style.opacity=lk(c.r)?1:0;c.tt.textContent=nm(c.r)});
  const CW=460,CH=324,CY=222;
  const build=()=>{cs.forEach(c=>c.e.remove());[bg,lite,dark].forEach(q=>q&&q.remove());cs=[];cur=-1;
-  bg=mk('position:absolute;left:0;top:0;will-change:transform');bg.append(mk('--i:url(/gfx/lobby/stage.webp)','rvb'),mk('','rvb'));look(); /* red velvet, and black velvet for High Stakes (loaded the first time it is needed) */
+  bg=mk('position:absolute;left:0;top:0;will-change:transform');bg.append(mk('--i:url(/gfx/lobby/stage.webp)','rvb'),mk('','rvb'));look(); /* red velvet, and royal purple for High Stakes (loaded the first time it is needed) */
   lite=mk('position:absolute;pointer-events:none;background:radial-gradient(closest-side,rgba(255,222,140,.30),transparent);animation:rvl 5s ease-in-out infinite','rvk');dark=mk('position:absolute;inset:0;background:#050304;opacity:0;pointer-events:none;z-index:30');el.append(bg,lite,dark);
   LROOMS.forEach((k,r)=>{const e=mk(`position:absolute;left:0;top:0;width:${CW*U}px;height:${CH*U}px;will-change:transform,opacity;border-radius:${15*U}px;box-shadow:0 ${14*U}px ${28*U}px rgba(0,0,0,.85)`,'rvc'),R=`border-radius:${15*U}px;`,im0=`url(data:image/webp;base64,${LTINY[k]}) 50% 50%/100% 100%`;
    const rf=mk(`position:absolute;left:0;right:0;top:calc(100% + ${3*U}px);height:${46*U}px;overflow:hidden;opacity:.28;${R}-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)`),rp=mk(`position:absolute;left:0;top:0;width:100%;height:${CH*U}px;transform:scaleY(-1);background:${im0}`);rf.append(rp);
@@ -1772,7 +1773,8 @@ const RV=(()=>{let el=null,win=window,fr=null,cs=[],bg=null,glow=null,lite=null,
   const s=Math.max(960*U/1880,(w+24*U)/1880,h/872),bw=Math.min(1880*s,Math.max(960*U,w+24*U)*1.02),bh=872*s; /* on tall screens the curtains are drawn taller, not cut off */bg.style.width=bw+'px';bg.style.height=bh+'px';bg.style.left=(w-bw)/2+'px';bg.style.top=Math.min(0,Math.max(h-bh,oy+222*U-bh/2))+'px';
   lite.style.cssText+=`;left:${ox+120*U}px;top:${oy-60*U}px;width:${700*U}px;height:${470*U}px`;mid();draw()};
  window.__rvFit=fit;addEventListener('resize',()=>{if(!fr)fit()});
- return{show(r,l,names,h){lk=l;if(names)nm=names;hs=!!h;host();look();clearTimeout(HT);if(!on){on=true;wk=0;p=tg=n=r;v=0;cs.forEach(c=>c.e.remove());cs=[];sp=RMO?1:.55;el.style.transition='none';el.style.opacity=1;el.style.display='block';if(fr)win.document.body.classList.add('lob')}
+ return{show(r,l,names,h){lk=l;if(names)nm=names;const was=hs;hs=!!h;host();look();
+   /* the mode was switched: a quick flash of gold light over the rooms */if(on&&was!==hs&&!RMO){el.querySelectorAll('.rvx').forEach(e=>e.remove());const x=mk('','rvx');el.append(x);x.onanimationend=()=>x.remove()}clearTimeout(HT);if(!on){on=true;wk=0;p=tg=n=r;v=0;cs.forEach(c=>c.e.remove());cs=[];sp=RMO?1:.55;el.style.transition='none';el.style.opacity=1;el.style.display='block';if(fr)win.document.body.classList.add('lob')}
    fit();if(mod(n)!==r){p=tg=n=r;v=0;mid();load()}state();draw();if(sp!==1)run()},
   hide(){if(!on)return;on=false;cb=null;cancelAnimationFrame(raf);raf=0;el.style.transition='opacity .3s';el.style.opacity=0;if(fr)win.document.body.classList.remove('lob');HT=setTimeout(()=>{el.style.display='none';cs.forEach(c=>c.e.remove());[bg,lite,dark].forEach(q=>q&&q.remove());cs=[];bg=lite=dark=null},320)},
   /* only the stage, without the rooms (the Lucky Wheel stands on it) */
@@ -1996,7 +1998,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-const SETVER='Dec 31, 2026 · 9:21 PM';
+const SETVER='Dec 31, 2026 · 9:43 PM';
 /* Settings: switches and choices that change right away, all on one screen. Closes with 'x' when you tap outside it. */
 function settings(){return new Promise(res=>{const m=$('modal'),keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const draw=()=>{const sw=(k,ic,t,on)=>`<button class="setr" role="switch" aria-checked="${!!on}" data-st="${k}"><i class="uic u-${ic}"></i><span>${t}</span><u>${on?L('On','Sí'):L('Off','No')}</u></button>`,
