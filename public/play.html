@@ -1998,7 +1998,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-const SETVER='Dec 31, 2026 · 9:43 PM';
+const SETVER='Jan 1, 2027 · 11:30 AM';
 /* Settings: switches and choices that change right away, all on one screen. Closes with 'x' when you tap outside it. */
 function settings(){return new Promise(res=>{const m=$('modal'),keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const draw=()=>{const sw=(k,ic,t,on)=>`<button class="setr" role="switch" aria-checked="${!!on}" data-st="${k}"><i class="uic u-${ic}"></i><span>${t}</span><u>${on?L('On','Sí'):L('Off','No')}</u></button>`,
@@ -4054,7 +4054,7 @@ function pull(p){const pool=p.arc?arcPool():curM().al,out=[];for(let k=0;k<p.q;k
  if(p.arc&&!p.noG&&!out.some(s=>!has(s.a,s.i))){const miss=pool.flatMap(a=>a.s.map((x,i)=>({a,i,r:x.r})).filter(q=>!has(q.a,q.i)&&(q.r==='c'||q.r==='r')));
   if(miss.length)out[out.length-1]=miss[Math.floor(Math.random()*miss.length)]}
  return out.sort((u,v)=>R.indexOf(u.r)-R.indexOf(v.r))}
-function openPack(p,free){try{window.jhSfxPre&&jhSfxPre(['rip','reveal'])}catch(e){}const pulls=pull(p),st=$('stage'),hint=$('hint'),acts=$('acts');$('open').classList.add('on');acts.innerHTML=`<button class="btn ghost" id="pkback">◀ ${T('Back','Atrás')}</button>`;
+function openPack(p,free){try{window.jhSfxPre&&jhSfxPre(['rip','reveal','stick','stick1'])}catch(e){}const pulls=pull(p),st=$('stage'),hint=$('hint'),acts=$('acts');$('open').classList.add('on');acts.innerHTML=`<button class="btn ghost" id="pkback">◀ ${T('Back','Atrás')}</button>`;
  const pi=`<img src="gfx/pack/${{1:'c',2:'r',3:'l',a:'a',a2:'p'}[p.t]}.webp" alt="" draggable="false" class=`;st.innerHTML=`<div class="big" id="pk">${pi}"pb">${pi}"pt"><span class="tearline" id="tl"></span></div>`;
  hint.innerHTML=`<b>${p.n[ES2()?1:0]}</b>${T('Swipe across the top to tear it open','Desliza por arriba para abrirlo')}<small>${T('or tap the pack','o toca el sobre')}</small>`;
  const pk=$('pk'),tl=$('tl');let sx=null,done=false;
@@ -4082,14 +4082,15 @@ function reveal(pulls){const st=$('stage'),hint=$('hint'),acts=$('acts');
 async function stickIn(a,ids,last,from){const at=i=>[...root.querySelectorAll(`#app [data-z="${i}"]`)].find(e=>e.getBoundingClientRect().width>20),R0=root.querySelector('.root');
  const L=ids.filter(i=>i!==last).concat(last).map(i=>({i,e:at(i)})).filter(x=>x.e&&x.e.firstElementChild);if(!L.length)return;busy=true;L.forEach(x=>x.e.classList.add('slotin'));
  try{await new Promise(r=>setTimeout(r,from?60:420));
-  for(const x of L){if(!x.e.isConnected)break;const c=x.e.firstElementChild,r=c.getBoundingClientRect(),big=x.i===last,d=document.createElement('div');if(!r.width){x.e.classList.remove('slotin');continue}
+  for(const x of L){if(!x.e.isConnected){try{jhSfxStop('stick')}catch(e){}break}const c=x.e.firstElementChild,r=c.getBoundingClientRect(),big=x.i===last,d=document.createElement('div');if(!r.width){x.e.classList.remove('slotin');continue}
    d.className='flyin';d.innerHTML=stk(a,x.i,{own:true});Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});R0.append(d);
    const H=innerHeight,W=innerWidth,k=big?Math.min(H*.62/r.height,2.6):1.5,f=from&&big?from:{x:W/2,y:big?H*.45:H+r.height},dx=f.x-(r.left+r.width/2),dy=f.y-(r.top+r.height/2),k0=from&&big?from.w/r.width:k;
    const an=d.animate([{transform:`translate(${dx}px,${dy}px) scale(${big&&!from?k*.5:k0})`,opacity:big&&!from?0:1,easing:'ease-out'},{transform:`translate(${dx}px,${dy-8}px) scale(${big?Math.max(k0,k):k}) rotate(-3deg)`,opacity:1,offset:big?.34:.05,easing:'cubic-bezier(.6,0,.3,1)'},{transform:'translate(-3px,-12px) scale(1.16) rotate(4deg)',offset:.8,easing:'ease-in'},{transform:'scale(.95)',offset:.92},{transform:'none'}],{duration:big?1250:620});
+   /* swoosh as it leaves for its place, a pat as it lands; the last one also gets the little bells */try{window.jhSfx&&jhSfx(big?'stick':'stick1',{at:jhNow()+(big?.425:.03),tag:'stick'})}catch(e){}
    await an.finished.catch(()=>{});x.e.classList.remove('slotin');d.remove();if(big)confetti(x.e,16)}
  }finally{busy=false;L.forEach(x=>x.e.classList.remove('slotin'));root.querySelectorAll('.flyin').forEach(e=>e.remove())}}
 /* a sticker chosen with Stardust: it comes in its own pack, which tears itself open, and then goes into the book */
-function gotOne(a,i){const r=a.s[i].r,st=$('stage'),hint=$('hint'),acts=$('acts');try{window.jhSfxPre&&jhSfxPre(['rip','reveal'])}catch(e){}$('targets').innerHTML='';acts.innerHTML='';hint.innerHTML='';$('open').classList.add('on');
+function gotOne(a,i){const r=a.s[i].r,st=$('stage'),hint=$('hint'),acts=$('acts');try{window.jhSfxPre&&jhSfxPre(['rip','reveal','stick','stick1'])}catch(e){}$('targets').innerHTML='';acts.innerHTML='';hint.innerHTML='';$('open').classList.add('on');
  const pi=`<img src="gfx/pack/${{c:'c',r:'r',e:'l',l:'l'}[r]}.webp" alt="" draggable="false" class=`;st.innerHTML=`<div class="big" id="pk">${pi}"pb">${pi}"pt"><span class="tearline" id="tl"></span></div>`;const pk=$('pk');
  setTimeout(()=>{if(!pk.isConnected)return;try{window.jhSfx&&jhSfx('rip')}catch(e){}$('tl').style.width='100%';pk.classList.add('torn');setTimeout(()=>{pk.classList.add('gone');setTimeout(show,380)},520)},650);
  const show=()=>{st.innerHTML=`<div class="fan" style="--n:1"><div class="fcard one ${r}"><div class="back">½</div><div class="face">${stk(a,i,{own:true})}</div><span class="tag new">${T('NEW!','¡NUEVA!')}</span><span class="apl" style="--acc:${a.acc}">${nm(a)}</span></div></div>`;
