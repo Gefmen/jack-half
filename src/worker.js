@@ -30,7 +30,7 @@ export default {
    short name for it: the "#tables" object knows which code belongs to which room, and slows down anyone who keeps guessing. */
 const MAX_PLAYERS = 40;      // phones connected to one table at once (players + viewers)
 const MAX_MESSAGE = 16384;   // characters; a host's table update is about 4,000, a shared photo adds about 2,500
-const HOST_GONE = 2 * 60e3;  // a table closes when its host has been away this long
+const HOST_GONE = 3 * 60e3;  // a table closes when its host has been away this long
 const TABLE_MAX = 24 * 3600e3; // no table lives longer than a day
 const CODE_FAILS = 8;        // wrong codes from one connection before it has to wait
 const CODE_WAIT = 10 * 60e3; // how long it waits
