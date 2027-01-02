@@ -2010,7 +2010,7 @@ function voWire(root,txt){const b=root&&root.querySelector('.cvo');if(!b)return;
 function confetti(){const cols=['#f3d98b','#e2b84f','#c62828','#ffffff','#2e7d32','#1e88e5'];for(let k=0;k<46;k++){const c=document.createElement('i');c.className='cfp';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';c.style.transform='rotate('+(Math.random()*360|0)+'deg)';document.body.append(c);setTimeout(()=>c.remove(),3800)}}
 async function countUp(){if(!G.snap)return;const to=P.map(p=>p.chips),from=G.snap.slice();for(let k=1;k<=12;k++){G.snap=from.map((f,i)=>Math.round(f+(to[i]-f)*k/12));render();await wait(40)}G.snap=null;render()}
 function spot(){const t=$('tbl');t.classList.add('spot');setTimeout(()=>t.classList.remove('spot'),1700)}
-const SETVER='Jan 1, 2027 · 8:12 PM';
+const SETVER='Jan 1, 2027 · 9:03 PM';
 /* Settings: switches and choices that change right away, all on one screen. Closes with 'x' when you tap outside it. */
 function settings(){return new Promise(res=>{const m=$('modal'),keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const draw=()=>{const sw=(k,ic,t,on)=>`<button class="setr" role="switch" aria-checked="${!!on}" data-st="${k}"><i class="uic u-${ic}"></i><span>${t}</span><u>${on?L('On','Sí'):L('Off','No')}</u></button>`,
@@ -2723,7 +2723,7 @@ async function tutShowdown(){const t=TUT;if(!t)return;const def=TLES[t.les];awai
  /* the reward: paid once per lesson, to your real chips */
  let got=0;const key='l'+t.les,amt=LESREW(t.les);if(!ST[key]){ST[key]=1;got=amt;t.got+=amt;bankSet(bankGet()+amt);stSave();window.jhEv&&jhEv('les',amt,t.les)}
  let grad=0,cm=0;if(ST.l1&&ST.l2&&ST.l3&&!ST.grd){ST.grd=1;grad=1}if(LESN.every(k=>ST['l'+k])&&!ST.cm){ST.cm=1;cm=1}if(grad||cm){stSave();setTimeout(achCheck,1200)}
- if(t.from!=='prac'&&t.les===3)return tutReady(t.got,grad);tutDone(got,def,grad,cm)}
+ if(t.les===3&&(t.from!=='prac'||got))return tutReady(t.got,grad);tutDone(got,def,grad,cm)}
 /* lesson 8 (Casual Mode trick) is shown 4th; the others keep their ids but move down one */
 const LESNUM={1:1,2:2,3:3,8:4,4:5,5:6,6:7,7:8};
 /* the lesson after this one, in the order of the list (none after the last) */
@@ -2740,7 +2740,7 @@ function tutDone(got,def,grad,cm){const t=TUT,single=t.from==='prac'||t.les>=3,n
  o.onclick=e=>{const b=e.target.closest('[data-tv]');if(!b)return;sfx('click');const v=b.dataset.tv;if(v==='next')tutStart(single?nl:t.les+1);else if(v==='skip')tutSkip();else if(v==='list')tutEnd('lessons');else tutEnd('lobby')}}
 function tutReady(got,grad){const t=TUT,un=spUnlocked(),nx=spNext(),nl=lesNext(3),fmt=v=>v.toLocaleString(ES()?'es-CO':'en-US');let sty=t.m0==='hs'?'hs':'fun';
  const card=k=>un.includes(k)?`<div class="tvc"><div class="sp3c">${spFace(k)}</div></div>`:`<div class="tvc lk"><div class="sp3c">${spFace(k)}</div><i class="uic u-lock"></i></div>`;
- const o=tutOv(`${jkFull('c')}<div class="tvbox tvready"><div class="tvl"><h3>${L('You’re ready to play!','¡Ya estás listo para jugar!')}</h3><p class="tvsub">${L('You finished the first 3 lessons','Completaste las primeras 3 lecciones')}</p>
+ const o=tutOv(`${jkFull('c')}<div class="tvbox tvready"><div class="tvl"><h3>${L('You’re ready to play!','¡Ya estás listo para jugar!')}</h3><p class="tvsub">${ST.l1&&ST.l2?L('You finished the first 3 lessons','Completaste las primeras 3 lecciones'):L('You finished Lesson 3','Completaste la Lección 3')}</p>
   ${got||grad?`<div class="tvrw">${got?`<div><i class="coin" aria-hidden="true"></i> +${fmt(got)}<small>${L('chips earned','fichas ganadas')}</small></div>`:''}${grad?`<div><i class="uic u-cap"></i>${L('Graduate','Graduado')}<small>${L('new badge','nuevo logro')}</small></div>`:''}</div>`:''}
   <div class="tvh">${L('Your Special Cards','Tus Cartas Especiales')}</div><div class="tvcards">${SPORD.map(card).join('')}</div>
   ${nx?`<div class="tvnext"><b>${L('Next card:','Siguiente carta:')} ${esc(spn(nx.k))}.</b> ${esc(nx.t)}</div>`:`<div class="tvnext">${L('All Special Cards are unlocked.','Todas las Cartas Especiales están desbloqueadas.')}</div>`}</div>
